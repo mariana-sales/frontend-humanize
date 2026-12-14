@@ -56,7 +56,7 @@ export function montarCabecalho(alvo = document.querySelector('[data-cabecalho]'
     criar(
       'a',
       {
-        classe: 'topo-humanize',
+        classe: 'botao botao-primario botao-pequeno',
         atributos: {
           href: PAGINAS.assistente,
           'aria-current': estadoAtual(PAGINAS.assistente, 'humanize'),

@@ -29,11 +29,20 @@
   --status-atendimento-fundo: var(--eletrica-fundo); --status-atendimento-texto: var(--eletrica-texto);
   --status-concluida-fundo: var(--neutro-fundo);     --status-concluida-texto: var(--neutro-texto);
   --status-cancelada-fundo: var(--esgoto-fundo);     --status-cancelada-texto: var(--esgoto-texto);
-  /* Selo "Sob medida": fundo cimento, texto branco */
+  /* Selo "Sob medida": fundo cimento, texto branco.
+     Selo "Gerado por IA · conferir": branco com contorno cimento (decisão de 14/12/2026).
+     Status aguardando_cliente: aparece como "Em atendimento" (decisão de 14/12/2026). */
 
-  /* ---- Erro de formulário ---- */
+  /* ---- Erro (formulário e alertas: um só vermelho de erro no site) ---- */
   --erro: #A6351A;
   --erro-fundo: #FDF4F1;
+
+  /* Borda dos campos de formulário: mais escura que --linha para ter contraste 3:1
+     com o fundo (a borda é o que mostra onde fica o campo). */
+  --linha-campo: #8A8579;
+
+  /* ---- Textura de grão (só em seções escuras: faixa sob encomenda, rios, contato) ---- */
+  --textura-grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   /* ---- Fontes ---- */
   --fonte-titulo: 'Archivo', 'Inter', system-ui, sans-serif;
@@ -44,7 +53,8 @@
   --margem-lateral: 32px;
   --raio-p: 4px;    /* chips, selos */
   --raio: 6px;      /* botões, campos */
-  --raio-g: 8px;    /* cartões */
+  --raio-g: 8px;    /* cartões, faixa sob encomenda */
+  --raio-pilula: 999px; /* filtros e selos de status arredondados (como no canvas) */
   --alvo-toque: 44px;
   --altura-topo: 72px;
 

@@ -83,27 +83,8 @@
   font-weight: 600;
 }
 
-/* Botão "Fale com o Humanize" (verde cheio, com ponto branco pulsando) */
-.topo-humanize {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--alvo-toque);
-  padding: 10px 18px;
-  border: 1.5px solid var(--verde);
-  border-radius: var(--raio);
-  background: var(--verde);
-  color: var(--branco);
-  font: 600 15px var(--fonte-texto);
-  text-decoration: none;
-  transition: background .25s var(--suave), border-color .25s var(--suave);
-}
-
-.topo-humanize:hover {
-  background: var(--verde-esc);
-  border-color: var(--verde-esc);
-}
-
+/* Botão "Fale com o Humanize": usa o botão padrão (.botao .botao-primario .botao-pequeno,
+   em componentes.css). Aqui fica só o ponto branco pulsando. */
 .ponto-vivo {
   flex: none;
   width: 8px;

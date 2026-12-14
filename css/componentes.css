@@ -1,0 +1,814 @@
+/* ==========================================================================
+   componentes.css – peças reaproveitadas em todas as telas
+   Botões · chips · filtros · selos · cartões · formulários · alertas ·
+   aviso flutuante · estados (carregando, vazio, erro) · faixa sob encomenda
+   Cores e medidas vêm de css/base.css (fonte: contexto/estetica.md).
+   ========================================================================== */
+
+/* ---------- Ícones (desenhados em CSS, na cor do texto) ----------
+   Ficam no ::before dos componentes; são decorativos (o texto já diz tudo). */
+
+:root {
+  --icone-alerta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E");
+  --icone-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --icone-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5.5M12 7.5v.01'/%3E%3C/svg%3E");
+  --icone-fechar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  --icone-seta-baixo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B2F28' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+
+  --sombra-cartao: 0 12px 28px rgba(43, 47, 40, .10);
+  --sombra-aviso: 0 10px 30px rgba(43, 47, 40, .25);
+}
+
+.alerta::before,
+.campo-erro::before,
+.aviso::before,
+.aviso-fechar::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--icone) center / contain no-repeat;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+/* ==========================================================================
+   Botões
+   Uso: <a class="botao botao-primario" href="…">Ver produtos <span class="seta" aria-hidden="true">→</span></a>
+   ========================================================================== */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--alvo-toque);
+  padding: 13px 24px;
+  border: 1.5px solid var(--verde);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--verde);
+  font: 600 16px var(--fonte-texto);
+  text-align: center;
+  text-decoration: none;
+  transition: background .25s var(--suave), color .25s var(--suave), border-color .25s var(--suave);
+}
+
+/* Primário: verde cheio (ação principal) */
+.botao-primario {
+  background: var(--verde);
+  color: var(--branco);
+}
+
+.botao-primario:hover {
+  background: var(--verde-esc);
+  border-color: var(--verde-esc);
+}
+
+/* Secundário: contorno verde */
+.botao-secundario {
+  background: transparent;
+  color: var(--verde);
+}
+
+.botao-secundario:hover {
+  background: var(--verde-cl);
+}
+
+/* Claro: branco sobre fundo escuro (faixa, contato verde, barra de comparação) */
+.botao-claro {
+  background: var(--branco);
+  border-color: var(--branco);
+  color: var(--verde);
+}
+
+.botao-claro:hover {
+  background: var(--verde-cl);
+  border-color: var(--verde-cl);
+}
+
+/* Texto: sem contorno (ex.: "Voltar" ao lado de um botão principal) */
+.botao-texto {
+  border-color: transparent;
+  padding-inline: 16px;
+}
+
+.botao-texto:hover {
+  background: var(--verde-cl);
+}
+
+/* Tamanho menor (cabeçalho, barras) */
+.botao-pequeno {
+  padding: 10px 18px;
+  font-size: 15px;
+}
+
+/* Largura total (ex.: "Entrar" no login) */
+.botao-largo {
+  width: 100%;
+}
+
+/* Só ícone: quadrado de 44 px. Precisa de aria-label no HTML. */
+.botao-icone {
+  width: var(--alvo-toque);
+  padding: 0;
+}
+
+/* Seta "→" nos botões que avançam: anda 4 px no hover */
+.botao .seta {
+  transition: transform .25s var(--suave);
+}
+
+.botao:hover .seta {
+  transform: translateX(4px);
+}
+
+/* Desabilitado: <button disabled> ou, em links, aria-disabled="true" */
+.botao:disabled,
+.botao[aria-disabled="true"] {
+  background: var(--neutro-fundo);
+  border-color: var(--linha);
+  color: var(--cimento2);
+  cursor: not-allowed;
+}
+
+.botao:disabled:hover .seta,
+.botao[aria-disabled="true"]:hover .seta {
+  transform: none;
+}
+
+/* Link com seta, sem caixa (ex.: "Ver detalhes →", "Abrir →") */
+.link-seta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--alvo-toque);
+  color: var(--verde);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--raio-p);
+}
+
+.link-seta:hover {
+  text-decoration: underline;
+}
+
+.link-seta .seta {
+  transition: transform .25s var(--suave);
+}
+
+.link-seta:hover .seta {
+  transform: translateX(3px);
+}
+
+/* ==========================================================================
+   Chips de aplicação (as 5 cores do estetica.md)
+   Uso: <span class="chip chip-drenagem">Drenagem</span>
+   ========================================================================== */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--raio-p);
+  background: var(--neutro-fundo);
+  color: var(--neutro-texto);
+  font: 600 12px/1.5 var(--fonte-texto);
+  white-space: nowrap;
+}
+
+.chip-drenagem   { background: var(--drenagem-fundo);   color: var(--drenagem-texto); }
+.chip-esgoto     { background: var(--esgoto-fundo);     color: var(--esgoto-texto); }
+.chip-eletrica   { background: var(--eletrica-fundo);   color: var(--eletrica-texto); }
+.chip-acabamento { background: var(--acabamento-fundo); color: var(--acabamento-texto); }
+.chip-neutro     { background: var(--neutro-fundo);     color: var(--neutro-texto); }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   Filtros (catálogo e painel) – selecionado é verde nos dois
+   Uso: <button class="filtro" type="button" aria-pressed="true">Todas</button>
+        <button class="filtro" type="button" aria-pressed="false">
+          <span class="bolinha bolinha-drenagem" aria-hidden="true"></span>Drenagem
+        </button>
+   ========================================================================== */
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alvo-toque);
+  padding: 0 18px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-pilula);
+  background: var(--branco);
+  color: var(--cimento);
+  font: 500 15px var(--fonte-texto);
+  white-space: nowrap;
+  transition: background .25s var(--suave), color .25s var(--suave), border-color .25s var(--suave);
+}
+
+.filtro:hover {
+  border-color: var(--verde);
+}
+
+.filtro[aria-pressed="true"] {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: var(--branco);
+  font-weight: 600;
+}
+
+/* Bolinha na cor (texto) da aplicação */
+.bolinha {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neutro-texto);
+}
+
+.bolinha-drenagem   { background: var(--drenagem-texto); }
+.bolinha-esgoto     { background: var(--esgoto-texto); }
+.bolinha-eletrica   { background: var(--eletrica-texto); }
+.bolinha-acabamento { background: var(--acabamento-texto); }
+
+.filtro[aria-pressed="true"] .bolinha {
+  background: var(--branco);
+}
+
+/* ==========================================================================
+   Selos
+   ========================================================================== */
+
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--raio-pilula);
+  font: 600 13px/1.5 var(--fonte-texto);
+  white-space: nowrap;
+}
+
+/* Status da solicitação (painel). Sempre com bolinha.
+   Uso: <span class="selo selo-status selo-nova">Nova</span>
+   aguardando_cliente usa o selo de "Em atendimento" (texto e cor iguais).
+   Status desconhecido (que não esteja na lista abaixo) usa só "selo selo-status":
+   aparece com o nome escrito e contorno, sem cor. */
+.selo-status {
+  border: 1px solid var(--linha);
+  background: transparent;
+  color: var(--cimento);
+}
+
+.selo-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.selo-nova        { background: var(--status-nova-fundo);        color: var(--status-nova-texto);        border-color: transparent; }
+.selo-atendimento { background: var(--status-atendimento-fundo); color: var(--status-atendimento-texto); border-color: transparent; }
+.selo-concluida   { background: var(--status-concluida-fundo);   color: var(--status-concluida-texto);   border-color: transparent; }
+.selo-cancelada   { background: var(--status-cancelada-fundo);   color: var(--status-cancelada-texto);   border-color: transparent; }
+
+/* "Sob medida": fundo cimento, texto branco, canto reto discreto */
+.selo-sob-medida {
+  border-radius: var(--raio-p);
+  background: var(--cimento);
+  color: var(--branco);
+  font-size: 12px;
+}
+
+/* "Gerado por IA · conferir": branco com contorno cimento (não se parece com nenhum status) */
+.selo-ia {
+  border: 1px solid var(--cimento);
+  background: var(--branco);
+  color: var(--cimento);
+  font-size: 12px;
+}
+
+/* Contador de novas (menu do painel): "4 novas" */
+.contador {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--raio-pilula);
+  background: var(--verde-esc);
+  color: var(--branco);
+  font: 600 12px/1.5 var(--fonte-texto);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Cartões
+   Uso: <article class="cartao cartao-interativo"> <div class="cartao-foto">…</div>
+        <div class="cartao-corpo">…</div> </article>
+   ========================================================================== */
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--branco);
+}
+
+/* Cartão que reage ao mouse: sobe 2 px + sombra suave */
+.cartao-interativo {
+  transition: transform .3s var(--suave), box-shadow .3s var(--suave), border-color .25s var(--suave);
+}
+
+.cartao-interativo:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-cartao);
+}
+
+/* Selecionado (ex.: marcado para comparar): borda verde de 2 px, sem mexer no tamanho */
+.cartao-selecionado {
+  border-color: var(--verde);
+  box-shadow: 0 0 0 1px var(--verde);
+}
+
+.cartao-selecionado.cartao-interativo:hover {
+  box-shadow: 0 0 0 1px var(--verde), var(--sombra-cartao);
+}
+
+.cartao-corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px 22px;
+}
+
+.cartao-titulo {
+  font: 700 20px/1.25 var(--fonte-titulo);
+  color: var(--cimento);
+}
+
+.cartao-texto {
+  color: var(--cimento2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Rodapé do cartão: link à esquerda, ação à direita, colado embaixo */
+.cartao-pe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* Foto do produto: fundo branco, foto inteira (contain) */
+.cartao-foto {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-bottom: 1px solid var(--linha);
+  background: var(--branco);
+}
+
+.cartao-foto img {
+  width: 100%;
+  height: 100%;
+  padding: 18px; /* a peça não encosta na borda do cartão */
+  object-fit: contain;
+}
+
+/* Sem foto: espaço neutro com o texto "Foto: <produto>" */
+.foto-vazia {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  background: var(--branco);
+  color: var(--cimento2);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Cartão-convite tracejado (ex.: "Precisa de outra medida?") */
+.cartao-convite {
+  justify-content: center;
+  border: 1.5px dashed var(--cimento2);
+  background: transparent;
+}
+
+.cartao-convite .cartao-corpo {
+  flex: none;
+  padding: 28px;
+}
+
+/* ==========================================================================
+   Formulários
+   Uso:
+   <div class="campo">
+     <label class="campo-rotulo" for="telefone">Telefone com DDD (WhatsApp)</label>
+     <input class="campo-entrada" id="telefone" aria-invalid="true" aria-describedby="telefone-erro">
+     <p class="campo-erro" id="telefone-erro">Informe um telefone com DDD…</p>
+   </div>
+   ========================================================================== */
+
+.formulario {
+  display: grid;
+  gap: 20px;
+}
+
+.campo {
+  display: grid;
+  gap: 6px;
+}
+
+.campo-rotulo {
+  font: 600 14px/1.4 var(--fonte-texto);
+  color: var(--cimento);
+}
+
+.campo-entrada {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--linha-campo);
+  border-radius: var(--raio);
+  background: var(--branco);
+  color: var(--cimento);
+  font-size: 16px; /* 16 px evita o zoom automático do celular */
+  line-height: 1.5;
+  transition: border-color .2s var(--suave), background .2s var(--suave);
+}
+
+.campo-entrada::placeholder {
+  color: var(--cimento2);
+  opacity: 1;
+}
+
+.campo-entrada:hover {
+  border-color: var(--cimento2);
+}
+
+textarea.campo-entrada {
+  min-height: 120px;
+  resize: vertical;
+}
+
+select.campo-entrada {
+  appearance: none;
+  padding-right: 42px;
+  background: var(--branco) var(--icone-seta-baixo) right 12px center / 18px no-repeat;
+  cursor: pointer;
+}
+
+/* Campo com erro */
+.campo-entrada[aria-invalid="true"] {
+  border-color: var(--erro);
+  background-color: var(--erro-fundo);
+}
+
+.campo-ajuda {
+  color: var(--cimento2);
+  font-size: 13px;
+}
+
+.campo-erro {
+  --icone: var(--icone-alerta);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--erro);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.campo-erro::before {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
+
+.campo-erro:empty,
+.campo-erro[hidden] {
+  display: none;
+}
+
+/* Rótulo + campo lado a lado (ex.: "Categoria [Todas ▾]", "Ordenar por") */
+.campo-em-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.campo-em-linha .campo-entrada {
+  width: auto;
+}
+
+/* Caixa de marcar simples (ex.: "Comparar", "Só sob medida") */
+.marcar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--alvo-toque);
+  color: var(--cimento);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.marcar input,
+.aceite input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--verde);
+  cursor: pointer;
+}
+
+/* Aceite (LGPD): caixa clara com a caixa de marcar e o texto */
+.aceite {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--cimento);
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.aceite input {
+  margin-top: 1px;
+}
+
+.aceite:has(input[aria-invalid="true"]) {
+  outline: 1px solid var(--erro);
+  background: var(--erro-fundo);
+}
+
+/* ==========================================================================
+   Alertas na página (montados por js/componentes/alerta.js ou direto no HTML)
+   Uso: <div class="alerta alerta-erro" role="alert">E-mail ou senha inválidos…</div>
+   ========================================================================== */
+
+.alerta {
+  --icone: var(--icone-info);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--cimento);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.alerta::before {
+  margin-top: 1px;
+}
+
+.alerta-erro {
+  --icone: var(--icone-alerta);
+  border-color: var(--erro);
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.alerta-sucesso {
+  --icone: var(--icone-check);
+  border-color: transparent;
+  background: var(--verde-cl);
+  color: var(--verde-esc);
+}
+
+.alerta-texto {
+  display: grid;
+  gap: 2px;
+}
+
+.alerta-titulo {
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Aviso flutuante escuro (ex.: "Status atualizado para Em atendimento")
+   Some sozinho em 5 s; não some com o mouse ou o foco em cima; tem "Fechar".
+   ========================================================================== */
+
+.avisos {
+  position: fixed;
+  top: calc(var(--altura-topo) + 16px);
+  right: 24px;
+  z-index: 50;
+  display: grid;
+  gap: 8px;
+  width: min(400px, calc(100% - 32px));
+}
+
+.aviso {
+  --icone: var(--icone-check);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 4px 16px;
+  border-radius: var(--raio);
+  background: var(--cimento);
+  box-shadow: var(--sombra-aviso);
+  color: var(--branco);
+  font-size: 15px;
+  animation: sobe .3s var(--suave) both;
+}
+
+.aviso-texto {
+  flex: 1;
+  padding-block: 8px;
+}
+
+.aviso-fechar {
+  --icone: var(--icone-fechar);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--branco);
+}
+
+.aviso-fechar:hover {
+  background: rgba(255, 255, 255, .12);
+}
+
+.aviso-fechar:focus-visible {
+  outline-color: var(--branco);
+  outline-offset: -4px;
+}
+
+/* Celular: aviso embaixo, ocupando a largura */
+@media (max-width: 720px) {
+  .avisos {
+    top: auto;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    width: auto;
+  }
+}
+
+/* ==========================================================================
+   Estados da tela: carregando · vazio · erro
+   (montados por js/componentes/alerta.js)
+   ========================================================================== */
+
+/* Carregando: blocos cinza que pulsam devagar (parados com movimento reduzido) */
+.esqueleto {
+  border-radius: var(--raio-p);
+  background: var(--neutro-fundo);
+  animation: esqueleto-pulsa 1.4s ease-in-out infinite;
+}
+
+@keyframes esqueleto-pulsa {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .55; }
+}
+
+.esqueleto-foto  { aspect-ratio: 4 / 3; border-radius: 0; }
+.esqueleto-chip  { width: 72px; height: 22px; }
+.esqueleto-titulo { width: 70%; height: 22px; }
+.esqueleto-linha { width: 100%; height: 14px; }
+.esqueleto-linha-curta { width: 55%; }
+
+.esqueleto-lista {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--linha);
+}
+
+.esqueleto-lista-item {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 24px;
+  padding: 18px 16px;
+  background: var(--branco);
+}
+
+/* Vazio e erro: caixa clara centralizada com título, texto e ação */
+.estado {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--papel);
+  text-align: center;
+}
+
+.estado-titulo {
+  font: 700 20px/1.3 var(--fonte-titulo);
+  color: var(--cimento);
+}
+
+.estado-texto {
+  max-width: 52ch;
+  color: var(--cimento2);
+}
+
+.estado .botao {
+  margin-top: 12px;
+}
+
+.estado-erro {
+  border-color: var(--erro);
+  background: var(--erro-fundo);
+}
+
+.estado-erro .estado-titulo {
+  color: var(--erro);
+}
+
+/* ==========================================================================
+   Faixa sob encomenda (escura, com grão)
+   Uso: <aside class="faixa-encomenda fundo-escuro"> … </aside>  (ver página de componentes)
+   ========================================================================== */
+
+.faixa-encomenda {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 28px;
+  padding: 26px 30px;
+  border-radius: var(--raio-g);
+  background: var(--cimento) var(--textura-grao);
+  color: var(--linha);
+}
+
+.faixa-encomenda-tag {
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: var(--raio-p);
+  color: var(--verde-txt-claro);
+  font: 600 12px/1.4 var(--fonte-texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.faixa-encomenda-titulo {
+  font: 800 22px/1.25 var(--fonte-titulo);
+  color: var(--branco);
+}
+
+.faixa-encomenda-texto {
+  margin-top: 2px;
+}
+
+@media (max-width: 960px) {
+  .faixa-encomenda {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 16px;
+  }
+}
+
+/* ==========================================================================
+   Movimento reduzido: nada sobe, nada pulsa, setas não andam
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cartao-interativo:hover,
+  .botao:hover .seta,
+  .link-seta:hover .seta {
+    transform: none;
+  }
+
+  .esqueleto {
+    animation: none;
+  }
+}

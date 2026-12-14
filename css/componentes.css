@@ -163,7 +163,8 @@
 
 /* ==========================================================================
    Chips de aplicação (as 5 cores do estetica.md)
-   Uso: <span class="chip chip-drenagem">Drenagem</span>
+   O nome da classe é o slug da aplicação no catalogo.json (chip-<slug>).
+   Uso: <span class="chip chip-agua-pluvial-drenagem">Água pluvial e drenagem</span>
    ========================================================================== */
 
 .chip {
@@ -178,11 +179,11 @@
   white-space: nowrap;
 }
 
-.chip-drenagem   { background: var(--drenagem-fundo);   color: var(--drenagem-texto); }
-.chip-esgoto     { background: var(--esgoto-fundo);     color: var(--esgoto-texto); }
-.chip-eletrica   { background: var(--eletrica-fundo);   color: var(--eletrica-texto); }
-.chip-acabamento { background: var(--acabamento-fundo); color: var(--acabamento-texto); }
-.chip-neutro     { background: var(--neutro-fundo);     color: var(--neutro-texto); }
+.chip-esgoto                { background: var(--esgoto-fundo);       color: var(--esgoto-texto); }
+.chip-agua-pluvial-drenagem { background: var(--pluvial-fundo);      color: var(--pluvial-texto); }
+.chip-muros-acabamento     { background: var(--muros-fundo);        color: var(--muros-texto); }
+.chip-pavimentacao         { background: var(--pavimentacao-fundo); color: var(--pavimentacao-texto); }
+.chip-neutro               { background: var(--neutro-fundo);       color: var(--neutro-texto); }
 
 .chips {
   display: flex;
@@ -194,7 +195,7 @@
    Filtros (catálogo e painel) – selecionado é verde nos dois
    Uso: <button class="filtro" type="button" aria-pressed="true">Todas</button>
         <button class="filtro" type="button" aria-pressed="false">
-          <span class="bolinha bolinha-drenagem" aria-hidden="true"></span>Drenagem
+          <span class="bolinha bolinha-esgoto" aria-hidden="true"></span>Esgoto
         </button>
    ========================================================================== */
 
@@ -239,10 +240,10 @@
   background: var(--neutro-texto);
 }
 
-.bolinha-drenagem   { background: var(--drenagem-texto); }
-.bolinha-esgoto     { background: var(--esgoto-texto); }
-.bolinha-eletrica   { background: var(--eletrica-texto); }
-.bolinha-acabamento { background: var(--acabamento-texto); }
+.bolinha-esgoto                { background: var(--esgoto-texto); }
+.bolinha-agua-pluvial-drenagem { background: var(--pluvial-texto); }
+.bolinha-muros-acabamento     { background: var(--muros-texto); }
+.bolinha-pavimentacao         { background: var(--pavimentacao-texto); }
 
 .filtro[aria-pressed="true"] .bolinha {
   background: var(--branco);
@@ -300,6 +301,22 @@
   background: var(--branco);
   color: var(--cimento);
   font-size: 12px;
+}
+
+/* Selo da categoria (Início e catálogo): "Item em destaque", "Mais vendidos", "Novidades".
+   Uso: <span class="selo selo-categoria">Mais vendidos</span>
+        <span class="selo selo-categoria selo-norma">Padrão COPASA</span>  (contorno; até chegar a logo) */
+.selo-categoria {
+  border-radius: var(--raio-p);
+  background: var(--verde-cl);
+  color: var(--verde-esc);
+  font-size: 12px;
+}
+
+.selo-norma {
+  border: 1px solid var(--verde);
+  background: var(--branco);
+  color: var(--verde);
 }
 
 /* Contador de novas (menu do painel): "4 novas" */

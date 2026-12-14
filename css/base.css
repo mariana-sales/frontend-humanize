@@ -17,16 +17,17 @@
   --verde-txt-claro: #BFD6B3; /* rótulos sobre fundo verde */
   /* Verde-limão (#8DB63C) existe SÓ na logo. Nunca usar em botões, textos ou fundos. */
 
-  /* ---- Cores de aplicação (chips, abas, marcadores): fundo / texto ---- */
-  --drenagem-fundo: #DCEAF3;  --drenagem-texto: #1F4E6B;
-  --esgoto-fundo: #F6E3DA;    --esgoto-texto: #7A3418;
-  --eletrica-fundo: #F7EBCB;  --eletrica-texto: #6B4E00;
-  --acabamento-fundo: #E2EBDF; --acabamento-texto: #3C5A3B;
-  --neutro-fundo: #EEECE6;    --neutro-texto: #4A4F45;
+  /* ---- Cores de aplicação (chips, marcadores): fundo / texto ----
+     As 4 aplicações do contexto/catalogo.md (14/12/2026). */
+  --esgoto-fundo: #F6E3DA;       --esgoto-texto: #7A3418;
+  --pluvial-fundo: #DCEAF3;      --pluvial-texto: #1F4E6B;      /* Água pluvial e drenagem */
+  --muros-fundo: #E2EBDF;        --muros-texto: #3C5A3B;        /* Muros e acabamento */
+  --pavimentacao-fundo: #F7EBCB; --pavimentacao-texto: #6B4E00; /* Pavimentação */
+  --neutro-fundo: #EEECE6;       --neutro-texto: #4A4F45;
 
   /* ---- Status no painel ---- */
-  --status-nova-fundo: var(--verde-cl);              --status-nova-texto: var(--verde-esc);
-  --status-atendimento-fundo: var(--eletrica-fundo); --status-atendimento-texto: var(--eletrica-texto);
+  --status-nova-fundo: var(--verde-cl);  --status-nova-texto: var(--verde-esc);
+  --status-atendimento-fundo: #F7EBCB;   --status-atendimento-texto: #6B4E00;
   --status-concluida-fundo: var(--neutro-fundo);     --status-concluida-texto: var(--neutro-texto);
   --status-cancelada-fundo: var(--esgoto-fundo);     --status-cancelada-texto: var(--esgoto-texto);
   /* Selo "Sob medida": fundo cimento, texto branco.
@@ -218,6 +219,17 @@ main:focus {
   animation-delay: calc(var(--i, 0) * var(--entrada-passo));
 }
 
+/* Entrada ao rolar (v4): a seção sobe quando entra na tela.
+   Só em navegadores com animation-timeline; nos outros já aparece pronta.
+   A linha animation-timeline precisa vir DEPOIS do atalho "animation". */
+@supports (animation-timeline: view()) {
+  .revela {
+    animation: sobe linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
 /* ---------- Movimento reduzido ----------
    Sem animações, sem deslocamentos: tudo aparece pronto. */
 
@@ -233,5 +245,9 @@ main:focus {
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+  }
+
+  .revela {
+    animation: none !important;
   }
 }

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/paginas/inicio.css">
 
   <script type="module" src="js/componentes/cabecalho.js"></script>
   <script type="module" src="js/componentes/rodape.js"></script>
@@ -23,7 +24,443 @@
   <header class="topo" data-cabecalho></header>
 
   <main id="conteudo" tabindex="-1">
-    <!-- Etapa 3: conteúdo da página inicial -->
+    <!-- Conteúdo fixo no front (decisão de 13/12/2026), só com produtos, textos e fotos de contexto/catalogo.md.
+         Links usam os slugs do catalogo.json (decisão de 14/12/2026):
+           categoria → pages/produtos.html?categoria=<slug>
+           produto   → pages/produto.html?produto=<slug>  (depende do back: ver backend.md)
+         Fotos provisórias com cotas (sifonadas 288/360/432 L e meio-fio) ficam só no catálogo. -->
+
+    <!-- ===================== Topo ===================== -->
+    <section class="inicio-topo" aria-labelledby="inicio-titulo">
+      <div class="container inicio-topo-conteudo">
+        <div class="inicio-topo-texto">
+          <p class="rotulo entra" style="--i:0">Pré-moldados de concreto · desde 2008</p>
+          <h1 class="inicio-titulo entra" id="inicio-titulo" style="--i:1">A estrutura certa começa com a <span>escolha certa.</span></h1>
+          <p class="inicio-lead entra" style="--i:2">Caixas, canaletas e peças em concreto armado para esgoto, água pluvial, muros e pavimentação. Encontre no catálogo ou conte ao Humanize o que a sua obra precisa.</p>
+          <div class="inicio-acoes entra" style="--i:3">
+            <a class="botao botao-primario" href="pages/produtos.html">Ver produtos <span class="seta" aria-hidden="true">→</span></a>
+            <a class="botao botao-secundario" href="pages/assistente.html">Falar com o Humanize</a>
+          </div>
+          <ul class="inicio-selos entra" style="--i:4">
+            <li><strong>COPASA</strong><span>Padrão nas caixas de gordura</span></li>
+            <li><strong>NBR 8160</strong><span>Dentro da norma</span></li>
+            <li><strong>Sob medida</strong><span>Peças sob encomenda</span></li>
+          </ul>
+        </div>
+
+        <!-- Carrossel: um produto de cada categoria + canaleta e chapéu de muro (decisão de 14/12/2026).
+             Nome e "Ver produto" abaixo do cartão (decisão C1). -->
+        <div class="carrossel entra" style="--i:2" data-carrossel data-intervalo="5000"
+             role="region" aria-roledescription="carrossel" aria-label="Produtos da ECOCAIXAS">
+          <div class="carrossel-itens" data-itens aria-live="off">
+            <div class="carrossel-item ativo" data-slide role="group" aria-roledescription="slide" aria-label="1 de 5">
+              <div class="carrossel-foto">
+                <img src="assets/img/produtos/caixas-passagem/caixa-passagem-esgoto-1.jpg" alt="Caixa de passagem de concreto com tampa cega" width="1094" height="739">
+              </div>
+              <div class="carrossel-legenda">
+                <div>
+                  <p class="carrossel-nome">Caixa de passagem para esgoto</p>
+                  <p class="carrossel-texto">Tamanhos de 20 a 100 cm · tampa cega</p>
+                </div>
+                <a class="link-seta" href="pages/produto.html?produto=caixa-passagem-esgoto">Ver produto<span class="visualmente-oculto">: Caixa de passagem para esgoto</span> <span class="seta" aria-hidden="true">→</span></a>
+              </div>
+            </div>
+
+            <div class="carrossel-item" data-slide role="group" aria-roledescription="slide" aria-label="2 de 5">
+              <div class="carrossel-foto">
+                <img src="assets/img/produtos/caixas-sifonadas/caixa-sifonada-63.png" alt="Caixa sifonada de concreto de 63 litros" width="647" height="701" loading="lazy">
+              </div>
+              <div class="carrossel-legenda">
+                <div>
+                  <p class="carrossel-nome">Caixa sifonada 63 litros</p>
+                  <p class="carrossel-texto">Até 6 pias/tanques · padrão COPASA</p>
+                </div>
+                <a class="link-seta" href="pages/produto.html?produto=caixa-sifonada-63">Ver produto<span class="visualmente-oculto">: Caixa sifonada 63 litros</span> <span class="seta" aria-hidden="true">→</span></a>
+              </div>
+            </div>
+
+            <div class="carrossel-item" data-slide role="group" aria-roledescription="slide" aria-label="3 de 5">
+              <div class="carrossel-foto">
+                <img src="assets/img/produtos/diversos/canaleta-u.png" alt="Duas canaletas em U de concreto com grelha" width="1098" height="667" loading="lazy">
+              </div>
+              <div class="carrossel-legenda">
+                <div>
+                  <p class="carrossel-nome">Canaleta em U</p>
+                  <p class="carrossel-texto">Condução de água · grelha opcional</p>
+                </div>
+                <a class="link-seta" href="pages/produto.html?produto=canaleta-u">Ver produto<span class="visualmente-oculto">: Canaleta em U</span> <span class="seta" aria-hidden="true">→</span></a>
+              </div>
+            </div>
+
+            <div class="carrossel-item" data-slide role="group" aria-roledescription="slide" aria-label="4 de 5">
+              <div class="carrossel-foto">
+                <img src="assets/img/produtos/diversos/chapeu-muro.png" alt="Quatro chapéus de muro de concreto de larguras diferentes" width="1379" height="701" loading="lazy">
+              </div>
+              <div class="carrossel-legenda">
+                <div>
+                  <p class="carrossel-nome">Chapéu de muro / pingadeira</p>
+                  <p class="carrossel-texto">2 águas · friso de pingadeira no verso</p>
+                </div>
+                <a class="link-seta" href="pages/produto.html?produto=chapeu-muro">Ver produto<span class="visualmente-oculto">: Chapéu de muro / pingadeira</span> <span class="seta" aria-hidden="true">→</span></a>
+              </div>
+            </div>
+
+            <div class="carrossel-item" data-slide role="group" aria-roledescription="slide" aria-label="5 de 5">
+              <div class="carrossel-foto">
+                <img src="assets/img/produtos/diversos/bloco-veneziana.png" alt="Blocos veneziana de concreto" width="1051" height="701" loading="lazy">
+              </div>
+              <div class="carrossel-legenda">
+                <div>
+                  <p class="carrossel-nome">Bloco veneziana</p>
+                  <p class="carrossel-texto">Luz e ventilação, protegendo da chuva</p>
+                </div>
+                <a class="link-seta" href="pages/produto.html?produto=bloco-veneziana">Ver produto<span class="visualmente-oculto">: Bloco veneziana</span> <span class="seta" aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles sobre a foto: setas (aparecem no hover/foco), pontos e pausa -->
+          <div class="carrossel-camada">
+            <button class="carrossel-seta" type="button" data-anterior aria-label="Produto anterior">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <button class="carrossel-seta" type="button" data-proximo aria-label="Próximo produto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            <div class="carrossel-pontos">
+              <button type="button" data-ir="0" aria-label="Mostrar produto 1: Caixa de passagem para esgoto" aria-current="true"></button>
+              <button type="button" data-ir="1" aria-label="Mostrar produto 2: Caixa sifonada 63 litros"></button>
+              <button type="button" data-ir="2" aria-label="Mostrar produto 3: Canaleta em U"></button>
+              <button type="button" data-ir="3" aria-label="Mostrar produto 4: Chapéu de muro"></button>
+              <button type="button" data-ir="4" aria-label="Mostrar produto 5: Bloco veneziana"></button>
+            </div>
+            <button class="carrossel-pausa" type="button" data-pausa aria-label="Pausar troca automática">
+              <span data-icone-pausar>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+              </span>
+              <span data-icone-continuar hidden>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Nossos produtos (3 categorias) =====================
+         Decisão de 14/12/2026: uma seção só, com as categorias nas barras e os produtos
+         dentro de cada uma. Os cards só andam pelas setas (sem troca automática); pode mudar. -->
+    <section class="secao" aria-labelledby="produtos-titulo">
+      <div class="container">
+        <div class="secao-cabeca revela">
+          <div>
+            <p class="rotulo">Nossos produtos</p>
+            <h2 class="secao-titulo" id="produtos-titulo">Escolha a categoria e veja as peças certas para a sua obra.</h2>
+          </div>
+          <a class="botao botao-secundario" href="pages/produtos.html">Ver catálogo completo <span class="seta" aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="categorias revela">
+          <div class="categorias-lista" role="tablist" aria-label="Categorias de produtos" aria-orientation="vertical" data-abas>
+            <button class="categoria-aba" type="button" role="tab" id="aba-caixas-passagem" aria-controls="painel-caixas-passagem" aria-selected="true">
+              <span class="categoria-aba-nome">Caixas de passagem e inspeção</span>
+              <span class="categoria-aba-selos"><span class="selo selo-categoria">Item em destaque</span></span>
+              <span class="categoria-aba-ir" aria-hidden="true">→</span>
+            </button>
+            <button class="categoria-aba" type="button" role="tab" id="aba-caixas-sifonadas" aria-controls="painel-caixas-sifonadas" aria-selected="false" tabindex="-1">
+              <span class="categoria-aba-nome">Caixas sifonadas gordura/sabão</span>
+              <!-- Selo COPASA em texto até chegar o arquivo da logo (pendência do catalogo.md) -->
+              <span class="categoria-aba-selos"><span class="selo selo-categoria">Mais vendidos</span><span class="selo selo-categoria selo-norma">Padrão COPASA</span></span>
+              <span class="categoria-aba-ir" aria-hidden="true">→</span>
+            </button>
+            <button class="categoria-aba" type="button" role="tab" id="aba-diversos" aria-controls="painel-diversos" aria-selected="false" tabindex="-1">
+              <span class="categoria-aba-nome">Produtos diversos</span>
+              <span class="categoria-aba-selos"><span class="selo selo-categoria">Novidades</span></span>
+              <span class="categoria-aba-ir" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="categorias-paineis">
+            <!-- Caixas de passagem e inspeção -->
+            <div class="categoria-painel ativo" role="tabpanel" id="painel-caixas-passagem" aria-labelledby="aba-caixas-passagem">
+              <div class="categoria-sobre">
+                <p class="categoria-texto" id="texto-caixas-passagem" data-texto-longo>As caixas de passagem de esgoto e água pluvial da ECOCAIXAS são fabricadas em concreto armado, no formato quadrado, com caimento no fundo da caixa para o centro, direcionando a água e rejeitos para a saída. As tampas podem ser comuns para tráfego de pedestres, reforçadas para tráfego de veículos, cega ou com grelha. Possuem pré-entradas, adaptando-se facilmente ao seu projeto.</p>
+                <button class="categoria-ler-mais" type="button" aria-expanded="false" aria-controls="texto-caixas-passagem" data-ler-mais hidden>Ler mais</button>
+              </div>
+
+              <div class="vitrine" data-vitrine>
+                <ul class="vitrine-lista" data-vitrine-lista aria-label="Produtos de caixas de passagem e inspeção">
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=caixa-passagem-esgoto">
+                    <span class="cartao-foto"><img src="assets/img/produtos/caixas-passagem/caixa-passagem-esgoto-1.jpg" alt="" width="1094" height="739" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Caixa de passagem para esgoto</span><span class="vitrine-texto">Tampa cega · 20 a 100 cm</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=caixa-passagem-pluvial">
+                    <span class="cartao-foto"><img src="assets/img/produtos/caixas-passagem/caixa-passagem-pluvial-1.jpg" alt="" width="1210" height="739" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Caixa de passagem para água pluvial</span><span class="vitrine-texto">Tampa com grelha ou rebaixo para ralo</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=caixa-passagem-montagem">
+                    <span class="cartao-foto"><img src="assets/img/produtos/caixas-passagem/caixa-passagem-montagem.jpg" alt="" width="828" height="631" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Caixa de passagem com prolongador</span><span class="vitrine-texto">Módulos de 20 cm de altura</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=prolongador-caixa-passagem">
+                    <span class="cartao-foto"><img src="assets/img/produtos/caixas-passagem/prolongador-caixa-passagem.jpg" alt="" width="703" height="631" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Prolongador para caixa de passagem</span><span class="vitrine-texto">20 cm de altura · todos os modelos</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=fundo-caixa">
+                    <span class="cartao-foto"><img src="assets/img/produtos/caixas-passagem/fundo-caixa.jpg" alt="" width="1019" height="631" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Fundo de caixa</span><span class="vitrine-texto">Inclinação para o centro</span></span>
+                  </a></li>
+                </ul>
+                <div class="vitrine-controles">
+                  <button class="vitrine-seta" type="button" data-vitrine-anterior aria-label="Produtos anteriores">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                  </button>
+                  <button class="vitrine-seta" type="button" data-vitrine-proximo aria-label="Próximos produtos">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <a class="botao botao-primario botao-pequeno" href="pages/produtos.html?categoria=caixas-passagem">Ver produtos<span class="visualmente-oculto"> de caixas de passagem e inspeção</span> <span class="seta" aria-hidden="true">→</span></a>
+            </div>
+
+            <!-- Caixas sifonadas gordura/sabão: alguns tamanhos (não todos, para não ficar repetitivo) -->
+            <div class="categoria-painel" role="tabpanel" id="painel-caixas-sifonadas" aria-labelledby="aba-caixas-sifonadas">
+              <div class="categoria-sobre">
+                <p class="categoria-texto" id="texto-caixas-sifonadas" data-texto-longo>A caixa sifonada tem função importante no tratamento preliminar do esgoto. Ela retém resíduos sólidos e serve para separar a gordura da água, o que evita entupimentos na rede coletora de esgoto e facilita o tratamento da água. Consequentemente, contribui com a preservação de rios e mananciais. Nossas caixas são PADRÃO COPASA e respeitam integralmente a NBR 8160.</p>
+                <button class="categoria-ler-mais" type="button" aria-expanded="false" aria-controls="texto-caixas-sifonadas" data-ler-mais hidden>Ler mais</button>
+              </div>
+
+              <div class="vitrine" data-vitrine>
+                <ul class="vitrine-lista" data-vitrine-lista aria-label="Produtos de caixas sifonadas gordura/sabão">
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=caixa-sifonada-31">
+                    <span class="cartao-foto"><img src="assets/img/produtos/caixas-sifonadas/caixa-sifonada-31.png" alt="" width="605" height="701" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Caixa sifonada 31 litros</span><span class="vitrine-texto">Até 2 pias/tanques</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=caixa-sifonada-124">
+                    <span class="cartao-foto"><img src="assets/img/produtos/caixas-sifonadas/caixa-sifonada-124.png" alt="" width="701" height="701" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Caixa sifonada 124 litros</span><span class="vitrine-texto">Até 15 pias/tanques</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=caixa-sifonada-216">
+                    <span class="cartao-foto"><img src="assets/img/produtos/caixas-sifonadas/caixa-sifonada-216.png" alt="" width="1052" height="701" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Caixa sifonada 216 litros</span><span class="vitrine-texto">Menor caixa para restaurante</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=prolongador-caixa-sifonada">
+                    <span class="cartao-foto"><img src="assets/img/produtos/caixas-sifonadas/prolongador-caixa-sifonada.png" alt="" width="589" height="684" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Prolongador para caixa sifonada</span><span class="vitrine-texto">20 cm de altura</span></span>
+                  </a></li>
+                </ul>
+                <div class="vitrine-controles">
+                  <button class="vitrine-seta" type="button" data-vitrine-anterior aria-label="Produtos anteriores">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                  </button>
+                  <button class="vitrine-seta" type="button" data-vitrine-proximo aria-label="Próximos produtos">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <a class="botao botao-primario botao-pequeno" href="pages/produtos.html?categoria=caixas-sifonadas">Ver produtos<span class="visualmente-oculto"> de caixas sifonadas gordura/sabão</span> <span class="seta" aria-hidden="true">→</span></a>
+            </div>
+
+            <!-- Produtos diversos (meio-fio fica só no catálogo: foto provisória) -->
+            <div class="categoria-painel" role="tabpanel" id="painel-diversos" aria-labelledby="aba-diversos">
+              <div class="categoria-sobre">
+                <p class="categoria-texto" id="texto-diversos" data-texto-longo>A ECOCAIXAS se diferencia no mercado por fazer produtos sob encomenda para atender a necessidade da sua obra.</p>
+                <button class="categoria-ler-mais" type="button" aria-expanded="false" aria-controls="texto-diversos" data-ler-mais hidden>Ler mais</button>
+              </div>
+
+              <div class="vitrine" data-vitrine>
+                <ul class="vitrine-lista" data-vitrine-lista aria-label="Produtos diversos">
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=chapeu-muro">
+                    <span class="cartao-foto"><img src="assets/img/produtos/diversos/chapeu-muro.png" alt="" width="1379" height="701" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Chapéu de muro / pingadeira</span><span class="vitrine-texto">5 larguras · 80 cm de comprimento</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=canaleta-u">
+                    <span class="cartao-foto"><img src="assets/img/produtos/diversos/canaleta-u.png" alt="" width="1098" height="667" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Canaleta em U</span><span class="vitrine-texto">Grelha opcional</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=grelha-canaleta">
+                    <span class="cartao-foto"><img src="assets/img/produtos/diversos/grelha-canaleta.png" alt="" width="1265" height="701" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Grelha para canaleta</span><span class="vitrine-texto">Tradicional ou anti-folhas</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=bloco-veneziana">
+                    <span class="cartao-foto"><img src="assets/img/produtos/diversos/bloco-veneziana.png" alt="" width="1051" height="701" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Bloco veneziana</span><span class="vitrine-texto">39×14×19 cm</span></span>
+                  </a></li>
+                  <li><a class="cartao cartao-interativo vitrine-cartao" href="pages/produto.html?produto=cavalete-t">
+                    <span class="cartao-foto"><img src="assets/img/produtos/diversos/cavalete-t.png" alt="" width="808" height="701" loading="lazy"></span>
+                    <span class="vitrine-corpo"><span class="vitrine-nome">Cavalete T</span><span class="vitrine-texto">Para instalação do padrão da COPASA</span></span>
+                  </a></li>
+                </ul>
+                <div class="vitrine-controles">
+                  <button class="vitrine-seta" type="button" data-vitrine-anterior aria-label="Produtos anteriores">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                  </button>
+                  <button class="vitrine-seta" type="button" data-vitrine-proximo aria-label="Próximos produtos">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <a class="botao botao-primario botao-pequeno" href="pages/produtos.html?categoria=diversos">Ver produtos<span class="visualmente-oculto"> diversos</span> <span class="seta" aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="faixa-encomenda fundo-escuro inicio-faixa revela" aria-label="Peças sob encomenda">
+          <span class="faixa-encomenda-tag">Sob encomenda</span>
+          <div>
+            <p class="faixa-encomenda-titulo">Não encontrou a peça?</p>
+            <p class="faixa-encomenda-texto">A ECOCAIXAS fabrica peças sob encomenda para a necessidade da sua obra.</p>
+          </div>
+          <a class="botao botao-claro" href="pages/assistente.html">Pedir pelo Humanize <span class="seta" aria-hidden="true">→</span></a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== Nossos rios agradecem ===================== -->
+    <section class="secao rios fundo-escuro" aria-labelledby="rios-titulo" data-rios>
+      <div class="container">
+        <div class="secao-cabeca revela">
+          <div>
+            <p class="rotulo">Nossos rios agradecem</p>
+            <h2 class="secao-titulo" id="rios-titulo">Da sua obra até o rio, cada peça tem um papel.</h2>
+            <p class="secao-texto">A caixa sifonada retém a gordura, a caixa de passagem permite inspecionar a rede e a canaleta conduz a chuva. A rede entope menos e o tratamento do esgoto fica mais fácil.</p>
+          </div>
+        </div>
+
+        <!-- Desenho do caminho: os pontos ficam nas mesmas coordenadas do traço (viewBox 1200×330). -->
+        <div class="trilha">
+          <svg class="trilha-desenho" viewBox="0 0 1200 330" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path id="trilha-caminho" class="trilha-base" d="M20,190 C 90,150 140,110 215,110 S 400,230 485,230 S 700,110 785,110 S 980,190 1060,190"/>
+            <path class="trilha-linha" pathLength="1" d="M20,190 C 90,150 140,110 215,110 S 400,230 485,230 S 700,110 785,110 S 980,190 1060,190"/>
+            <circle class="trilha-gota" r="7" data-gota>
+              <animateMotion dur="7s" repeatCount="indefinite" begin="indefinite"><mpath href="#trilha-caminho"/></animateMotion>
+            </circle>
+          </svg>
+
+          <span class="trilha-inicio" aria-hidden="true">Sua obra</span>
+
+          <a class="rio-no" href="pages/produto.html?produto=caixa-sifonada-63" style="--x:17.92%;--y:33.33%;--ordem:0">
+            <span class="rio-no-circulo"><img src="assets/img/produtos/caixas-sifonadas/caixa-sifonada-63.png" alt="" width="647" height="701" loading="lazy"></span>
+            <span class="rio-no-rotulo">Retém<span class="visualmente-oculto">: caixa sifonada</span></span>
+          </a>
+          <a class="rio-no" href="pages/produto.html?produto=caixa-passagem-esgoto" style="--x:40.42%;--y:69.70%;--ordem:1">
+            <span class="rio-no-circulo"><img src="assets/img/produtos/caixas-passagem/caixa-passagem-esgoto-1.jpg" alt="" width="1094" height="739" loading="lazy"></span>
+            <span class="rio-no-rotulo">Inspeciona<span class="visualmente-oculto">: caixa de passagem</span></span>
+          </a>
+          <a class="rio-no" href="pages/produto.html?produto=canaleta-u" style="--x:65.42%;--y:33.33%;--ordem:2">
+            <span class="rio-no-circulo"><img src="assets/img/produtos/diversos/canaleta-u.png" alt="" width="1098" height="667" loading="lazy"></span>
+            <span class="rio-no-rotulo">Conduz<span class="visualmente-oculto">: canaleta em U</span></span>
+          </a>
+          <!-- Decisão B2 (14/12/2026): "O rio", com o rótulo "Resultado" -->
+          <div class="rio-no rio-no-fim" style="--x:88.33%;--y:57.58%;--ordem:3">
+            <span class="rio-no-circulo" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" focusable="false"><path d="M10 20c3.5-3 6.5-3 10 0s6.5 3 10 0 6.5-3 10 0M10 29c3.5-3 6.5-3 10 0s6.5 3 10 0 6.5-3 10 0"/></svg>
+            </span>
+            <span class="rio-no-rotulo"><small>Resultado</small>O rio</span>
+          </div>
+        </div>
+
+        <ul class="rios-legenda revela">
+          <li><strong>Retém</strong><span>A caixa sifonada segura gordura e resíduos antes da rede.</span></li>
+          <li><strong>Inspeciona</strong><span>A caixa de passagem dá acesso para limpar e conferir a tubulação.</span></li>
+          <li><strong>Conduz</strong><span>A canaleta leva a água da chuva para o lugar certo.</span></li>
+          <li><strong>O rio</strong><span>Menos entupimento e um esgoto mais fácil de tratar.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== Nossa história ===================== -->
+    <section class="secao" aria-labelledby="historia-titulo">
+      <div class="container historia">
+        <div class="revela">
+          <p class="rotulo">Nossa história</p>
+          <p class="historia-ano">2008</p>
+          <p class="historia-local">Fábrica em Sabará (MG)</p>
+        </div>
+        <div class="revela">
+          <h2 class="secao-titulo historia-titulo" id="historia-titulo">Peças que ficam por baixo da obra e fazem ela funcionar.</h2>
+          <p class="secao-texto">Desde 2008 a ECOCAIXAS produz pré-moldados em concreto armado em Sabará (MG), com produtos de linha e peças sob encomenda.</p>
+          <ul class="historia-destaques">
+            <li><strong class="historia-numero">NBR 8160</strong><span class="historia-destaque-titulo">Dentro da norma</span><span>Caixas de gordura no padrão COPASA.</span></li>
+            <li><strong class="historia-numero">31 a 432 L</strong><span class="historia-destaque-titulo">Do lar ao restaurante</span><span>Caixas de gordura de 2 pias até 200 refeições por dia.</span></li>
+            <li><strong class="historia-numero">Sob medida</strong><span class="historia-destaque-titulo">Feito para a obra</span><span>Peças produzidas sob encomenda.</span></li>
+          </ul>
+          <a class="link-seta" href="pages/sobre.html">Conheça a empresa <span class="seta" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Como pedir ===================== -->
+    <section class="secao secao-sem-topo" aria-labelledby="pedir-titulo">
+      <div class="container pedir">
+        <div>
+          <div class="revela">
+            <p class="rotulo">Como pedir</p>
+            <h2 class="secao-titulo" id="pedir-titulo">Não sabe o nome técnico? Conte do seu jeito.</h2>
+            <p class="secao-texto">O Humanize organiza o seu pedido e um vendedor da ECOCAIXAS continua o atendimento.</p>
+          </div>
+          <ol class="passos revela">
+            <li><span class="passo-numero" aria-hidden="true">1</span><div><strong>Você descreve</strong><p>Com palavras simples, sem planta técnica.</p></div></li>
+            <li><span class="passo-numero" aria-hidden="true">2</span><div><strong>A IA organiza</strong><p>Faz algumas perguntas e monta um resumo da necessidade.</p></div></li>
+            <li><span class="passo-numero" aria-hidden="true">3</span><div><strong>Um vendedor continua</strong><p>A equipe confere tudo e fala com você pelo WhatsApp.</p></div></li>
+          </ol>
+        </div>
+
+        <!-- Ponto G (decidido em 14/12/2026): "tampa reforçada" vem do texto oficial das caixas de passagem (catalogo.md). -->
+        <figure class="conversa revela" data-conversa>
+          <figcaption class="conversa-cabeca">
+            <span class="conversa-ponto" aria-hidden="true"></span>
+            <strong>Humanize</strong>
+            <span class="conversa-selo">Validação humana</span>
+            <span class="visualmente-oculto">· exemplo de conversa</span>
+          </figcaption>
+          <p class="balao balao-cliente" style="--atraso:.6s"><span class="visualmente-oculto">Cliente: </span>Preciso de uma caixa para a água da chuva da garagem.</p>
+          <div class="digitando" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="balao balao-ia" style="--atraso:2.5s"><span class="visualmente-oculto">Humanize: </span>Entendi! Tem uma medida aproximada? E passa carro por cima?</p>
+          <p class="balao balao-cliente" style="--atraso:3.4s"><span class="visualmente-oculto">Cliente: </span>Uns 40 cm. Sim, passa carro.</p>
+          <div class="conversa-resumo" style="--atraso:4.2s">
+            <strong>Resumo para a equipe</strong>
+            <p>Água pluvial e drenagem · garagem · cerca de 40 cm · tráfego de veículos · sugestão: caixa de passagem com tampa reforçada</p>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===================== Contato ===================== -->
+    <section class="contato fundo-escuro" aria-labelledby="contato-titulo">
+      <div class="container contato-conteudo">
+        <div class="contato-chamada revela">
+          <p class="rotulo">Fale com a gente</p>
+          <h2 class="contato-titulo" id="contato-titulo">Conte o que sua obra precisa.</h2>
+          <p>O Humanize organiza o seu pedido em poucos minutos. A IA não substitui a avaliação técnica: um vendedor confere tudo antes de responder.</p>
+          <a class="botao botao-claro" href="pages/assistente.html">Começar conversa <span class="seta" aria-hidden="true">→</span></a>
+        </div>
+
+        <address class="contato-fabrica revela">
+          <p class="rotulo">Nossa fábrica</p>
+          <div class="contato-bloco">
+            <p class="contato-rotulo">Endereço</p>
+            <p>Rua José Barnabé das Chagas, 200<br>Distrito Industrial Arraial Velho · Sabará (MG)<br>CEP 34525-620</p>
+            <a class="contato-mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Jos%C3%A9%20Barnab%C3%A9%20das%20Chagas%2C%20200%2C%20Sabar%C3%A1%20-%20MG" target="_blank" rel="noopener">Como chegar<span class="visualmente-oculto"> (abre o Google Maps em outra aba)</span> <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="contato-bloco">
+            <p class="contato-rotulo">Telefones</p>
+            <p class="contato-telefones">
+              <a href="tel:+553136714912">(31) 3671-4912</a>
+              <a href="tel:+5531988953637">(31) 98895-3637</a>
+              <a href="tel:+553130980243">(31) 3098-0243</a>
+            </p>
+          </div>
+          <div class="contato-bloco">
+            <p class="contato-rotulo">E-mail</p>
+            <p><a href="mailto:ecocaixas@yahoo.com.br">ecocaixas@yahoo.com.br</a></p>
+          </div>
+        </address>
+      </div>
+    </section>
   </main>
 
   <footer class="carimbo" data-rodape></footer>

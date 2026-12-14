@@ -15,9 +15,14 @@ import { obterCatalogo } from '../api/catalogo.js';
 import { criarCartaoProduto } from '../componentes/cartao-produto.js';
 import { mostrarAviso, mostrarCarregando, mostrarErro, mostrarVazio, limparEstado } from '../componentes/alerta.js';
 import { criar, definirTexto, limpar } from '../utils/dom.js';
+import {
+  MAXIMO_COMPARAR,
+  lerComparacao,
+  salvarComparacao,
+  podeAdicionar,
+  enderecoDaComparacao,
+} from '../utils/comparacao.js';
 
-const MAXIMO_COMPARAR = 3;
-const CHAVE_COMPARAR = 'humanize.comparar';
 const ESPERA_BUSCA_MS = 250;
 // Palavras que não ajudam a achar o produto ("caixa DE gordura", "caixa PARA esgoto").
 const PALAVRAS_IGNORADAS = new Set(['a', 'o', 'as', 'os', 'de', 'da', 'do', 'das', 'dos', 'e', 'em', 'com', 'para', 'pra', 'um', 'uma']);
@@ -317,45 +322,26 @@ function mostrarProdutos() {
 // Comparação
 // ---------------------------------------------------------------------------
 
+// A regra (até 3, mesma categoria) e o sessionStorage ficam em utils/comparacao.js,
+// usada também pelo detalhe do produto.
 function lerSelecaoSalva() {
-  let salvos = [];
-  try {
-    salvos = JSON.parse(window.sessionStorage.getItem(CHAVE_COMPARAR) || '[]');
-  } catch {
-    salvos = [];
-  }
-  if (!Array.isArray(salvos)) salvos = [];
-
-  // Só produtos que existem, da mesma categoria do primeiro, até 3.
-  const validos = salvos.filter((slug) => typeof slug === 'string' && dados.produtoPorSlug.has(slug));
-  const categoria = validos.length ? dados.produtoPorSlug.get(validos[0]).categoria : null;
-  selecionados = [...new Set(validos)]
-    .filter((slug) => dados.produtoPorSlug.get(slug).categoria === categoria)
-    .slice(0, MAXIMO_COMPARAR);
+  selecionados = lerComparacao(dados.produtoPorSlug);
 }
 
 function salvarSelecao() {
-  try {
-    window.sessionStorage.setItem(CHAVE_COMPARAR, JSON.stringify(selecionados));
-  } catch {
-    // navegador bloqueou o armazenamento: a seleção vale só enquanto a página estiver aberta
-  }
+  salvarComparacao(selecionados);
 }
 
 function marcarParaComparar(slug, marcado, caixa) {
   if (marcado) {
-    if (selecionados.length >= MAXIMO_COMPARAR) {
+    const resultado = podeAdicionar(selecionados, slug, dados);
+    if (!resultado.pode) {
       caixa.checked = false;
-      mostrarAviso('Você pode comparar até 3 produtos. Desmarque um para escolher outro.');
-      return;
-    }
-    const categoriaEscolhida = selecionados.length
-      ? dados.produtoPorSlug.get(selecionados[0]).categoria
-      : null;
-    if (categoriaEscolhida && dados.produtoPorSlug.get(slug).categoria !== categoriaEscolhida) {
-      caixa.checked = false;
-      const nome = dados.categoriaPorSlug.get(categoriaEscolhida)?.nome || 'outra categoria';
-      mostrarAviso(`Compare produtos da mesma categoria. Os que você marcou são de ${nome}. Use "Limpar" para começar outra comparação.`);
+      mostrarAviso(
+        resultado.outraCategoria
+          ? `${resultado.mensagem} Use "Limpar" para começar outra comparação.`
+          : resultado.mensagem,
+      );
       return;
     }
     if (!selecionados.includes(slug)) selecionados.push(slug);
@@ -416,7 +402,7 @@ function atualizarBarra() {
     criar('span', { classe: 'seta', texto: '→', atributos: { 'aria-hidden': 'true' } }),
   );
   if (quantidade >= 2) {
-    ir.href = `${PAGINAS.comparar}?produtos=${selecionados.map(encodeURIComponent).join(',')}`;
+    ir.href = enderecoDaComparacao(selecionados);
     ir.removeAttribute('aria-disabled');
   } else {
     // Com 1 produto ainda não há o que comparar (o back também pede de 2 a 3).

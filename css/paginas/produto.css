@@ -1,0 +1,519 @@
+/* ==========================================================================
+   produto.css – página Detalhe do produto (pages/produto.html)
+   Só o que é desta página. Botões, chips, cartões, estados, faixa sob encomenda
+   e aviso vêm de base.css e componentes.css.
+   ========================================================================== */
+
+.produto {
+  padding-block: 28px 72px;
+}
+
+/* ---------- Caminho: Produtos › Categoria › Produto ---------- */
+
+.caminho-lista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.caminho-lista li {
+  display: flex;
+  align-items: center;
+}
+
+.caminho-lista li + li::before {
+  content: "›";
+  margin-inline: 10px;
+  color: var(--cimento2);
+}
+
+.caminho-lista a {
+  color: var(--verde);
+  text-decoration: none;
+}
+
+.caminho-lista a:hover {
+  text-decoration: underline;
+}
+
+.caminho-lista [aria-current] {
+  color: var(--cimento);
+}
+
+/* O estado (carregando, vazio, erro) fica com o mesmo respiro do conteúdo. */
+[data-detalhe] {
+  margin-top: 24px;
+}
+
+/* ---------- Topo: galeria à esquerda, dados à direita ---------- */
+
+.produto-topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 56px;
+}
+
+/* ---------- Galeria ---------- */
+
+.galeria-palco {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--branco);
+}
+
+.galeria-foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 36px 36px 44px; /* embaixo, espaço para os pontos */
+  object-fit: contain;
+}
+
+/* Setas sobre a foto: sempre visíveis (no celular não há hover). */
+.galeria-seta {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .95);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .35);
+  color: var(--cimento);
+  transition: background .2s var(--suave), color .2s var(--suave);
+}
+
+.galeria-seta svg {
+  width: 20px;
+  height: 20px;
+}
+
+.galeria-seta:hover {
+  background: var(--verde);
+  color: var(--branco);
+}
+
+.galeria-seta-anterior { left: 14px; }
+.galeria-seta-proxima  { right: 14px; }
+
+/* Pontos: só indicam a posição (a escolha é pelas setas e miniaturas). */
+.galeria-pontos {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+.galeria-ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--linha);
+  transition: width .25s var(--suave), background .25s var(--suave);
+}
+
+.galeria-ponto.ativo {
+  width: 22px;
+  background: var(--verde);
+}
+
+.galeria-miniaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.galeria-miniatura {
+  display: grid;
+  width: 96px;
+  height: 72px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--branco);
+  color: var(--cimento2);
+  transition: border-color .2s var(--suave);
+}
+
+.galeria-miniatura img {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  object-fit: contain;
+}
+
+.galeria-miniatura:hover {
+  border-color: var(--cimento2);
+}
+
+.galeria-miniatura[aria-pressed="true"] {
+  border-color: var(--verde);
+  box-shadow: 0 0 0 1px var(--verde);
+}
+
+/* ---------- Dados do produto ---------- */
+
+.produto-info {
+  display: grid;
+  gap: 18px;
+}
+
+.produto-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.produto-categoria {
+  color: var(--cimento2);
+  font-size: 14px;
+}
+
+.produto-nome {
+  font-weight: 800;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.produto-descricao {
+  max-width: 60ch;
+  color: var(--cimento2);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Ficha: rótulo à esquerda, valor à direita, com linhas entre os itens (como no canvas). */
+.ficha {
+  margin: 0;
+  border-top: 2px solid var(--cimento);
+}
+
+.ficha-linha {
+  display: grid;
+  grid-template-columns: minmax(110px, .7fr) minmax(0, 1.6fr);
+  gap: 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.ficha dt {
+  color: var(--cimento2);
+}
+
+.ficha dd {
+  margin: 0;
+  color: var(--cimento);
+  font-weight: 600;
+  text-align: right;
+}
+
+.ficha dd a {
+  color: var(--verde);
+}
+
+.ficha-lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.produto-medidas {
+  display: flex;
+}
+
+/* ---------- Ações: Humanize e comparação ---------- */
+
+.produto-acoes {
+  display: grid;
+  gap: 12px;
+}
+
+.produto-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Já está na comparação: fundo verde claro, contorno verde (destaque com fundo, sem borda lateral). */
+.produto-comparar-marcado {
+  background: var(--verde-cl);
+}
+
+.produto-comparacao {
+  color: var(--cimento2);
+  font-size: 15px;
+}
+
+.produto-comparacao:empty {
+  display: none;
+}
+
+.produto-comparacao a:not(.link-seta) {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.produto-aviso {
+  padding: 14px 16px;
+  border-radius: var(--raio-g);
+  background: var(--papel);
+  color: var(--cimento2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ---------- Tabela de tamanhos ---------- */
+
+.produto-tamanhos {
+  margin-top: 56px;
+}
+
+.produto-secao-titulo {
+  margin-bottom: 16px;
+  font-weight: 800;
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.15;
+}
+
+.produto-secao-titulo:focus {
+  outline: none; /* recebe o foco só pelo link "ver tabela", para o leitor de tela seguir dali */
+}
+
+/* No celular a tabela rola para o lado dentro da caixa. */
+.tabela-rolagem {
+  position: relative; /* o texto só para leitor de tela (position: absolute) fica dentro da caixa */
+  overflow-x: auto;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--branco);
+}
+
+.tabela {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.tabela th,
+.tabela td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--linha);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tabela thead th {
+  background: var(--papel);
+  color: var(--cimento2);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+.tabela tbody th {
+  color: var(--cimento);
+  font-weight: 700;
+}
+
+.tabela tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.tabela tbody tr:hover {
+  background: var(--papel);
+}
+
+/* ---------- Outros produtos da mesma categoria ---------- */
+
+.produto-outros {
+  padding-bottom: 64px;
+}
+
+.produto-outros[hidden] {
+  display: none;
+}
+
+.produto-outros-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 40px;
+  margin-bottom: 28px;
+}
+
+.produto-outros-titulo {
+  margin-top: 10px;
+  font-weight: 800;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.1;
+}
+
+.produto-outros-grade {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.produto-outros-grade > li {
+  display: flex;
+}
+
+.produto-outros-grade > li > .cartao {
+  flex: 1;
+}
+
+.produto-faixa {
+  padding-bottom: 96px;
+}
+
+/* ---------- Janela "Ver medidas" ---------- */
+
+.janela-medidas {
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-g);
+  background: var(--branco);
+  box-shadow: var(--sombra-aviso);
+  color: var(--cimento);
+}
+
+.janela-medidas[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.janela-medidas::backdrop {
+  background: rgba(43, 47, 40, .7);
+}
+
+body:has(.janela-medidas[open]) {
+  overflow: hidden;
+}
+
+.janela-medidas-cabeca {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.janela-medidas-titulo {
+  font: 700 20px/1.25 var(--fonte-titulo);
+}
+
+.janela-medidas-imagem {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+}
+
+.janela-medidas-imagem img {
+  max-width: 100%;
+  max-height: calc(100vh - 200px);
+  object-fit: contain;
+}
+
+.janela-medidas-nota {
+  padding: 12px 20px 16px;
+  color: var(--cimento2);
+  font-size: 14px;
+}
+
+/* ---------- Telas menores ---------- */
+
+@media (max-width: 1100px) {
+  .produto-outros-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .produto-topo {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 720px) {
+  .produto {
+    padding-block: 20px 48px;
+  }
+
+  .galeria-foto {
+    padding: 20px 20px 36px;
+  }
+
+  .ficha-linha {
+    grid-template-columns: minmax(90px, .8fr) minmax(0, 1.6fr);
+  }
+
+  /* Listas (tampas, modelos, tamanhos) ficam embaixo do rótulo, alinhadas à esquerda:
+     texto longo alinhado à direita numa coluna estreita fica difícil de ler. */
+  .ficha-linha:has(.ficha-lista) {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .ficha-linha:has(.ficha-lista) dd {
+    text-align: left;
+  }
+
+  .produto-botoes .botao {
+    width: 100%;
+  }
+
+  .produto-tamanhos {
+    margin-top: 40px;
+  }
+
+  .produto-outros-grade {
+    grid-template-columns: 1fr;
+  }
+
+  .produto-faixa {
+    padding-bottom: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galeria-ponto {
+    transition: none;
+  }
+}

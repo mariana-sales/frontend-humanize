@@ -30,11 +30,38 @@ function completarImagem(caminho) {
   return typeof caminho === 'string' && caminho ? enderecoDoSite(caminho) : undefined;
 }
 
+// Texto que a empresa ainda não confirmou vem entre colchetes no catalogo.json
+// (ex.: "[descrição – confirmar com a empresa]"). Decisão de 14/12/2026: não aparece no site;
+// o campo fica vazio, como se não existisse. Nada é inventado no lugar.
+const A_CONFIRMAR = /^\[.*confirmar.*\]$/is;
+
+function semTextoAConfirmar(valor) {
+  return typeof valor === 'string' && A_CONFIRMAR.test(valor.trim()) ? undefined : valor;
+}
+
+// As opções do catalogo.json citam as fotos do site antigo: "… (foto 1)", "… (fotos 1 e 2, tamanhos diferentes)".
+// Decisão de 14/12/2026: essas referências não aparecem no site.
+const CITA_FOTO = /\s*\(fotos?\s[^)]*\)/gi;
+
+function semCitacaoDeFoto(texto) {
+  return typeof texto === 'string' ? texto.replace(CITA_FOTO, '').trim() : texto;
+}
+
 function prepararProduto(bruto) {
   const produto = { ...bruto };
+  produto.descricao = semTextoAConfirmar(bruto.descricao);
+  delete produto.obs; // anotações da equipe (ex.: "foto provisória", "a confirmar"): não aparecem no site
   produto.aplicacoes = Array.isArray(bruto.aplicacoes) ? bruto.aplicacoes : [];
   produto.fotos = (Array.isArray(bruto.fotos) ? bruto.fotos : []).map(completarImagem).filter(Boolean);
   produto.imagem_medidas = completarImagem(bruto.imagem_medidas);
+  if (bruto.opcoes && typeof bruto.opcoes === 'object') {
+    produto.opcoes = Object.fromEntries(
+      Object.entries(bruto.opcoes).map(([chave, lista]) => [
+        chave,
+        Array.isArray(lista) ? lista.map(semCitacaoDeFoto) : lista,
+      ]),
+    );
+  }
   if (Array.isArray(bruto.tamanhos)) {
     produto.tamanhos = bruto.tamanhos.map((tamanho) => ({
       ...tamanho,

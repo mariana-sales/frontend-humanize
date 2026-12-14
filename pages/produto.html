@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/paginas/produto.css">
 
   <script type="module" src="../js/componentes/cabecalho.js"></script>
   <script type="module" src="../js/componentes/rodape.js"></script>
@@ -23,8 +24,50 @@
   <header class="topo" data-cabecalho></header>
 
   <main id="conteudo" tabindex="-1">
-    <!-- Etapa 5: detalhe do produto -->
+    <!-- Detalhe do produto (produto.html?produto=<slug>, decisão 4A).
+         Caminho, galeria, dados, tabela de tamanhos e "Outros produtos" são montados por
+         js/paginas/produto.js a partir dos dados do catálogo (por enquanto assets/dados/catalogo.json). -->
+    <div class="container produto">
+      <nav class="caminho" aria-label="Caminho" data-caminho></nav>
+
+      <div data-detalhe></div>
+    </div>
+
+    <!-- Outros produtos da mesma categoria (decisão 1A de 14/12/2026). -->
+    <section class="container produto-outros" aria-labelledby="outros-titulo" hidden data-outros>
+      <div class="produto-outros-cabeca">
+        <div>
+          <p class="rotulo">Mesma categoria</p>
+          <h2 class="produto-outros-titulo" id="outros-titulo" data-outros-titulo>Outros produtos</h2>
+        </div>
+        <a class="link-seta" data-outros-todos>Ver todos <span class="seta" aria-hidden="true">→</span></a>
+      </div>
+      <ul class="produto-outros-grade" data-outros-lista></ul>
+    </section>
+
+    <div class="container produto-faixa">
+      <aside class="faixa-encomenda fundo-escuro" aria-label="Peças sob encomenda">
+        <span class="faixa-encomenda-tag">Sob encomenda</span>
+        <div>
+          <p class="faixa-encomenda-titulo">Precisa de outra medida?</p>
+          <p class="faixa-encomenda-texto">Fabricamos peças conforme a necessidade da obra.</p>
+        </div>
+        <a class="botao botao-claro" href="assistente.html">Fale com o Humanize <span class="seta" aria-hidden="true">→</span></a>
+      </aside>
+    </div>
   </main>
+
+  <!-- Janela "Ver medidas": a imagem com cotas em tamanho grande. -->
+  <dialog class="janela-medidas" aria-labelledby="medidas-titulo" data-medidas>
+    <div class="janela-medidas-cabeca">
+      <h2 class="janela-medidas-titulo" id="medidas-titulo" data-medidas-titulo>Medidas</h2>
+      <button class="botao botao-secundario botao-pequeno" type="button" data-medidas-fechar>Fechar</button>
+    </div>
+    <div class="janela-medidas-imagem">
+      <img alt="" data-medidas-imagem>
+    </div>
+    <p class="janela-medidas-nota">As medidas são confirmadas pela equipe técnica antes do pedido.</p>
+  </dialog>
 
   <footer class="carimbo" data-rodape></footer>
 </body>

@@ -38,6 +38,14 @@ export const ROTAS_API = {
 const RAIZ = new URL('../', import.meta.url);
 const pagina = (caminho) => new URL(caminho, RAIZ).href;
 
+/**
+ * Endereço completo de um arquivo do site a partir da raiz (ex.: 'assets/img/produtos/x.png').
+ * Usado para os caminhos que vêm nos dados do catálogo.
+ * @param {string} caminho
+ * @returns {string}
+ */
+export const enderecoDoSite = pagina;
+
 export const PAGINAS = {
   inicio: pagina('index.html'),
   produtos: pagina('pages/produtos.html'),
@@ -54,4 +62,12 @@ export const PAGINAS = {
 // Arquivos de imagem do site.
 export const IMAGENS = {
   logo: pagina('assets/img/logo-ecocaixas.png'),
+};
+
+// Dados do catálogo guardados no próprio site.
+// PROVISÓRIO (decisão de 14/12/2026, opção B): o catálogo lê este arquivo enquanto o back
+// não devolve slug, aplicações, fotos e tamanhos (itens 4, 14, 22 e 23 do contexto/backend.md).
+// É uma cópia de contexto/catalogo.json: quando aquele arquivo mudar, copie de novo.
+export const DADOS = {
+  catalogo: pagina('assets/dados/catalogo.json'),
 };

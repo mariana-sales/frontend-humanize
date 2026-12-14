@@ -189,6 +189,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none; /* pode ser <ul> (lista de aplicações do cartão) */
 }
 
 /* ==========================================================================
@@ -385,6 +388,14 @@
   line-height: 1.55;
 }
 
+/* Linha de destaque do cartão de produto (ex.: "Tamanhos: 20, 30…", "Volume: 31 litros") */
+.cartao-destaque {
+  color: var(--cimento);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 /* Rodapé do cartão: link à esquerda, ação à direita, colado embaixo */
 .cartao-pe {
   display: flex;
@@ -397,14 +408,20 @@
 
 /* Foto do produto: fundo branco, foto inteira (contain) */
 .cartao-foto {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
+  overflow: hidden;
   border-bottom: 1px solid var(--linha);
   background: var(--branco);
 }
 
+/* A foto ocupa a área 4:3 sem poder esticá-la (fotos altas, como as das sifonadas,
+   deixavam a área mais alta que a dos outros cartões). */
 .cartao-foto img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   padding: 18px; /* a peça não encosta na borda do cartão */

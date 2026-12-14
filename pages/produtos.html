@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/paginas/catalogo.css">
 
   <script type="module" src="../js/componentes/cabecalho.js"></script>
   <script type="module" src="../js/componentes/rodape.js"></script>
@@ -23,8 +24,57 @@
   <header class="topo" data-cabecalho></header>
 
   <main id="conteudo" tabindex="-1">
-    <!-- Etapa 4: catálogo -->
+    <!-- Catálogo. Categorias, aplicações e produtos são montados por js/paginas/produtos.js
+         a partir dos dados do catálogo (por enquanto assets/dados/catalogo.json). -->
+    <div class="container catalogo">
+
+      <header class="catalogo-cabeca">
+        <div class="catalogo-cabeca-texto entra" style="--i:0">
+          <p class="rotulo">Catálogo</p>
+          <h1 class="catalogo-titulo">Produtos para a sua obra</h1>
+          <p class="catalogo-intro">Escolha a aplicação e encontre a peça certa. As especificações são confirmadas com a equipe técnica.</p>
+        </div>
+
+        <form class="catalogo-busca entra" style="--i:1" role="search" data-busca-form>
+          <label class="campo-rotulo" for="busca">Buscar produto</label>
+          <input class="campo-entrada" id="busca" name="busca" type="search" placeholder="Ex.: caixa de gordura" autocomplete="off" spellcheck="false" maxlength="80" data-busca>
+        </form>
+      </header>
+
+      <div class="catalogo-filtros entra" style="--i:2">
+        <div class="catalogo-categorias" role="group" aria-label="Categoria" data-categorias></div>
+        <div class="filtros" role="group" aria-label="Aplicação" data-aplicacoes></div>
+      </div>
+
+      <section class="catalogo-lista" aria-labelledby="catalogo-lista-titulo">
+        <div class="catalogo-categoria-info" data-categoria-info>
+          <h2 class="catalogo-categoria-nome visualmente-oculto" id="catalogo-lista-titulo" data-lista-titulo>Todos os produtos</h2>
+        </div>
+
+        <p class="catalogo-contador" role="status" tabindex="-1" data-contador></p>
+
+        <div data-produtos></div>
+
+        <p class="catalogo-nota">As especificações e a compatibilidade devem ser confirmadas com a equipe técnica.</p>
+      </section>
+
+    </div>
   </main>
+
+  <!-- Barra de comparação: aparece com 1 ou mais produtos marcados (até 3, da mesma categoria). -->
+  <section class="comparacao fundo-escuro" aria-labelledby="comparacao-titulo" hidden data-comparacao>
+    <div class="container comparacao-conteudo">
+      <ul class="comparacao-miniaturas" aria-hidden="true" data-comparacao-miniaturas></ul>
+      <div class="comparacao-texto">
+        <h2 class="comparacao-titulo" id="comparacao-titulo" data-comparacao-titulo></h2>
+        <p class="comparacao-nomes" data-comparacao-nomes></p>
+      </div>
+      <div class="comparacao-acoes">
+        <button class="botao botao-pequeno comparacao-limpar" type="button" data-comparacao-limpar>Limpar</button>
+        <a class="botao botao-claro botao-pequeno" data-comparacao-ir>Comparar</a>
+      </div>
+    </div>
+  </section>
 
   <footer class="carimbo" data-rodape></footer>
 </body>

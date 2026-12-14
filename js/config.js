@@ -1,0 +1,57 @@
+// Configuração do front: endereço da API, rotas da API e caminhos das páginas.
+// Nada de senha, token ou chave aqui.
+
+// Back-end (FastAPI) rodando localmente na porta 8000.
+export const API_URL = 'http://localhost:8000/api';
+
+// Tempo máximo de espera de uma resposta da API (em milissegundos).
+export const TEMPO_LIMITE_MS = 30000;
+
+// Rotas da API (estado atual do back, ver contexto/tecnico.md).
+export const ROTAS_API = {
+  catalogo: {
+    aplicacoes: '/catalogo/aplicacoes',
+    categorias: '/catalogo/categorias',
+    produtos: '/catalogo/produtos',
+    comparar: '/catalogo/comparar',
+  },
+  chat: {
+    mensagens: '/chat/mensagens',
+  },
+  solicitacoes: {
+    lista: '/solicitacoes',
+    detalhe: (id) => `/solicitacoes/${encodeURIComponent(id)}`,
+  },
+  auth: {
+    login: '/auth/login',
+  },
+  admin: {
+    produtos: '/admin/produtos',
+    produto: (id) => `/admin/produtos/${encodeURIComponent(id)}`,
+    categorias: '/admin/categorias',
+    usuarios: '/admin/usuarios',
+  },
+};
+
+// Raiz do site (a pasta do index.html), calculada a partir deste arquivo (js/config.js).
+// Assim os links funcionam igual em index.html, em pages/ e em pages/painel/.
+const RAIZ = new URL('../', import.meta.url);
+const pagina = (caminho) => new URL(caminho, RAIZ).href;
+
+export const PAGINAS = {
+  inicio: pagina('index.html'),
+  produtos: pagina('pages/produtos.html'),
+  produto: pagina('pages/produto.html'),
+  comparar: pagina('pages/comparar.html'),
+  assistente: pagina('pages/assistente.html'),
+  sobre: pagina('pages/sobre.html'),
+  painelLogin: pagina('pages/painel/login.html'),
+  painelSolicitacoes: pagina('pages/painel/solicitacoes.html'),
+  painelSolicitacao: pagina('pages/painel/solicitacao.html'),
+  painelGestaoProdutos: pagina('pages/painel/gestao-produtos.html'),
+};
+
+// Arquivos de imagem do site.
+export const IMAGENS = {
+  logo: pagina('assets/img/logo-ecocaixas.png'),
+};

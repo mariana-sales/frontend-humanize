@@ -1,0 +1,227 @@
+/* ==========================================================================
+   base.css – variáveis (cores, fontes, medidas, movimento) + reset + regras gerais
+   Fonte dos valores: contexto/estetica.md
+   ========================================================================== */
+
+:root {
+  /* ---- Cores principais ---- */
+  --concreto: #E9E6DF;        /* fundo principal */
+  --papel: #F6F4EF;           /* cabeçalho, rodapé, áreas claras */
+  --branco: #FFFFFF;          /* cartões, fundo de foto */
+  --cimento: #2B2F28;         /* texto principal, faixas escuras */
+  --cimento2: #565B52;        /* texto secundário */
+  --linha: #D6D1C6;           /* bordas e divisórias */
+  --verde: #24533B;           /* ação principal, links */
+  --verde-esc: #1B402D;       /* hover, seção dos rios */
+  --verde-cl: #E3ECDF;        /* destaques suaves, item ativo */
+  --verde-txt-claro: #BFD6B3; /* rótulos sobre fundo verde */
+  /* Verde-limão (#8DB63C) existe SÓ na logo. Nunca usar em botões, textos ou fundos. */
+
+  /* ---- Cores de aplicação (chips, abas, marcadores): fundo / texto ---- */
+  --drenagem-fundo: #DCEAF3;  --drenagem-texto: #1F4E6B;
+  --esgoto-fundo: #F6E3DA;    --esgoto-texto: #7A3418;
+  --eletrica-fundo: #F7EBCB;  --eletrica-texto: #6B4E00;
+  --acabamento-fundo: #E2EBDF; --acabamento-texto: #3C5A3B;
+  --neutro-fundo: #EEECE6;    --neutro-texto: #4A4F45;
+
+  /* ---- Status no painel ---- */
+  --status-nova-fundo: var(--verde-cl);              --status-nova-texto: var(--verde-esc);
+  --status-atendimento-fundo: var(--eletrica-fundo); --status-atendimento-texto: var(--eletrica-texto);
+  --status-concluida-fundo: var(--neutro-fundo);     --status-concluida-texto: var(--neutro-texto);
+  --status-cancelada-fundo: var(--esgoto-fundo);     --status-cancelada-texto: var(--esgoto-texto);
+  /* Selo "Sob medida": fundo cimento, texto branco */
+
+  /* ---- Erro de formulário ---- */
+  --erro: #A6351A;
+  --erro-fundo: #FDF4F1;
+
+  /* ---- Fontes ---- */
+  --fonte-titulo: 'Archivo', 'Inter', system-ui, sans-serif;
+  --fonte-texto: 'Inter', system-ui, sans-serif;
+
+  /* ---- Medidas ---- */
+  --largura-max: 1240px;
+  --margem-lateral: 32px;
+  --raio-p: 4px;    /* chips, selos */
+  --raio: 6px;      /* botões, campos */
+  --raio-g: 8px;    /* cartões */
+  --alvo-toque: 44px;
+  --altura-topo: 72px;
+
+  /* ---- Movimento (valores da v4 aprovada) ---- */
+  --suave: cubic-bezier(.2, .7, .2, 1);
+  --entrada-duracao: 600ms;
+  --entrada-passo: 90ms;
+  --entrada-distancia: 14px;
+}
+
+/* ---------- Reset ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--altura-topo) + 16px); /* âncoras não ficam sob o cabeçalho fixo */
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--concreto);
+  color: var(--cimento);
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1; /* empurra o rodapé para o fim da tela em páginas curtas */
+}
+
+h1, h2, h3, h4, h5, h6,
+p, figure, blockquote, dl, dd {
+  margin: 0;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fonte-titulo);
+  color: var(--cimento);
+  line-height: 1.15;
+}
+
+h1, h2 {
+  letter-spacing: -0.02em;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--verde);
+}
+
+address {
+  font-style: normal;
+}
+
+/* ---------- Foco visível (acessibilidade) ---------- */
+
+:focus-visible {
+  outline: 2px solid var(--verde);
+  outline-offset: 2px;
+}
+
+/* Em fundos escuros (verde ou cimento) o contorno fica branco. */
+.fundo-escuro :focus-visible {
+  outline-color: var(--branco);
+}
+
+/* ---------- Utilitários gerais ---------- */
+
+.container {
+  width: 100%;
+  max-width: var(--largura-max);
+  margin-inline: auto;
+  padding-inline: var(--margem-lateral);
+}
+
+/* Rótulo de seção: Inter 13px, 600, maiúsculas, verde */
+.rotulo {
+  display: inline-block;
+  font: 600 13px/1.4 var(--fonte-texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--verde);
+}
+
+/* Some da tela, mas o leitor de tela lê */
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Link "Pular para o conteúdo": só aparece quando recebe foco pelo teclado */
+.pular-conteudo {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 100;
+  padding: 12px 16px;
+  background: var(--verde);
+  color: var(--branco);
+  font-weight: 600;
+  border-radius: var(--raio);
+  text-decoration: none;
+}
+
+.pular-conteudo:focus {
+  top: 12px;
+}
+
+main:focus {
+  outline: none; /* o foco vai para o <main> só para o leitor de tela continuar dali */
+}
+
+/* ---------- Animação de entrada (v4 aprovada) ----------
+   Uso: class="entra" e style="--i:0", "--i:1"… para a sequência de 90 ms. */
+
+@keyframes sobe {
+  from { opacity: 0; transform: translateY(var(--entrada-distancia)); }
+  to   { opacity: 1; transform: none; }
+}
+
+.entra {
+  animation: sobe var(--entrada-duracao) var(--suave) both;
+  animation-delay: calc(var(--i, 0) * var(--entrada-passo));
+}
+
+/* ---------- Movimento reduzido ----------
+   Sem animações, sem deslocamentos: tudo aparece pronto. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

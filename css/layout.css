@@ -1,0 +1,279 @@
+/* ==========================================================================
+   layout.css – cabeçalho, rodapé (carimbo de prancha) e grades
+   O conteúdo do cabeçalho e do rodapé é montado por
+   js/componentes/cabecalho.js e js/componentes/rodape.js.
+   ========================================================================== */
+
+/* ---------- Cabeçalho ---------- */
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: var(--altura-topo); /* reserva o espaço antes do JS montar o conteúdo */
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+}
+
+.topo-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: var(--altura-topo);
+}
+
+.topo-logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  border-radius: var(--raio-p);
+}
+
+.topo-logo img {
+  width: auto;
+  height: 44px;
+}
+
+.menu-lista {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Links do menu: sublinhado verde no hover e na página atual */
+.menu-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  color: var(--cimento2);
+  font: 500 15px var(--fonte-texto);
+  text-decoration: none;
+  transition: color .25s var(--suave);
+}
+
+.menu-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 2px;
+  background: var(--verde);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .3s var(--suave);
+}
+
+.menu-link:hover {
+  color: var(--cimento);
+}
+
+.menu-link:hover::after,
+.menu-link[aria-current]::after {
+  transform: scaleX(1);
+}
+
+.menu-link[aria-current] {
+  color: var(--cimento);
+  font-weight: 600;
+}
+
+/* Botão "Fale com o Humanize" (verde cheio, com ponto branco pulsando) */
+.topo-humanize {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--alvo-toque);
+  padding: 10px 18px;
+  border: 1.5px solid var(--verde);
+  border-radius: var(--raio);
+  background: var(--verde);
+  color: var(--branco);
+  font: 600 15px var(--fonte-texto);
+  text-decoration: none;
+  transition: background .25s var(--suave), border-color .25s var(--suave);
+}
+
+.topo-humanize:hover {
+  background: var(--verde-esc);
+  border-color: var(--verde-esc);
+}
+
+.ponto-vivo {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--branco);
+  animation: pulso 2.2s infinite;
+}
+
+@keyframes pulso {
+  0%        { box-shadow: 0 0 0 0 rgba(255, 255, 255, .6); }
+  70%, 100% { box-shadow: 0 0 0 7px rgba(255, 255, 255, 0); }
+}
+
+/* Celular: logo em cima, menu quebra em linhas, botão na linha de baixo.
+   O cabeçalho deixa de ficar fixo para não ocupar a tela. */
+@media (max-width: 720px) {
+  .topo {
+    position: static;
+  }
+
+  .topo-conteudo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-block: 12px 14px;
+  }
+
+  .menu-lista {
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+
+  .menu-acao {
+    flex-basis: 100%;
+    margin-top: 6px;
+  }
+
+  html {
+    scroll-padding-top: 16px; /* cabeçalho não fica fixo no celular */
+  }
+}
+
+/* ---------- Rodapé: carimbo de prancha ---------- */
+
+.carimbo {
+  background: var(--papel);
+  padding: 40px 0 44px;
+  font-size: 14px;
+}
+
+/* As linhas internas são o fundo cimento aparecendo nos espaços (gap) entre as células.
+   Assim as divisórias ficam certas com 5, 2 ou 1 coluna. */
+.prancha {
+  display: grid;
+  /* Empresa · Navegação · Contato (mais larga: telefones na mesma linha) · Legal · Fábrica */
+  grid-template-columns: 1.3fr 1fr 1.3fr 1fr .9fr;
+  gap: 1.5px;
+  background: var(--cimento);
+  border: 1.5px solid var(--cimento);
+}
+
+.prancha-celula {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  background: var(--branco);
+}
+
+.prancha-rotulo {
+  font: 600 11px/1.4 var(--fonte-texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--cimento2);
+  margin-bottom: 4px;
+}
+
+.prancha-destaque {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.prancha-apoio {
+  color: var(--cimento2);
+}
+
+.prancha-lista {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* Dois itens na mesma linha (ex.: os dois telefones fixos com barra) */
+.prancha-linha {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+}
+
+.prancha a {
+  color: var(--cimento);
+  text-decoration: none;
+}
+
+.prancha a:hover {
+  color: var(--verde);
+  text-decoration: underline;
+}
+
+.carimbo-pe {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--cimento2);
+}
+
+/* Toque (celular/tablet): links do rodapé com área mínima de 44 px */
+@media (pointer: coarse) {
+  .prancha-lista {
+    gap: 0;
+  }
+
+  .prancha-lista a,
+  .prancha-lista span {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alvo-toque);
+  }
+}
+
+@media (max-width: 960px) {
+  .prancha {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* 5 células em 2 colunas: a última ocupa a linha toda */
+  .prancha-celula-final {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .prancha {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Grades ---------- */
+
+.grade-2,
+.grade-3 {
+  display: grid;
+  gap: 32px;
+}
+
+.grade-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grade-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 960px) {
+  .grade-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .grade-2,
+  .grade-3 { grid-template-columns: 1fr; }
+}

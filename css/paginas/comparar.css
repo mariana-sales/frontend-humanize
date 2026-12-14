@@ -1,0 +1,361 @@
+/* ==========================================================================
+   comparar.css – página Comparar (pages/comparar.html)
+   Só o que é desta página. Botões, chips, cartões, estados e foto vazia
+   vêm de base.css e componentes.css.
+   ========================================================================== */
+
+.comparar {
+  padding-block: 28px 96px;
+}
+
+.comparar-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--alvo-toque);
+  color: var(--verde);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.comparar-voltar:hover {
+  text-decoration: underline;
+}
+
+.comparar-cabeca {
+  margin: 28px 0 32px;
+}
+
+.comparar-titulo {
+  margin: 10px 0 12px;
+  font-weight: 800;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.05;
+}
+
+.comparar-titulo:focus {
+  outline: none; /* recebe o foco só depois de "Remover", para o leitor de tela seguir dali */
+}
+
+.comparar-intro {
+  color: var(--cimento2);
+  font-size: 17px;
+}
+
+.comparar-aviso {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: var(--raio-g);
+  background: var(--verde-cl);
+  color: var(--verde-esc);
+  font-weight: 600;
+}
+
+/* ---------- Tabela: rola para o lado; a primeira coluna fica parada ---------- */
+
+.comparar-rolagem {
+  position: relative; /* texto só para leitor de tela (position: absolute) fica dentro da caixa */
+  overflow-x: auto;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--branco);
+}
+
+.comparar-tabela {
+  width: 100%;
+  table-layout: fixed; /* colunas dos produtos com a mesma largura */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+}
+
+/* Largura mínima por produto: no celular a tabela rola em vez de espremer. */
+.comparar-1 { min-width: 520px; }
+.comparar-2 { min-width: 720px; }
+.comparar-3 { min-width: 900px; }
+
+.comparar-tabela th,
+.comparar-tabela td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--linha);
+  text-align: left;
+  vertical-align: top;
+}
+
+.comparar-tabela tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* Coluna "Característica" (cabeçalho e rótulos das linhas): fixa ao rolar. */
+.comparar-tabela tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 200px;
+  min-width: 150px;
+  background: var(--papel);
+  box-shadow: inset -1px 0 0 var(--linha);
+}
+
+.comparar-tabela tbody th {
+  color: var(--cimento2);
+  font-weight: 600;
+}
+
+/* Cabeçalho: linha mais escura embaixo, como no canvas. */
+.comparar-tabela thead > tr > * {
+  vertical-align: bottom;
+  border-bottom: 2px solid var(--cimento);
+}
+
+.comparar-caracteristica {
+  color: var(--cimento2);
+  font: 600 13px/1.4 var(--fonte-texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.comparar-produto {
+  font-weight: 400;
+}
+
+.comparar-foto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 150px;
+  margin-bottom: 12px;
+}
+
+.comparar-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.comparar-nome {
+  display: block;
+  color: var(--cimento);
+  font: 700 18px/1.3 var(--fonte-titulo);
+}
+
+.comparar-nome:focus {
+  outline: none; /* recebe o foco só depois de "Adicionar" */
+}
+
+.comparar-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.comparar-acoes a {
+  color: var(--verde);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.comparar-acoes a:hover {
+  text-decoration: underline;
+}
+
+/* "Remover": parece link (sublinhado), cor de erro do site. */
+.comparar-remover {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--erro);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.comparar-remover:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Linha com diferença: fundo verde claro nas células dos produtos. */
+.comparar-diferente td:not(.comparar-coluna-adicionar) {
+  background: var(--verde-cl);
+}
+
+.comparar-sem-dado {
+  color: var(--cimento2);
+}
+
+.comparar-lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Espaço "+ Adicionar" ---------- */
+
+.comparar-coluna-adicionar {
+  width: 240px;
+  min-width: 220px;
+  background: var(--papel);
+}
+
+.comparar-adicionar {
+  position: relative;
+}
+
+.comparar-adicionar-botao {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 150px;
+  padding: 16px;
+  border: 1.5px dashed var(--linha-campo);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--verde);
+  font-weight: 600;
+  transition: background .2s var(--suave), border-color .2s var(--suave);
+}
+
+.comparar-adicionar-botao:hover,
+.comparar-adicionar-botao[aria-expanded="true"] {
+  border-color: var(--verde);
+  background: var(--branco);
+}
+
+.comparar-candidatos {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--branco);
+}
+
+.comparar-candidatos-titulo {
+  margin: 2px 4px 8px;
+  color: var(--cimento2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.comparar-candidatos ul {
+  display: grid;
+  gap: 4px;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.comparar-candidato {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--alvo-toque);
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--raio-p);
+  background: transparent;
+  color: var(--cimento);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.comparar-candidato:hover {
+  background: var(--verde-cl);
+}
+
+.comparar-candidato img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+/* ---------- Legenda e bloco final ---------- */
+
+.comparar-legenda {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  color: var(--cimento2);
+  font-size: 14px;
+}
+
+.comparar-legenda[hidden] {
+  display: none;
+}
+
+.comparar-legenda-cor {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--verde);
+  border-radius: var(--raio-p);
+  background: var(--verde-cl);
+}
+
+.comparar-final {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px 32px;
+  margin-top: 48px;
+  padding: 28px 32px;
+}
+
+.comparar-final[hidden] {
+  display: none;
+}
+
+.comparar-final-titulo {
+  font: 700 24px/1.25 var(--fonte-titulo);
+}
+
+.comparar-final-texto {
+  margin-top: 4px;
+  color: var(--cimento2);
+}
+
+/* ---------- Telas menores ---------- */
+
+@media (max-width: 720px) {
+  .comparar {
+    padding-block: 20px 64px;
+  }
+
+  .comparar-tabela tr > :first-child {
+    width: 132px;
+    min-width: 132px;
+  }
+
+  .comparar-tabela th,
+  .comparar-tabela td {
+    padding: 12px;
+  }
+
+  /* "CARACTERÍSTICA" cabe na coluna fixa mais estreita. */
+  .comparar-caracteristica {
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .comparar-final {
+    padding: 24px;
+  }
+
+  .comparar-final .botao {
+    width: 100%;
+  }
+}

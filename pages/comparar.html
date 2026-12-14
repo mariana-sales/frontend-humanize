@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/paginas/comparar.css">
 
   <script type="module" src="../js/componentes/cabecalho.js"></script>
   <script type="module" src="../js/componentes/rodape.js"></script>
@@ -23,7 +24,35 @@
   <header class="topo" data-cabecalho></header>
 
   <main id="conteudo" tabindex="-1">
-    <!-- Etapa 6: comparação -->
+    <!-- Comparar (comparar.html?produtos=<slug>,<slug>): até 3 produtos da mesma categoria.
+         A tabela é montada por js/paginas/comparar.js a partir dos dados do catálogo
+         (por enquanto assets/dados/catalogo.json). -->
+    <div class="container comparar">
+      <a class="comparar-voltar entra" style="--i:0" href="produtos.html" data-voltar><span aria-hidden="true">←</span> Voltar ao catálogo</a>
+
+      <header class="comparar-cabeca entra" style="--i:1">
+        <p class="rotulo">Comparar</p>
+        <h1 class="comparar-titulo" id="comparar-titulo" tabindex="-1" data-titulo>Comparar produtos</h1>
+        <p class="comparar-intro" data-intro>Até 3 produtos da mesma categoria.</p>
+      </header>
+
+      <p class="visualmente-oculto" role="status" data-anuncio></p>
+
+      <div class="comparar-area entra" style="--i:2" data-comparacao></div>
+
+      <p class="comparar-legenda" hidden data-legenda>
+        <span class="comparar-legenda-cor" aria-hidden="true"></span>
+        Fundo verde = diferença entre os produtos. No celular, arraste a tabela para o lado.
+      </p>
+
+      <aside class="cartao comparar-final" aria-labelledby="comparar-final-titulo" hidden data-final>
+        <div>
+          <h2 class="comparar-final-titulo" id="comparar-final-titulo" data-final-titulo>Ainda em dúvida?</h2>
+          <p class="comparar-final-texto">Conte ao Humanize onde a peça vai ficar e a equipe indica a melhor opção.</p>
+        </div>
+        <a class="botao botao-primario" href="assistente.html">Fale com o Humanize <span class="seta" aria-hidden="true">→</span></a>
+      </aside>
+    </div>
   </main>
 
   <footer class="carimbo" data-rodape></footer>

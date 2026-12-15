@@ -1,6 +1,7 @@
 /* ==========================================================================
    painel.css – páginas do painel (pages/painel/)
    Etapa 9: login. Etapa 10: layout com menu lateral (todo o painel), lista e tabela.
+   Etapa 11: detalhe da solicitação.
    Botões, campos, filtros, selos, erros e alertas vêm do componentes.css.
    ========================================================================== */
 
@@ -501,12 +502,293 @@
 }
 
 /* ==========================================================================
+   Detalhe da solicitação (etapa 11)
+   Relatório à esquerda; Contato e Atendimento à direita. No celular, um embaixo do outro.
+   ========================================================================== */
+
+.painel-voltar {
+  margin-bottom: 12px;
+}
+
+.painel-voltar .seta-voltar {
+  transition: transform .25s var(--suave);
+}
+
+.painel-voltar:hover .seta-voltar {
+  transform: translateX(-3px);
+}
+
+.solicitacao[hidden] {
+  display: none;
+}
+
+.solicitacao-cabeca {
+  margin-bottom: 24px;
+}
+
+.solicitacao-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.solicitacao-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  align-items: start;
+  gap: 24px;
+}
+
+.solicitacao-lado {
+  display: grid;
+  gap: 24px;
+}
+
+/* Cartão do painel (sem hover: não é clicável) */
+.painel-cartao {
+  padding: 24px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--branco);
+}
+
+.painel-cartao-titulo {
+  font-weight: 700;
+  font-size: 22px;
+}
+
+.painel-cartao > .painel-cartao-titulo {
+  margin-bottom: 16px;
+}
+
+/* Rótulo pequeno em maiúsculas (RESUMO, APLICAÇÃO, NOME…) */
+.rotulo-pequeno {
+  color: var(--cimento2);
+  font: 600 12px/1.4 var(--fonte-texto);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.sem-dado {
+  color: var(--cimento2);
+}
+
+/* ---------- Relatório ---------- */
+
+.relatorio {
+  display: grid;
+  gap: 20px;
+}
+
+.relatorio-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.relatorio-nota {
+  margin-top: -8px;
+  color: var(--cimento2);
+  font-size: 14px;
+}
+
+.relatorio-resumo {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border-radius: var(--raio);
+  background: var(--papel);
+  font-size: 17px;
+  line-height: 1.6;
+  white-space: pre-line; /* mantém as quebras de linha do texto do cliente */
+}
+
+.relatorio-dados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+.relatorio-dados > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  padding: 14px 0;
+  border-top: 1px solid var(--linha);
+}
+
+.relatorio-pendentes {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--status-atendimento-texto);
+  border-radius: var(--raio);
+}
+
+.relatorio-pendentes .rotulo-pequeno {
+  color: var(--status-atendimento-texto);
+}
+
+.relatorio-pendentes ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.relatorio-produtos {
+  display: grid;
+  gap: 10px;
+}
+
+.produtos-interesse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.produto-interesse {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--alvo-toque);
+  padding: 8px 14px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--branco);
+  color: var(--cimento);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.produto-interesse img {
+  width: 56px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.produto-interesse-link {
+  padding-left: 8px;
+  text-decoration: none;
+  transition: border-color .2s var(--suave);
+}
+
+.produto-interesse-link:hover {
+  border-color: var(--verde);
+  color: var(--verde);
+}
+
+/* ---------- Contato ---------- */
+
+.dados {
+  display: grid;
+  gap: 12px;
+}
+
+.dados dd {
+  margin-top: 2px;
+  font-size: 17px;
+}
+
+.aceite-registro {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--cimento2);
+  font-size: 13px;
+}
+
+.aceite-registro .icone {
+  flex: none;
+  margin-top: 2px;
+  color: var(--verde);
+}
+
+.aceite-registro-falta,
+.aceite-registro-falta .icone {
+  color: var(--erro);
+}
+
+.contato-whatsapp {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.contato-whatsapp .botao {
+  gap: 10px;
+  padding-inline: 16px;
+}
+
+/* ---------- Atendimento ---------- */
+
+.sob-medida {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.sob-medida-texto {
+  display: grid;
+  gap: 2px;
+}
+
+.sob-medida-titulo {
+  font-weight: 600;
+}
+
+.sob-medida-ajuda {
+  color: var(--cimento2);
+  font-size: 13px;
+}
+
+.sob-medida input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--verde);
+  cursor: pointer;
+}
+
+@media (max-width: 1100px) {
+  .solicitacao-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .painel-cartao {
+    padding: 20px;
+  }
+
+  .relatorio-dados {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
    Painel no celular: menu vira uma barra compacta no topo (decisão da etapa 10)
    ========================================================================== */
 
 @media (max-width: 860px) {
   .painel {
     grid-template-columns: minmax(0, 1fr); /* sem o minmax, a tabela alargaria a página */
+    align-content: start; /* com pouco conteúdo, a barra do menu não estica */
   }
 
   .painel-menu {

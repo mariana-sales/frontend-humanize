@@ -12,14 +12,75 @@
 
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/componentes.css">
+  <link rel="stylesheet" href="../../css/paginas/painel.css">
 
   <script type="module" src="../../js/paginas/painel-solicitacao.js"></script>
 </head>
 <body data-area="painel">
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-  <main id="conteudo" tabindex="-1">
-    <!-- Etapa 11: menu lateral + detalhe da solicitação -->
-  </main>
+  <div class="painel">
+    <aside class="painel-menu" data-menu-painel></aside>
+
+    <main id="conteudo" class="painel-conteudo" tabindex="-1">
+      <!-- Decisão 9B: volta para a lista sem filtros -->
+      <a class="link-seta painel-voltar" href="solicitacoes.html">
+        <span class="seta-voltar" aria-hidden="true">←</span>
+        Todas as solicitações
+      </a>
+
+      <!-- Carregando, não encontrada, erro -->
+      <div data-estado></div>
+
+      <article class="solicitacao" data-solicitacao hidden>
+        <header class="solicitacao-cabeca">
+          <div class="solicitacao-nome">
+            <h1 class="painel-titulo" data-cliente></h1>
+            <span class="selo selo-status" data-selo-status></span>
+          </div>
+          <p class="painel-subtitulo" data-numero></p>
+        </header>
+
+        <div class="solicitacao-grade">
+          <!-- Relatório do Humanize, ou a mensagem enviada quando não há relatório (decisão 1A) -->
+          <section class="painel-cartao relatorio" aria-labelledby="titulo-relatorio" data-relatorio></section>
+
+          <div class="solicitacao-lado">
+            <section class="painel-cartao" aria-labelledby="titulo-contato">
+              <h2 class="painel-cartao-titulo" id="titulo-contato">Contato</h2>
+              <dl class="dados">
+                <div>
+                  <dt class="rotulo-pequeno">Nome</dt>
+                  <dd data-contato-nome></dd>
+                </div>
+                <div>
+                  <dt class="rotulo-pequeno">Telefone</dt>
+                  <dd data-contato-telefone></dd>
+                </div>
+              </dl>
+              <p class="aceite-registro" data-aceite></p>
+              <div class="contato-whatsapp" data-whatsapp></div>
+            </section>
+
+            <section class="painel-cartao" aria-labelledby="titulo-atendimento">
+              <h2 class="painel-cartao-titulo" id="titulo-atendimento">Atendimento</h2>
+              <div class="campo">
+                <label class="campo-rotulo" for="status">Status</label>
+                <select class="campo-entrada" id="status" data-status></select>
+              </div>
+              <!-- Decisão P3: quem marca "sob medida" é o funcionário -->
+              <label class="sob-medida">
+                <span class="sob-medida-texto">
+                  <span class="sob-medida-titulo">Marcar como sob medida</span>
+                  <span class="sob-medida-ajuda" id="sob-medida-ajuda">Decisão da equipe, não da IA</span>
+                </span>
+                <input type="checkbox" data-sob-medida aria-describedby="sob-medida-ajuda">
+              </label>
+            </section>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
 </body>
 </html>

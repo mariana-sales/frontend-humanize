@@ -1,5 +1,4 @@
-// Formatos usados no painel: data/hora em horário de Brasília e status da solicitação.
-// (A etapa 11 acrescenta o telefone.)
+// Formatos usados no painel: data/hora em horário de Brasília, telefone e status da solicitação.
 
 const FUSO = 'America/Sao_Paulo';
 
@@ -46,6 +45,25 @@ export function formatarRecebida(data, agora = new Date()) {
 }
 
 /**
+ * Data de recebimento em frase (detalhe da solicitação):
+ * "hoje às 10:15" · "ontem às 16:40" · "em 12/12 às 11:20" · outro ano: "em 12/12/2025 às 11:20".
+ * @param {Date|null} data
+ * @param {Date} [agora]
+ * @returns {string}
+ */
+export function formatarRecebidaFrase(data, agora = new Date()) {
+  if (!data) return '';
+  const p = partes(data);
+  const hora = `${p.hour}:${p.minute}`;
+
+  if (dia(data) === dia(agora)) return `hoje às ${hora}`;
+  const ontem = new Date(agora.getTime() - 24 * 60 * 60 * 1000);
+  if (dia(data) === dia(ontem)) return `ontem às ${hora}`;
+  if (p.year === partes(agora).year) return `em ${p.day}/${p.month} às ${hora}`;
+  return `em ${p.day}/${p.month}/${p.year} às ${hora}`;
+}
+
+/**
  * Data e hora completas, para o leitor de tela e a dica ao passar o mouse:
  * "12/12/2026, 11:20".
  * @param {Date|null} data
@@ -64,6 +82,25 @@ export function formatarDataHora(data) {
  */
 export function dataIso(data) {
   return data ? data.toISOString() : '';
+}
+
+// ---------------------------------------------------------------------------
+// Telefone
+// ---------------------------------------------------------------------------
+
+/**
+ * Telefone brasileiro para leitura: "(31) 99999-0000" (celular) ou "(31) 3671-4912" (fixo).
+ * Aceita com ou sem +55, espaços e traços. Formato desconhecido: devolve como veio.
+ * @param {string} telefone
+ * @returns {string}
+ */
+export function formatarTelefone(telefone) {
+  const original = String(telefone ?? '').trim();
+  let numeros = original.replace(/\D/g, '');
+  if ((numeros.length === 12 || numeros.length === 13) && numeros.startsWith('55')) numeros = numeros.slice(2);
+  if (numeros.length === 11) return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 7)}-${numeros.slice(7)}`;
+  if (numeros.length === 10) return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 6)}-${numeros.slice(6)}`;
+  return original;
 }
 
 // ---------------------------------------------------------------------------

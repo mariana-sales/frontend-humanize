@@ -1,14 +1,12 @@
 // Login do painel (pages/painel/login.html).
-// Decisões da etapa 9 (14/12/2026), ver contexto/planejamento.md:
-//   - campo de e-mail vazio (sem e-mail de exemplo);
-//   - 3A: o front confere e-mail e senha (8 a 128) antes de enviar, com erro em cada campo;
-//   - senha errada: texto fixo do canvas (não o do back);
-//   - 4A: depois de entrar, vai para a lista de solicitações. Exceção (P6 da revisão, 15/12/2026):
-//     se a sessão venceu, volta para a página do painel em que a pessoa estava (?voltar=);
+//   - o front confere e-mail e senha (8 a 128) antes de enviar, com erro em cada campo;
+//   - senha errada: a mensagem é do front, não a do back;
+//   - depois de entrar, vai para a lista de solicitações; se a sessão tinha vencido, volta para a página
+//     do painel em que a pessoa estava (?voltar=);
 //   - quem já tem sessão válida vai direto para a lista;
 //   - ?sessao=expirada mostra o aviso de sessão terminada;
-//   - 7A: botão "Mostrar senha".
-// Etapa 10: com DADOS_DE_EXEMPLO (config.js), aparece "Entrar com dados de exemplo" (temporário).
+//   - ?sair=1 (botão "Sair" do menu) apaga a sessão;
+//   - com DADOS_DE_EXEMPLO (config.js), aparece "Entrar com dados de exemplo".
 
 import { DADOS_DE_EXEMPLO } from '../config.js';
 import { entrar } from '../api/auth.js';
@@ -30,6 +28,12 @@ const MENSAGENS = {
 
 // Página para onde ir depois de entrar (lida antes de a URL ser limpa).
 const DESTINO = paginaDepoisDoLogin(new URLSearchParams(window.location.search).get('voltar'));
+
+// Veio do "Sair" do menu: apaga a sessão aqui, depois que a página do painel foi deixada.
+if (new URLSearchParams(window.location.search).get('sair') === '1') {
+  apagarSessao();
+  window.history.replaceState(null, '', window.location.pathname);
+}
 
 // Já tem sessão válida: não precisa entrar de novo.
 if (obterSessao()) {
@@ -195,7 +199,7 @@ function prepararMostrarSenha(campoSenha) {
 }
 
 /**
- * TEMPORÁRIO (modo de exemplo): botões para entrar sem o back, como administrador ou funcionário.
+ * Modo de exemplo: botões para entrar sem o back, como administrador ou funcionário.
  * Aparece logo depois do formulário.
  */
 function mostrarEntradaDeExemplo(formulario) {

@@ -1,20 +1,19 @@
 // Lista de solicitações do painel (pages/painel/solicitacoes.html).
-// Decisões da etapa 10 (14/12/2026), ver contexto/planejamento.md:
-//   - filtros por status com contagem (Todas, Novas, Em atendimento, Concluídas, Canceladas – 3B),
-//     "Só sob medida", ordenar por data, 10 por página; tudo feito no front (o back devolve a lista toda);
+//   - filtros por status com contagem, "Só sob medida", ordem por data e 10 por página: tudo feito no front
+//     (o back devolve a lista toda);
 //   - filtros, ordem e página na URL (?status=&sob_medida=1&ordem=antigas&pagina=2); cada mudança é um passo
 //     no histórico (o "voltar" desfaz);
-//   - aguardando_cliente conta e aparece como "Em atendimento";
-//   - 1B: "Aplicação" e "Sob medida" aparecem sempre; sem o dado do back, "—";
-//   - sem telefone na lista; novas em negrito;
-//   - o status muda direto na lista (caixa de escolha em cada linha). A linha fica no lugar até o próximo
-//     filtro/página (não some do nada); contagens e "N novas" mudam na hora. Precisa de rota no back (item 1).
+//   - sem telefone na lista; novas em negrito; "Aplicação" e "Sob medida" sem dado mostram "—";
+//   - o status muda direto na lista. A linha fica no lugar até o próximo filtro ou página (não some do nada);
+//     contagens e "N novas" mudam na hora;
+//   - a lista não se atualiza sozinha: há o botão "Atualizar lista".
 
 import { PAGINAS } from '../config.js';
 import { exigirLogin } from '../utils/sessao.js';
 import { montarMenuPainel } from '../componentes/menu-painel.js';
 import { listarSolicitacoes, mudarStatus } from '../api/solicitacoes.js';
 import { criar, definirTexto } from '../utils/dom.js';
+import { confirmarEscolha } from '../utils/escolha.js';
 import { formatarRecebida, formatarDataHora, dataIso, descreverStatus, OPCOES_STATUS } from '../utils/formatar.js';
 import { mostrarCarregando, mostrarVazio, mostrarErro, limparEstado, mostrarAviso } from '../componentes/alerta.js';
 
@@ -31,6 +30,8 @@ if (sessao) {
   const elementos = {
     filtros: [...document.querySelectorAll('[data-filtros] [data-status]')],
     sobMedida: document.querySelector('[data-sob-medida]'),
+    sobMedidaRotulo: document.querySelector('[data-sob-medida-rotulo]'),
+    atualizar: document.querySelector('[data-atualizar]'),
     ordem: document.querySelector('[data-ordem]'),
     lista: document.querySelector('[data-lista]'),
     pe: document.querySelector('[data-pe]'),
@@ -71,13 +72,15 @@ if (sessao) {
   // Carregar
   // ---------------------------------------------------------------------------
 
-  async function carregar() {
+  async function carregar({ anunciar = false } = {}) {
     elementos.pe.hidden = true;
+    elementos.atualizar.disabled = true;
     mostrarCarregando(elementos.lista, { formato: 'linhas', quantidade: 5, mensagem: 'Carregando solicitações…' });
     try {
       todas = await listarSolicitacoes();
     } catch (erro) {
       todas = null;
+      elementos.atualizar.disabled = false;
       // 401: o cliente da API já levou ao login.
       if (erro?.status === 401) return;
       mostrarErro(elementos.lista, {
@@ -87,12 +90,21 @@ if (sessao) {
       });
       return;
     }
+    elementos.atualizar.disabled = false;
     atualizarNovas();
-    mostrar();
+    mostrar({ anunciar });
   }
 
   function atualizarNovas() {
     menu.atualizarNovas(todas.filter((item) => item.status === 'nova').length);
+  }
+
+  // "Só sob medida" só aparece quando alguma solicitação já foi marcada
+  // ou desmarcada pela equipe (antes disso o back manda vazio). Sem o dado, o filtro não vale.
+  function prepararSobMedida() {
+    const temDado = Boolean(todas?.some((item) => typeof item.sobMedida === 'boolean'));
+    elementos.sobMedidaRotulo.hidden = !temDado;
+    if (!temDado) filtro.sobMedida = false;
   }
 
   function baseAtual() {
@@ -105,6 +117,7 @@ if (sessao) {
   // ---------------------------------------------------------------------------
 
   function mostrar({ anunciar = false } = {}) {
+    if (todas) prepararSobMedida();
     sincronizarControles();
     if (!todas) return;
 
@@ -131,7 +144,7 @@ if (sessao) {
       elementos.pe.hidden = true;
       mostrarVazio(elementos.lista, {
         titulo: 'Nenhuma solicitação com esse filtro',
-        mensagem: 'Tente outro status ou desmarque "Só sob medida".',
+        mensagem: filtro.sobMedida ? 'Tente outro status ou desmarque "Só sob medida".' : 'Tente outro status.',
         acao: { rotulo: 'Limpar filtros', aoClicar: limparFiltros },
       });
       if (anunciar) anunciarTexto('Nenhuma solicitação com esse filtro.');
@@ -177,7 +190,8 @@ if (sessao) {
       if (grupo) contagem[grupo] += 1;
     }
     for (const botao of elementos.filtros) {
-      definirTexto(botao.querySelector('[data-conta]'), ` · ${contagem[botao.dataset.status] ?? 0}`);
+      // Sem espaço no começo (o botão já separa o nome da contagem).
+      definirTexto(botao.querySelector('[data-conta]'), `· ${contagem[botao.dataset.status] ?? 0}`);
     }
   }
 
@@ -225,7 +239,10 @@ if (sessao) {
     const endereco = `${PAGINAS.painelSolicitacao}?id=${encodeURIComponent(item.id)}`;
 
     return criar('tr', { classe: nova ? 'linha-nova' : '' }, [
-      criar('td', { classe: 'tabela-cliente', texto: item.cliente || '—' }),
+      // O nome também abre a solicitação (no celular, "Abrir" fica fora da tela).
+      criar('td', { classe: 'tabela-cliente' }, [
+        criar('a', { classe: 'tabela-cliente-link', texto: item.cliente || 'Cliente sem nome', atributos: { href: endereco } }),
+      ]),
       criar('td', {}, [celulaAplicacao(item.aplicacao)]),
       criar('td', { classe: 'tabela-data' }, [
         criar('time', {
@@ -265,8 +282,8 @@ if (sessao) {
     }, opcoes);
 
     let anterior = escolha.value;
-    escolha.addEventListener('change', async () => {
-      const novo = escolha.value;
+    // Com as setas do teclado, só grava no Enter ou ao sair da caixa.
+    confirmarEscolha(escolha, async (novo) => {
       escolha.disabled = true;
       try {
         await mudarStatus(item.id, novo);
@@ -286,7 +303,7 @@ if (sessao) {
       atualizarContagens(baseAtual());
       atualizarNovas();
       mostrarAviso(`Status de ${item.cliente || 'cliente sem nome'} alterado para ${descreverStatus(novo).texto}.`);
-    });
+    }, () => anterior);
 
     return escolha;
   }
@@ -327,6 +344,11 @@ if (sessao) {
 
   elementos.sobMedida.addEventListener('change', () => mudar({ sobMedida: elementos.sobMedida.checked, pagina: 1 }));
   elementos.ordem.addEventListener('change', () => mudar({ ordem: elementos.ordem.value, pagina: 1 }));
+
+  // Lê a lista de novo, mantendo filtros, ordem e página.
+  elementos.atualizar.addEventListener('click', () => {
+    carregar({ anunciar: true }).then(() => elementos.atualizar.focus());
+  });
 
   // Troca de página: o foco vai para a tabela nova (o botão pode ter ficado desativado).
   function irParaPagina(pagina) {

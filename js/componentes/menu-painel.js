@@ -6,15 +6,13 @@
 //   const menu = montarMenuPainel(sessao);
 //   menu.atualizarNovas(4);   // contador "4 novas" ao lado de Solicitações
 //
-// Decisões (etapa 10, 14/12/2026):
-//   - 2A: sem o nome do usuário (o back ainda não manda, itens 17 e 24 do backend.md): só o perfil;
+//   - mostra só o perfil, sem o nome do usuário;
 //   - "Produtos" só para admin;
 //   - no celular o menu vira uma barra compacta no topo (painel.css);
 //   - modo de exemplo: faixa "Dados de exemplo" no topo do conteúdo.
 
 import { PAGINAS, IMAGENS, DADOS_DE_EXEMPLO } from '../config.js';
 import { criar, definirTexto } from '../utils/dom.js';
-import { apagarSessao } from '../utils/sessao.js';
 
 const PERFIS = { admin: 'Administrador', funcionario: 'Funcionário' };
 
@@ -96,9 +94,10 @@ export function montarMenuPainel(sessao) {
   }
 
   const sair = criar('button', { classe: 'botao botao-secundario botao-pequeno painel-sair', texto: 'Sair', atributos: { type: 'button' } });
+  // A sessão só é apagada no login (?sair=1). Assim, se a página tiver
+  // mudanças não salvas e a pessoa escolher ficar, ela continua com a sessão.
   sair.addEventListener('click', () => {
-    apagarSessao();
-    window.location.replace(PAGINAS.painelLogin);
+    window.location.replace(`${PAGINAS.painelLogin}?sair=1`);
   });
 
   alvo.replaceChildren(
@@ -134,7 +133,7 @@ export function montarMenuPainel(sessao) {
   };
 }
 
-/** TEMPORÁRIO (modo de exemplo): faixa no topo do conteúdo para ninguém confundir com dados reais. */
+/** Modo de exemplo: faixa no topo do conteúdo para ninguém confundir com dados reais. */
 function mostrarFaixaExemplo() {
   const main = document.querySelector('main');
   if (!main || main.querySelector('.painel-faixa-exemplo')) return;

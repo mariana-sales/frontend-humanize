@@ -26,7 +26,7 @@ function dia(data) {
 }
 
 /**
- * Data de recebimento curta (decisão da etapa 10):
+ * Data de recebimento curta:
  * "Hoje, 10:15" · "Ontem, 16:40" · "12/12, 11:20" · outro ano: "12/12/2025, 11:20".
  * @param {Date|null} data
  * @param {Date} [agora]
@@ -103,21 +103,9 @@ export function formatarTelefone(telefone) {
   return original;
 }
 
-/**
- * CPF no formato 123.456.789-09. Se não tiver 11 números, devolve como veio.
- * @param {string} cpf
- * @returns {string}
- */
-export function formatarCpf(cpf) {
-  const original = String(cpf ?? '').trim();
-  const numeros = original.replace(/\D/g, '');
-  if (numeros.length !== 11) return original;
-  return `${numeros.slice(0, 3)}.${numeros.slice(3, 6)}.${numeros.slice(6, 9)}-${numeros.slice(9)}`;
-}
-
 // ---------------------------------------------------------------------------
 // Status da solicitação
-// aguardando_cliente aparece como "Em atendimento" (decisão de 14/12/2026).
+// aguardando_cliente aparece como "Em atendimento".
 // Status desconhecido: nome escrito, selo só com contorno.
 // ---------------------------------------------------------------------------
 

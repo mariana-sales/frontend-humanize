@@ -29,12 +29,16 @@
           <h1 class="painel-titulo">Solicitações</h1>
           <p class="painel-subtitulo">Pedidos organizados pelo Humanize.</p>
         </div>
-        <div class="campo-em-linha">
-          <label class="campo-rotulo" for="ordem">Ordenar por</label>
-          <select class="campo-entrada" id="ordem" data-ordem>
-            <option value="recentes">Mais recentes</option>
-            <option value="antigas">Mais antigas</option>
-          </select>
+        <div class="painel-cabeca-acoes">
+          <div class="campo-em-linha">
+            <label class="campo-rotulo" for="ordem">Ordenar por</label>
+            <select class="campo-entrada" id="ordem" data-ordem>
+              <option value="recentes">Mais recentes</option>
+              <option value="antigas">Mais antigas</option>
+            </select>
+          </div>
+          <!-- A lista não se atualiza sozinha -->
+          <button class="botao botao-secundario" type="button" data-atualizar>Atualizar lista</button>
         </div>
       </div>
 
@@ -46,7 +50,8 @@
           <button class="filtro" type="button" data-status="concluidas" aria-pressed="false">Concluídas<span data-conta></span></button>
           <button class="filtro" type="button" data-status="canceladas" aria-pressed="false">Canceladas<span data-conta></span></button>
         </div>
-        <label class="marcar">
+        <!-- Some quando nenhuma solicitação tem o dado "sob medida" -->
+        <label class="marcar" data-sob-medida-rotulo>
           <input type="checkbox" data-sob-medida>
           Só sob medida
         </label>

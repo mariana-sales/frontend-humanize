@@ -1,15 +1,11 @@
 // Detalhe da solicitação do painel (pages/painel/solicitacao.html?id=).
-// Decisões da etapa 11 (14/12/2026), ver contexto/planejamento.md:
-//   - 1A: sem relatório do Humanize, mostra a mensagem que o cliente enviou (sem o selo de IA);
-//   - 2B: campo do relatório sem dado mostra "—";
-//   - 3B: produto de interesse com nome igual a um produto do catálogo ganha foto e link; os outros, só o nome;
-//   - 4A: data do aceite LGPD = data da solicitação (o back guarda só sim/não);
-//   - 5: o link do WhatsApp vem do back (P2). Sem o link, o botão fica desativado com uma nota;
-//        no modo de exemplo o botão só mostra um aviso;
-//   - 6A: "Marcar como sob medida" funciona como o status: sem a rota no back, avisa e volta como estava;
-//   - 7: sem "Responsável";
-//   - 8A: abrir uma solicitação "Nova" não muda o status; quem muda é o funcionário;
-//   - 9B: "Todas as solicitações" volta para a lista sem filtros (link no HTML).
+//   - sem relatório do Humanize, mostra o texto que chegou com a solicitação, como "Resumo enviado";
+//   - campo do relatório sem dado mostra "—";
+//   - produto de interesse que existe no catálogo ganha foto e link; os outros, só o nome;
+//   - o link do WhatsApp vem do back. Sem ele, o botão fica desativado com uma nota; no modo de exemplo,
+//     o botão só mostra um aviso;
+//   - status e "Marcar como sob medida" gravam na hora; se o back recusar, avisa e volta como estava;
+//   - abrir uma solicitação "Nova" não muda o status: quem muda é o funcionário.
 // Texto vindo da API entra só com textContent (criar/definirTexto).
 
 import { PAGINAS, DADOS_DE_EXEMPLO } from '../config.js';
@@ -18,7 +14,8 @@ import { montarMenuPainel } from '../componentes/menu-painel.js';
 import { obterSolicitacao, listarSolicitacoes, mudarStatus, mudarSobMedida } from '../api/solicitacoes.js';
 import { obterCatalogo } from '../api/catalogo.js';
 import { criar, definirTexto, limpar } from '../utils/dom.js';
-import { formatarRecebidaFrase, formatarDataHora, formatarTelefone, formatarCpf, descreverStatus, OPCOES_STATUS } from '../utils/formatar.js';
+import { confirmarEscolha } from '../utils/escolha.js';
+import { formatarRecebidaFrase, formatarDataHora, formatarTelefone, descreverStatus, OPCOES_STATUS } from '../utils/formatar.js';
 import { mostrarCarregando, mostrarVazio, mostrarErro, limparEstado, mostrarAviso } from '../componentes/alerta.js';
 
 const SEM_DADO = '—';
@@ -40,8 +37,6 @@ if (sessao) {
     relatorio: document.querySelector('[data-relatorio]'),
     contatoNome: document.querySelector('[data-contato-nome]'),
     contatoTelefone: document.querySelector('[data-contato-telefone]'),
-    contatoCpf: document.querySelector('[data-contato-cpf]'),
-    aceite: document.querySelector('[data-aceite]'),
     whatsapp: document.querySelector('[data-whatsapp]'),
     status: document.querySelector('[data-status]'),
     sobMedida: document.querySelector('[data-sob-medida]'),
@@ -150,13 +145,14 @@ if (sessao) {
     const alvo = elementos.relatorio;
     const { relatorio } = solicitacao;
 
-    // 1A: sem relatório, a mensagem enviada pelo cliente (não foi gerada pela IA: sem o selo).
+    // Sem relatório, o texto que chegou com a solicitação (mensagem_inicial).
+    // Esse texto é montado pelo Humanize (resumo ou texto fixo), não escrito pelo cliente.
     if (!relatorio) {
       alvo.replaceChildren(
         criar('div', { classe: 'relatorio-cabeca' }, [
-          criar('h2', { classe: 'painel-cartao-titulo', texto: 'Mensagem enviada', atributos: { id: 'titulo-relatorio' } }),
+          criar('h2', { classe: 'painel-cartao-titulo', texto: 'Resumo enviado', atributos: { id: 'titulo-relatorio' } }),
         ]),
-        criar('p', { classe: 'relatorio-nota', texto: 'Esta solicitação não tem relatório do Humanize. Abaixo, a mensagem que o cliente enviou.' }),
+        criar('p', { classe: 'relatorio-nota', texto: 'Esta solicitação ainda não tem o relatório completo do Humanize. Abaixo, o texto que chegou com ela.' }),
         criar('div', { classe: 'relatorio-resumo' }, [criar('p', { texto: solicitacao.mensagem || SEM_DADO })]),
       );
       return;
@@ -192,7 +188,7 @@ if (sessao) {
     );
   }
 
-  /** Um par rótulo/valor do relatório. Valor vazio mostra "—" (decisão 2B). */
+  /** Um par rótulo/valor do relatório. Valor vazio mostra "—". */
   function dado(rotulo, valor) {
     let conteudo = valor;
     if (conteudo === null || conteudo === undefined || conteudo === '') {
@@ -207,7 +203,7 @@ if (sessao) {
     return criar('span', { classe: `chip ${cor}`, texto: aplicacao.nome });
   }
 
-  // ---------- Produtos de interesse (3B) ----------
+  // ---------- Produtos de interesse ----------
 
   // Compara nomes sem acento, maiúsculas e espaços a mais ("Caixa sifonada 63 Litros" = "caixa sifonada 63 litros").
   function chave(texto) {
@@ -219,10 +215,10 @@ if (sessao) {
       .trim();
   }
 
-  async function montarProdutos(nomes) {
-    if (!nomes.length) return criar('p', { classe: 'sem-dado', texto: SEM_DADO });
+  async function montarProdutos(interesse) {
+    if (!interesse.length) return criar('p', { classe: 'sem-dado', texto: SEM_DADO });
 
-    // Catálogo provisório (opção B). Se não carregar, os produtos aparecem só com o nome.
+    // Foto e link vêm do catálogo. Se não carregar, os produtos aparecem só com o nome.
     let porNome = new Map();
     try {
       const { produtos } = await obterCatalogo();
@@ -234,10 +230,11 @@ if (sessao) {
     return criar(
       'ul',
       { classe: 'produtos-interesse' },
-      nomes.map((nome) => {
-        const produto = porNome.get(chave(nome));
+      interesse.map(({ slug, nome }) => {
+        const produto = porNome.get(chave(slug)) || porNome.get(chave(nome));
         if (!produto) {
-          return criar('li', {}, [criar('span', { classe: 'produto-interesse', texto: nome })]);
+          // Sem link, texto simples (sem a caixa, para não parecer clicável).
+          return criar('li', {}, [criar('span', { classe: 'produto-interesse produto-interesse-texto', texto: nome })]);
         }
         const foto = produto.fotos[0];
         return criar('li', {}, [
@@ -245,11 +242,17 @@ if (sessao) {
             'a',
             {
               classe: 'produto-interesse produto-interesse-link',
-              atributos: { href: `${PAGINAS.produto}?produto=${encodeURIComponent(produto.slug)}` },
+              // Abre o site em outra aba, sem tirar o funcionário do painel.
+              atributos: {
+                href: `${PAGINAS.produto}?produto=${encodeURIComponent(produto.slug)}`,
+                target: '_blank',
+                rel: 'noopener',
+              },
             },
             [
               foto ? criar('img', { atributos: { src: foto, alt: '', width: 56, height: 42, loading: 'lazy' } }) : null,
               criar('span', { texto: produto.nome }),
+              criar('span', { classe: 'visualmente-oculto', texto: ' (abre em outra aba)' }),
             ],
           ),
         ]);
@@ -262,34 +265,14 @@ if (sessao) {
   function mostrarContato(nome) {
     definirTexto(elementos.contatoNome, nome);
     definirTexto(elementos.contatoTelefone, formatarTelefone(solicitacao.telefone) || SEM_DADO);
-    // CPF do Contato do Humanize (P12 da revisão). Sem o dado do back, "—".
-    if (elementos.contatoCpf) definirTexto(elementos.contatoCpf, formatarCpf(solicitacao.cpf) || SEM_DADO);
-    mostrarAceite();
     mostrarWhatsapp(nome);
-  }
-
-  function mostrarAceite() {
-    const { dado: aceito, em } = solicitacao.aceite;
-    elementos.aceite.classList.toggle('aceite-registro-falta', aceito === false);
-    limpar(elementos.aceite);
-
-    if (aceito === true) {
-      elementos.aceite.append(
-        icone('escudo'),
-        criar('span', { texto: em ? `Aceite LGPD registrado em ${formatarDataHora(em)}` : 'Aceite LGPD registrado' }),
-      );
-    } else if (aceito === false) {
-      elementos.aceite.append(icone('escudo'), criar('span', { texto: 'Sem aceite LGPD registrado' }));
-    } else {
-      elementos.aceite.append(icone('escudo'), criar('span', { texto: `Aceite LGPD: ${SEM_DADO}` }));
-    }
   }
 
   function mostrarWhatsapp(nome) {
     const alvo = elementos.whatsapp;
     const texto = 'Abrir conversa no WhatsApp';
 
-    // Link montado pelo back (P2): abre em outra aba.
+    // Link montado pelo back: abre em outra aba.
     if (solicitacao.whatsapp) {
       alvo.replaceChildren(
         criar(
@@ -304,7 +287,7 @@ if (sessao) {
       return;
     }
 
-    // TEMPORÁRIO (modo de exemplo): os telefones são fictícios, então o botão não abre o WhatsApp.
+    // Modo de exemplo: os telefones são fictícios, então o botão não abre o WhatsApp.
     if (DADOS_DE_EXEMPLO) {
       const botao = criar('button', { classe: 'botao botao-primario botao-largo', atributos: { type: 'button' } }, [
         icone('conversa'),
@@ -317,7 +300,7 @@ if (sessao) {
       return;
     }
 
-    // A DISCUTIR COM O BACK (item 15): sem o link, o botão fica desativado e explica o motivo.
+    // O back manda o link vazio quando o telefone não é válido: o botão fica desativado e explica o motivo.
     alvo.replaceChildren(
       criar(
         'button',
@@ -357,10 +340,10 @@ if (sessao) {
     elementos.status.replaceChildren(...opcoes);
   }
 
-  elementos.status.addEventListener('change', async () => {
+  // Com as setas do teclado, só grava no Enter ou ao sair da caixa.
+  confirmarEscolha(elementos.status, async (novo) => {
     const escolha = elementos.status;
     const anterior = escolha.dataset.anterior;
-    const novo = escolha.value;
     const eraNova = solicitacao.status === 'nova';
 
     escolha.disabled = true;
@@ -384,8 +367,9 @@ if (sessao) {
       novas += (novo === 'nova' ? 1 : 0) - (eraNova ? 1 : 0);
       menu.atualizarNovas(Math.max(0, novas));
     }
-    mostrarAviso(`Status atualizado para ${descreverStatus(novo).texto}.`);
-  });
+    // Mesmo aviso da lista.
+    mostrarAviso(`Status de ${solicitacao.cliente || 'cliente sem nome'} alterado para ${descreverStatus(novo).texto}.`);
+  }, () => elementos.status.dataset.anterior);
 
   elementos.sobMedida.addEventListener('change', async () => {
     const caixa = elementos.sobMedida;
@@ -413,7 +397,6 @@ if (sessao) {
   // ---------------------------------------------------------------------------
 
   const ICONES = {
-    escudo: ['M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z'],
     conversa: ['M4 5h16v11H9l-5 4z'],
   };
 

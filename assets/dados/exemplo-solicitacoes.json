@@ -1,140 +1,140 @@
 {
-  "_aviso": "DADOS FICTÍCIOS só para ver o painel sem o back (modo de exemplo, js/config.js). Nomes, telefones e relatórios inventados. 'aplicacao', 'sob_medida' e 'relatorio' ainda não existem no back (itens 1, 2 e 7 do contexto/backend.md); o formato é provisório. 'criado_ha_minutos' vira 'criado_em' em js/api/solicitacoes.js. A lista não lê telefone, mensagem nem relatório; o detalhe lê tudo.",
+  "_aviso": "DADOS FICTÍCIOS só para ver o painel sem o back (modo de exemplo, js/config.js). Nomes, telefones e relatórios inventados. 'aplicacao', 'sob_medida' e 'relatorio' seguem o formato do back (docs/CONTRATO_API.md), com a aplicação já com nome. 'criado_ha_minutos' vira 'criado_em' em js/api/solicitacoes.js. A lista não lê telefone, mensagem nem relatório; o detalhe lê tudo.",
   "solicitacoes": [
     {
       "id": 14, "nome_cliente": "Marcos Silva", "telefone": "31900000014", "status": "nova", "criado_ha_minutos": 35,
-      "aplicacao": { "slug": "agua-pluvial-drenagem", "nome": "Água pluvial e drenagem" }, "sob_medida": false, "consentimento_dados": true,
+      "aplicacao": { "slug": "agua-pluvial-drenagem", "nome": "Água pluvial e drenagem" }, "sob_medida": false,
       "mensagem_inicial": "Preciso de uma caixa para a água da chuva da garagem.",
       "relatorio": {
         "resumo": "Cliente precisa de uma caixa para receber água da chuva na garagem e ligar na tubulação existente.",
-        "medidas": "Cerca de 40 cm",
+        "medidas_informadas": "Cerca de 40 cm",
         "local": "Garagem, área externa",
         "circulacao": "Veículos",
-        "pendentes": ["Profundidade da tubulação", "Tipo de tampa para tráfego de veículos", "Quantidade de peças"],
+        "informacoes_pendentes": ["Profundidade da tubulação", "Tipo de tampa para tráfego de veículos", "Quantidade de peças"],
         "produtos_interesse": ["Caixa de passagem para água pluvial", "Canaleta em U"]
       }
     },
     {
       "id": 13, "nome_cliente": "Construtora Exemplo", "telefone": "31900000013", "status": "nova", "criado_ha_minutos": 110,
-      "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": true, "consentimento_dados": true,
+      "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": true,
       "mensagem_inicial": "Obra com 12 casas, precisamos de caixas de gordura.",
       "relatorio": {
         "resumo": "Construtora precisa de caixas de gordura para um conjunto de 12 casas e pergunta por um tamanho diferente para a área comum.",
-        "medidas": "Volume para cozinha coletiva, ainda sem medida",
+        "medidas_informadas": "Volume para cozinha coletiva, ainda sem medida",
         "local": "Área comum do condomínio",
         "circulacao": "Pedestres",
-        "pendentes": ["Volume necessário na área comum", "Prazo da obra"],
+        "informacoes_pendentes": ["Volume necessário na área comum", "Prazo da obra"],
         "produtos_interesse": ["Caixa sifonada 216 litros", "Caixa de gordura sob medida"]
       }
     },
     {
       "id": 12, "nome_cliente": "Patrícia Lopes", "telefone": "31900000012", "status": "nova", "criado_ha_minutos": 260,
-      "aplicacao": { "slug": "muros-acabamento", "nome": "Muros e acabamento" }, "sob_medida": false, "consentimento_dados": true,
+      "aplicacao": { "slug": "muros-acabamento", "nome": "Muros e acabamento" }, "sob_medida": false,
       "mensagem_inicial": "Quero terminar o muro da frente de casa.",
       "relatorio": {
         "resumo": "Cliente quer proteger o topo do muro da frente contra a chuva.",
-        "medidas": "Muro de 15 cm de largura, 20 metros",
+        "medidas_informadas": "Muro de 15 cm de largura, 20 metros",
         "local": "Muro da frente",
         "circulacao": "Não se aplica",
-        "pendentes": [],
+        "informacoes_pendentes": [],
         "produtos_interesse": ["Chapéu de muro / pingadeira"]
       }
     },
     {
       "id": 11, "nome_cliente": "Rafael Costa", "telefone": "31900000011", "status": "nova", "criado_ha_minutos": 1500,
-      "aplicacao": null, "sob_medida": false, "consentimento_dados": true,
+      "aplicacao": null, "sob_medida": false,
       "mensagem_inicial": "Prefiro falar direto com a equipe sobre uma peça para o quintal.",
       "relatorio": null
     },
     {
       "id": 10, "nome_cliente": "Residencial Modelo", "telefone": "31900000010", "status": "em_atendimento", "criado_ha_minutos": 1700,
-      "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": true, "consentimento_dados": true,
+      "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": true,
       "mensagem_inicial": "Caixas de passagem para a rede de esgoto do prédio.",
       "relatorio": {
         "resumo": "Condomínio precisa de caixas de passagem para a rede de esgoto, com uma medida fora do padrão.",
         "local": "Garagem do prédio",
-        "pendentes": ["Medida da caixa fora do padrão"],
+        "informacoes_pendentes": ["Medida da caixa fora do padrão"],
         "produtos_interesse": ["Caixa de passagem para esgoto", "Prolongador para caixa de passagem"]
       }
     },
     {
       "id": 9, "nome_cliente": "Juliana Melo", "telefone": "31900000009", "status": "aguardando_cliente", "criado_ha_minutos": 2900,
-      "aplicacao": { "slug": "pavimentacao", "nome": "Pavimentação" }, "sob_medida": false, "consentimento_dados": true,
+      "aplicacao": { "slug": "pavimentacao", "nome": "Pavimentação" }, "sob_medida": false,
       "mensagem_inicial": "Preciso de meio-fio para a rua do loteamento.",
       "relatorio": {
         "resumo": "Cliente precisa de meio-fio para a rua de um loteamento.",
-        "medidas": "Cerca de 300 metros",
+        "medidas_informadas": "Cerca de 300 metros",
         "local": "Rua do loteamento",
         "circulacao": "Veículos",
-        "pendentes": ["Data de entrega"],
+        "informacoes_pendentes": ["Data de entrega"],
         "produtos_interesse": ["Meio-fio"]
       }
     },
     {
       "id": 8, "nome_cliente": "Carlos Andrade", "telefone": "31900000008", "status": "em_atendimento", "criado_ha_minutos": 3300,
-      "aplicacao": { "slug": "agua-pluvial-drenagem", "nome": "Água pluvial e drenagem" }, "sob_medida": false, "consentimento_dados": true,
+      "aplicacao": { "slug": "agua-pluvial-drenagem", "nome": "Água pluvial e drenagem" }, "sob_medida": false,
       "mensagem_inicial": "Canaleta para o quintal.",
       "relatorio": {
         "resumo": "Cliente quer escoar a água da chuva do quintal até a rua.",
-        "medidas": "8 metros de comprimento",
+        "medidas_informadas": "8 metros de comprimento",
         "local": "Quintal",
         "circulacao": "Pedestres",
-        "pendentes": ["Se precisa de grelha"],
+        "informacoes_pendentes": ["Se precisa de grelha"],
         "produtos_interesse": ["Canaleta em U", "Grelha para canaleta"]
       }
     },
     {
       "id": 7, "nome_cliente": "Fernanda Rocha", "telefone": "31900000007", "status": "em_atendimento", "criado_ha_minutos": 4500,
-      "aplicacao": { "slug": "muros-acabamento", "nome": "Muros e acabamento" }, "sob_medida": true, "consentimento_dados": true,
+      "aplicacao": { "slug": "muros-acabamento", "nome": "Muros e acabamento" }, "sob_medida": true,
       "mensagem_inicial": "Bloco vazado para ventilar a área de serviço.",
       "relatorio": {
         "resumo": "Cliente quer ventilar a área de serviço com blocos vazados.",
-        "pendentes": ["Medida do vão", "Quantidade de blocos"],
+        "informacoes_pendentes": ["Medida do vão", "Quantidade de blocos"],
         "produtos_interesse": ["Bloco veneziana"]
       }
     },
     {
       "id": 6, "nome_cliente": "Obra Teste Ltda.", "telefone": "31900000006", "status": "aguardando_cliente", "criado_ha_minutos": 5800,
-      "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": false, "consentimento_dados": true,
+      "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": false,
       "mensagem_inicial": "Caixa de gordura para restaurante.",
       "relatorio": {
         "resumo": "Restaurante precisa de caixa de gordura para a cozinha.",
-        "medidas": "Cozinha com cerca de 200 refeições por dia",
+        "medidas_informadas": "Cozinha com cerca de 200 refeições por dia",
         "local": "Cozinha, área interna",
         "circulacao": "Pedestres",
-        "pendentes": ["Volume necessário"],
+        "informacoes_pendentes": ["Volume necessário"],
         "produtos_interesse": ["Caixa sifonada 124 litros", "Caixa sifonada 216 litros"]
       }
     },
     {
       "id": 5, "nome_cliente": "Lucas Pereira", "telefone": "31900000005", "status": "concluida", "criado_ha_minutos": 7200,
-      "aplicacao": { "slug": "pavimentacao", "nome": "Pavimentação" }, "sob_medida": false, "consentimento_dados": true,
+      "aplicacao": { "slug": "pavimentacao", "nome": "Pavimentação" }, "sob_medida": false,
       "mensagem_inicial": "Meio-fio para calçada.",
       "relatorio": {
         "resumo": "Cliente precisa de meio-fio para a calçada de casa.",
-        "medidas": "12 metros",
+        "medidas_informadas": "12 metros",
         "local": "Calçada",
         "circulacao": "Pedestres",
-        "pendentes": [],
+        "informacoes_pendentes": [],
         "produtos_interesse": ["Meio-fio"]
       }
     },
     {
       "id": 4, "nome_cliente": "Ana Beatriz Souza", "telefone": "31900000004", "status": "concluida", "criado_ha_minutos": 10100,
-      "aplicacao": { "slug": "agua-pluvial-drenagem", "nome": "Água pluvial e drenagem" }, "sob_medida": true, "consentimento_dados": true,
+      "aplicacao": { "slug": "agua-pluvial-drenagem", "nome": "Água pluvial e drenagem" }, "sob_medida": true,
       "mensagem_inicial": "Caixa para água de chuva com medida diferente.",
       "relatorio": {
         "resumo": "Cliente precisa de uma caixa para água da chuva com medida diferente das que viu no site.",
-        "medidas": "Cerca de 1 metro",
+        "medidas_informadas": "Cerca de 1 metro",
         "local": "Entrada da garagem",
         "circulacao": "Veículos",
-        "pendentes": [],
+        "informacoes_pendentes": [],
         "produtos_interesse": ["Caixa de passagem para água pluvial"]
       }
     },
     {
       "id": 3, "nome_cliente": "Roberto Lima", "telefone": "31900000003", "status": "cancelada", "criado_ha_minutos": 14400,
-      "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": false, "consentimento_dados": true,
+      "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": false,
       "mensagem_inicial": "Caixa sifonada pequena.",
       "relatorio": {
         "resumo": "Cliente queria uma caixa sifonada pequena para a pia da cozinha.",
@@ -143,20 +143,20 @@
     },
     {
       "id": 2, "nome_cliente": "Camila Ribeiro", "telefone": "31900000002", "status": "concluida", "criado_ha_minutos": 20000,
-      "aplicacao": { "slug": "muros-acabamento", "nome": "Muros e acabamento" }, "sob_medida": false, "consentimento_dados": true,
+      "aplicacao": { "slug": "muros-acabamento", "nome": "Muros e acabamento" }, "sob_medida": false,
       "mensagem_inicial": "Pingadeira para muro.",
       "relatorio": {
         "resumo": "Cliente precisa de pingadeira para o muro lateral.",
-        "medidas": "10 metros",
+        "medidas_informadas": "10 metros",
         "local": "Muro lateral",
         "circulacao": "Não se aplica",
-        "pendentes": [],
+        "informacoes_pendentes": [],
         "produtos_interesse": ["Chapéu de muro / pingadeira"]
       }
     },
     {
       "id": 1, "nome_cliente": "Pedro Henrique Alves", "telefone": "31900000001", "status": "cancelada", "criado_ha_minutos": 30000,
-      "aplicacao": { "slug": "pavimentacao", "nome": "Pavimentação" }, "sob_medida": false, "consentimento_dados": true,
+      "aplicacao": { "slug": "pavimentacao", "nome": "Pavimentação" }, "sob_medida": false,
       "mensagem_inicial": "Orçamento de meio-fio.",
       "relatorio": null
     }

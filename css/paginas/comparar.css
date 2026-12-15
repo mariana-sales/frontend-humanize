@@ -102,7 +102,7 @@
   font-weight: 600;
 }
 
-/* Cabeçalho: linha mais escura embaixo, como no canvas. */
+/* Cabeçalho: linha mais escura embaixo. */
 .comparar-tabela thead > tr > * {
   vertical-align: bottom;
   border-bottom: 2px solid var(--cimento);
@@ -295,7 +295,7 @@
   display: none;
 }
 
-/* A dica de arrastar só vale no celular (revisão de 15/12/2026). */
+/* A dica de arrastar só vale no celular. */
 @media (min-width: 721px) {
   .comparar-legenda-celular {
     display: none;

@@ -205,7 +205,7 @@
   line-height: 1.6;
 }
 
-/* Ficha: rótulo à esquerda, valor à direita, com linhas entre os itens (como no canvas). */
+/* Ficha: rótulo à esquerda, valor à direita, com linhas entre os itens. */
 .ficha {
   margin: 0;
   border-top: 2px solid var(--cimento);

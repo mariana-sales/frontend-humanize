@@ -65,7 +65,7 @@
   gap: 8px;
   min-height: var(--alvo-toque);
   padding: 14px 16px;
-  border: 1.5px solid var(--linha-aba); /* borda também sem seleção (revisão, 15/12/2026) */
+  border: 1.5px solid var(--linha-aba); /* borda também sem seleção */
   border-radius: var(--raio-g);
   background: transparent;
   color: var(--cimento);

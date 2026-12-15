@@ -1,6 +1,6 @@
 // Seleção de produtos para comparar (usada pelo catálogo e pelo detalhe do produto).
 //
-// Regra (telas.md): até 3 produtos da mesma categoria; vai para comparar.html?produtos=<slug>,<slug>.
+// Regra: até 3 produtos da mesma categoria; vai para comparar.html?produtos=<slug>,<slug>.
 // A seleção fica no sessionStorage (humanize.comparar) para não se perder ao trocar de página
 // e some ao fechar a aba.
 
@@ -9,7 +9,7 @@ import { PAGINAS } from '../config.js';
 export const MAXIMO_COMPARAR = 3;
 const CHAVE_COMPARAR = 'humanize.comparar';
 
-// Categorias sem comparação (T5 da revisão, 15/12/2026): em "Diversos" as peças não têm relação
+// Categorias sem comparação: em "Diversos" as peças não têm relação
 // entre si (chapéu de muro × meio-fio), e a tabela não ajuda a escolher.
 const CATEGORIAS_SEM_COMPARAR = new Set(['diversos']);
 

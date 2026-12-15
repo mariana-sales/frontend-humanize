@@ -1,6 +1,5 @@
 /* ==========================================================================
    base.css – variáveis (cores, fontes, medidas, movimento) + reset + regras gerais
-   Fonte dos valores: contexto/estetica.md
    ========================================================================== */
 
 :root {
@@ -20,7 +19,7 @@
   /* Verde-limão (#8DB63C) existe SÓ na logo. Nunca usar em botões, textos ou fundos. */
 
   /* ---- Cores de aplicação (chips, marcadores): fundo / texto ----
-     As 4 aplicações do contexto/catalogo.md (14/12/2026). */
+     As 4 aplicações do catálogo. */
   --esgoto-fundo: #F6E3DA;       --esgoto-texto: #7A3418;
   --pluvial-fundo: #DCEAF3;      --pluvial-texto: #1F4E6B;      /* Água pluvial e drenagem */
   --muros-fundo: #E2EBDF;        --muros-texto: #3C5A3B;        /* Muros e acabamento */
@@ -33,8 +32,8 @@
   --status-concluida-fundo: var(--neutro-fundo);     --status-concluida-texto: var(--neutro-texto);
   --status-cancelada-fundo: var(--esgoto-fundo);     --status-cancelada-texto: var(--esgoto-texto);
   /* Selo "Sob medida": fundo cimento, texto branco.
-     Selo "Gerado por IA · conferir": branco com contorno cimento (decisão de 14/12/2026).
-     Status aguardando_cliente: aparece como "Em atendimento" (decisão de 14/12/2026). */
+     Selo "Gerado por IA · conferir": branco com contorno cimento.
+     Status aguardando_cliente: aparece como "Em atendimento". */
 
   /* ---- Erro (formulário e alertas: um só vermelho de erro no site) ---- */
   --erro: #A6351A;
@@ -57,7 +56,7 @@
   --raio-p: 4px;    /* chips, selos */
   --raio: 6px;      /* botões, campos */
   --raio-g: 8px;    /* cartões, faixa sob encomenda */
-  --raio-pilula: 999px; /* filtros e selos de status arredondados (como no canvas) */
+  --raio-pilula: 999px; /* filtros e selos de status arredondados */
   --alvo-toque: 44px;
   --altura-topo: 72px;
 
@@ -158,8 +157,8 @@ address {
 /* ---------- Utilitários gerais ---------- */
 
 /* O que tem o atributo hidden nunca aparece, mesmo com display em outra classe
-   (ex.: .botao tem display: inline-flex). Revisão de 15/12/2026: "Encerrar conversa" e
-   "Continuar conversando" do Humanize apareciam mesmo escondidos. */
+   (ex.: .botao tem display: inline-flex), como os botões
+   "Encerrar conversa" e "Continuar conversando" do Humanize. */
 [hidden] {
   display: none !important;
 }

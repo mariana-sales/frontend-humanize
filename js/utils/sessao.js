@@ -82,7 +82,7 @@ export function obterSessao() {
 }
 
 /**
- * TEMPORÁRIO (modo de exemplo, etapa 10): cria uma sessão de mentira para ver o painel sem o back.
+ * Modo de exemplo: cria uma sessão de mentira para ver o painel sem o back.
  * O "token" não tem assinatura: se chegar ao back, ele responde 401 e o painel volta ao login.
  * Só funciona com DADOS_DE_EXEMPLO = true no config.js.
  * @param {'admin'|'funcionario'} perfil
@@ -96,7 +96,7 @@ export function entrarComExemplo(perfil) {
 }
 
 // ---------------------------------------------------------------------------
-// Voltar à página certa depois de a sessão vencer (P6 da revisão, 15/12/2026)
+// Voltar à página certa depois de a sessão vencer
 // ---------------------------------------------------------------------------
 
 /**
@@ -110,7 +110,7 @@ export function loginComVolta() {
 
 /**
  * Para onde ir depois do login: a página de ?voltar=, se for uma página do painel deste site;
- * senão, a lista de solicitações (decisão 4A). Assim um link de fora não leva a outro site.
+ * senão, a lista de solicitações. Assim um link de fora não leva a outro site.
  * @param {string|null} voltar
  * @returns {string}
  */
@@ -149,7 +149,7 @@ export function exigirLogin({ perfil } = {}) {
     // Havia um token (vencido ou estranho): avisa no login que a sessão terminou.
     const tinhaToken = Boolean(obterToken());
     apagarSessao();
-    // Sessão vencida: o login volta para esta página depois (P6 da revisão).
+    // Sessão vencida: o login volta para esta página depois.
     window.location.replace(tinhaToken ? loginComVolta() : PAGINAS.painelLogin);
     return null;
   }

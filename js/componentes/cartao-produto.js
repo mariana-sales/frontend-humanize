@@ -1,4 +1,4 @@
-// Cartão de produto (catálogo; depois também em "outros produtos" no detalhe).
+// Cartão de produto (catálogo e "outros produtos" do detalhe).
 // Todo texto vem dos dados do catálogo e entra com textContent (helpers de utils/dom.js).
 // O visual está em css/componentes.css (.cartao) e css/paginas/catalogo.css.
 //
@@ -9,7 +9,7 @@
 import { PAGINAS } from '../config.js';
 import { criar } from '../utils/dom.js';
 
-/** Endereço do detalhe do produto (decisão 4A: produto.html?produto=<slug>). */
+/** Endereço do detalhe do produto (produto.html?produto=<slug>). */
 export function enderecoDoProduto(slug) {
   return `${PAGINAS.produto}?produto=${encodeURIComponent(slug)}`;
 }
@@ -61,7 +61,7 @@ export function criarCartaoProduto(produto, { aplicacoes = new Map(), nivelTitul
 
   const verDetalhes = criar(
     'a',
-    // O link cobre o cartão inteiro (classe cartao-link, J1 da revisão de 15/12/2026): clicar na foto
+    // O link cobre o cartão inteiro (classe cartao-link): clicar na foto
     // ou no nome também abre o detalhe. A caixa "Comparar" fica por cima e continua separada.
     { classe: 'link-seta cartao-link', atributos: { href: enderecoDoProduto(produto.slug) } },
     [

@@ -3,7 +3,7 @@
    Só o que é desta página. Botões, chips, bolinhas, cartões, foto vazia,
    faixa sob encomenda, .rotulo, .container, .entra e .revela vêm de
    base.css e componentes.css. Seções (.secao…), número de passo e
-   contato verde vêm do layout.css (comuns com a Sobre, etapa 8).
+   contato verde vêm do layout.css (comuns com a Sobre).
    ========================================================================== */
 
 /* ==========================================================================
@@ -77,7 +77,7 @@
 
 /* ---------- Carrossel ----------
    Itens empilhados na mesma célula da grade; o ativo aparece com crossfade.
-   Nome e "Ver produto" ficam abaixo do cartão (decisão C1). */
+   Nome e "Ver produto" ficam abaixo do cartão. */
 
 .carrossel {
   position: relative;
@@ -280,7 +280,6 @@
 
 /* ==========================================================================
    Nossos produtos: as 3 categorias nas barras, os produtos dentro de cada uma
-   (decisão de 14/12/2026)
    ========================================================================== */
 
 .categorias {
@@ -305,7 +304,7 @@
   gap: 8px 16px;
   min-height: var(--alvo-toque);
   padding: 18px 20px;
-  border: 1.5px solid var(--linha-aba); /* borda também sem seleção, igual ao Catálogo (revisão, 15/12/2026) */
+  border: 1.5px solid var(--linha-aba); /* borda também sem seleção, igual ao Catálogo */
   border-radius: var(--raio-g);
   background: transparent;
   color: var(--cimento);
@@ -413,7 +412,7 @@
 }
 
 /* ---------- Vitrine: fileira de cards que rola para o lado ----------
-   Só anda pelas setas ou arrastando (sem troca automática – decisão 1A). */
+   Só anda pelas setas ou arrastando (sem troca automática). */
 
 .vitrine {
   width: 100%;

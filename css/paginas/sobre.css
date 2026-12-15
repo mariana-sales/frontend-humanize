@@ -41,7 +41,7 @@
   gap: 12px;
 }
 
-/* Ano em destaque no lugar da foto da fábrica (revisão de 15/12/2026), no estilo de
+/* Ano em destaque no lugar da foto da fábrica, no estilo de
    "Nossa história" da Início: número grande e o local embaixo, com a linha escura dos valores. */
 .sobre-marco {
   padding-top: 20px;
@@ -163,7 +163,7 @@
    Contato com mapa (base no layout.css)
    ========================================================================== */
 
-/* Como no canvas da Sobre: sem a linha entre as colunas, telefones um por linha */
+/* Sem a linha entre as colunas, telefones um por linha */
 .sobre-contato .contato-chamada {
   display: flex;
   flex-direction: column;
@@ -225,7 +225,7 @@
     gap: 40px;
   }
 
-  /* Como no canvas do celular: sem linha entre "Fale com a gente" e "Onde estamos" */
+  /* No celular: sem linha entre "Fale com a gente" e "Onde estamos" */
   .sobre-contato .contato-chamada {
     border-bottom: 0;
   }

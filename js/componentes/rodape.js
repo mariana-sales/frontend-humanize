@@ -2,7 +2,7 @@
 // Basta a página ter <footer class="carimbo" data-rodape></footer> e carregar este arquivo:
 //   <script type="module" src="../js/componentes/rodape.js"></script>
 //
-// Dados da empresa: contexto/projeto.md (fatos confirmados).
+// Dados da empresa: só fatos confirmados pela empresa.
 
 import { PAGINAS } from '../config.js';
 import { criar } from '../utils/dom.js';
@@ -46,8 +46,7 @@ export function montarRodape(alvo = document.querySelector('[data-rodape]')) {
     ]),
   ]);
 
-  // A política de privacidade saiu do rodapé (P4 da revisão, 15/12/2026): ela não existe.
-  // A pendência continua no projeto.md; se a política for escrita, o link volta para esta célula.
+  // Sem link para a política de privacidade, porque ela ainda não existe. Se for escrita, entra nesta célula.
   const legal = celula([
     rotulo('Equipe'),
     criar('div', { classe: 'prancha-lista' }, [
@@ -66,7 +65,7 @@ export function montarRodape(alvo = document.querySelector('[data-rodape]')) {
 
   const pe = criar('div', { classe: 'carimbo-pe' }, [
     criar('p', {
-      // Frase padrão sobre medidas (J3 da revisão, 15/12/2026): a mesma do Catálogo e do Detalhe.
+      // Frase padrão sobre medidas: a mesma do Catálogo e do Detalhe.
       texto: '© 2026 ECOCAIXAS Pré-Moldados Ltda. · Dúvidas sobre as medidas? Consulte o Humanize ou fale com a nossa equipe.',
     }),
     criar('p', { texto: 'Nossos rios agradecem' }),

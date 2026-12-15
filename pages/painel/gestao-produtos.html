@@ -35,7 +35,7 @@
       <div class="gestao" data-gestao>
         <div data-lista></div>
 
-        <!-- Decisão 5A: o formulário só aparece depois de "Editar" ou "+ Novo produto" -->
+        <!-- O formulário só aparece depois de "Editar" ou "+ Novo produto" -->
         <section class="painel-cartao gestao-formulario" aria-labelledby="titulo-formulario" data-painel-formulario hidden>
           <h2 class="painel-cartao-titulo" id="titulo-formulario" tabindex="-1" data-titulo-formulario>Editar produto</h2>
 
@@ -66,6 +66,21 @@
             <div class="campo">
               <label class="campo-rotulo" for="produto-medidas">Medidas</label>
               <input class="campo-entrada" id="produto-medidas" name="medidas" type="text" autocomplete="off" data-campo-medidas>
+            </div>
+
+            <!-- Volume e capacidade aparecem no cartão e na ficha das caixas sifonadas.
+                 Os dois só aparecem com a categoria "Caixas sifonadas". -->
+            <div class="campo" data-so-sifonada hidden>
+              <label class="campo-rotulo" for="produto-volume">Volume (litros)</label>
+              <input class="campo-entrada" id="produto-volume" name="volume_l" type="text" inputmode="numeric" autocomplete="off" aria-describedby="produto-volume-ajuda" data-campo-volume>
+              <p class="campo-ajuda" id="produto-volume-ajuda">Ex.: 63.</p>
+              <p class="campo-erro" id="produto-volume-erro" hidden></p>
+            </div>
+
+            <div class="campo" data-so-sifonada hidden>
+              <label class="campo-rotulo" for="produto-capacidade">Capacidade</label>
+              <input class="campo-entrada" id="produto-capacidade" name="capacidade" type="text" autocomplete="off" aria-describedby="produto-capacidade-ajuda" data-campo-capacidade>
+              <p class="campo-ajuda" id="produto-capacidade-ajuda">Ex.: Até 6 pias/tanques.</p>
             </div>
 
             <fieldset class="grupo">
@@ -110,7 +125,7 @@
         </section>
       </div>
 
-      <!-- Decisão 7A: confirmação antes de descartar mudanças não salvas -->
+      <!-- Confirmação antes de descartar mudanças não salvas -->
       <dialog class="confirmar" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto" data-confirmar>
         <h2 class="confirmar-titulo" id="confirmar-titulo">Descartar as alterações?</h2>
         <p class="confirmar-texto" id="confirmar-texto">As mudanças deste produto ainda não foram salvas.</p>

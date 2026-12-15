@@ -26,10 +26,10 @@
   <header class="topo" data-cabecalho></header>
 
   <main id="conteudo" tabindex="-1">
-    <!-- Conteúdo fixo no front (decisão de 13/12/2026), só com produtos, textos e fotos de contexto/catalogo.md.
-         Links usam os slugs do catalogo.json (decisão de 14/12/2026):
+    <!-- Conteúdo fixo no front, só com produtos, textos e fotos confirmados.
+         Links usam os slugs do catálogo:
            categoria → pages/produtos.html?categoria=<slug>
-           produto   → pages/produto.html?produto=<slug>  (depende do back: ver backend.md)
+           produto   → pages/produto.html?produto=<slug>
          Fotos provisórias com cotas (sifonadas 288/360/432 L e meio-fio) ficam só no catálogo. -->
 
     <!-- ===================== Topo ===================== -->
@@ -50,8 +50,8 @@
           </ul>
         </div>
 
-        <!-- Carrossel: um produto de cada categoria + canaleta e chapéu de muro (decisão de 14/12/2026).
-             Nome e "Ver produto" abaixo do cartão (decisão C1). -->
+        <!-- Carrossel: um produto de cada categoria + canaleta e chapéu de muro.
+             Nome e "Ver produto" abaixo do cartão. -->
         <div class="carrossel entra" style="--i:2" data-carrossel data-intervalo="5000"
              role="region" aria-roledescription="carrossel" aria-label="Produtos da ECOCAIXAS">
           <div class="carrossel-itens" data-itens aria-live="off">
@@ -150,8 +150,8 @@
     </section>
 
     <!-- ===================== Nossos produtos (3 categorias) =====================
-         Decisão de 14/12/2026: uma seção só, com as categorias nas barras e os produtos
-         dentro de cada uma. Os cards só andam pelas setas (sem troca automática); pode mudar. -->
+         Uma seção só, com as categorias nas barras e os produtos
+         dentro de cada uma. Os cards só andam pelas setas (sem troca automática). -->
     <section class="secao" aria-labelledby="produtos-titulo">
       <div class="container">
         <div class="secao-cabeca revela">
@@ -171,7 +171,7 @@
             </button>
             <button class="categoria-aba" type="button" role="tab" id="aba-caixas-sifonadas" aria-controls="painel-caixas-sifonadas" aria-selected="false" tabindex="-1">
               <span class="categoria-aba-nome">Caixas sifonadas gordura/sabão</span>
-              <!-- Selo COPASA em texto até chegar o arquivo da logo (pendência do catalogo.md) -->
+              <!-- Selo COPASA só em texto, sem a logo -->
               <span class="categoria-aba-selos"><span class="selo selo-categoria">Mais vendidos</span><span class="selo selo-categoria selo-norma">Padrão COPASA</span></span>
               <span class="categoria-aba-ir" aria-hidden="true">→</span>
             </button>
@@ -356,7 +356,7 @@
             <span class="rio-no-circulo"><img src="assets/img/produtos/diversos/canaleta-u.png" alt="" width="1098" height="667" loading="lazy"></span>
             <span class="rio-no-rotulo">Conduz<span class="visualmente-oculto">: canaleta em U</span></span>
           </a>
-          <!-- Decisão B2 (14/12/2026): "O rio", com o rótulo "Resultado" -->
+          <!-- "O rio", com o rótulo "Resultado" -->
           <div class="rio-no rio-no-fim" style="--x:88.33%;--y:57.58%;--ordem:3">
             <span class="rio-no-circulo" aria-hidden="true">
               <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" focusable="false"><path d="M10 20c3.5-3 6.5-3 10 0s6.5 3 10 0 6.5-3 10 0M10 29c3.5-3 6.5-3 10 0s6.5 3 10 0 6.5-3 10 0"/></svg>
@@ -411,7 +411,7 @@
           </ol>
         </div>
 
-        <!-- Ponto G (decidido em 14/12/2026): "tampa reforçada" vem do texto oficial das caixas de passagem (catalogo.md). -->
+        <!-- "Tampa reforçada" vem do texto oficial das caixas de passagem. -->
         <figure class="conversa revela" data-conversa>
           <figcaption class="conversa-cabeca">
             <span class="conversa-ponto" aria-hidden="true"></span>

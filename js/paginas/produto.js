@@ -1,17 +1,12 @@
-// Página Detalhe do produto (pages/produto.html?produto=<slug>, decisão 4A).
+// Página Detalhe do produto (pages/produto.html?produto=<slug>).
 // Caminho (Produtos › Categoria › Produto), galeria, dados do catálogo, tabela de tamanhos,
 // "Ver medidas", botões Humanize e comparação, outros produtos da mesma categoria e estados.
+//   - "Outros produtos" são da mesma categoria, até 4, com "Ver todos";
+//   - caixas de passagem: "Ver medidas" em cada linha da tabela (uma imagem por tamanho);
+//   - dado que a empresa ainda não confirmou fica de fora;
+//   - comparação: botão "✓ Na comparação" + link "Ver comparação (N)", sem a barra do catálogo.
 //
-// Decisões de 14/12/2026 (contexto/planejamento.md, etapa 5):
-//   1A  "Outros produtos" são da mesma categoria, até 4, com "Ver todos".
-//   2   Caixas de passagem: "Ver medidas" em cada linha da tabela (uma imagem por tamanho).
-//   3   Sem "(foto 1)" nas opções (tirado em js/api/catalogo.js) e sem "Foto 1" escrito nas miniaturas.
-//   4   Nada "a confirmar com a empresa" aparece (revisto em 14/12/2026): o dado fica de fora.
-//   5A  Botão "✓ Na comparação" + link "Ver comparação (N)" (sem a barra do catálogo).
-//   6B  "Tirar dúvida com o Humanize" é um link simples para o assistente.
-//
-// A DISCUTIR COM O BACK (item 3 do contexto/backend.md): não há rota de detalhe; por enquanto
-// o produto é procurado pelo slug no catálogo provisório (opção B, js/api/catalogo.js).
+// O produto é procurado pelo slug no catálogo (js/api/catalogo.js), que já traz os outros da categoria.
 //
 // Todo texto dos dados entra com textContent (utils/dom.js).
 
@@ -25,7 +20,7 @@ import { lerComparacao, salvarComparacao, podeAdicionar, enderecoDaComparacao, p
 const QUANTIDADE_OUTROS = 4;
 const TITULO_DO_SITE = 'ECOCAIXAS';
 
-// Nome de cada lista de opções (chave em "opcoes" no catalogo.json).
+// Nome de cada lista de opções (chave em "opcoes" no catálogo).
 const NOMES_DAS_OPCOES = { tampa: 'Tampa', modelo: 'Modelo' };
 
 // Colunas da tabela de tamanhos. Só entram as que algum tamanho do produto tem.
@@ -322,7 +317,7 @@ function montarAcoes() {
     seta(),
   ]);
 
-  // Categoria sem comparação (Diversos, T5 da revisão): só o botão do Humanize.
+  // Categoria sem comparação (Diversos): só o botão do Humanize.
   if (!podeComparar(produto)) {
     return criar('div', { classe: 'produto-acoes' }, [criar('div', { classe: 'produto-botoes' }, [humanize])]);
   }
@@ -425,7 +420,7 @@ function iniciarJanela() {
 }
 
 // ---------------------------------------------------------------------------
-// Outros produtos da mesma categoria (decisão 1A)
+// Outros produtos da mesma categoria
 // ---------------------------------------------------------------------------
 
 /** Os próximos produtos da categoria, na ordem do catálogo, a partir deste (e voltando ao começo). */
@@ -493,7 +488,7 @@ function montarProduto() {
     montarAcoes(),
     criar('p', {
       classe: 'produto-aviso',
-      texto: 'Dúvidas sobre as medidas? Consulte o Humanize ou fale com a nossa equipe.', // frase padrão (J3)
+      texto: 'Dúvidas sobre as medidas? Consulte o Humanize ou fale com a nossa equipe.', // frase padrão
     }),
   ]);
 

@@ -1,7 +1,11 @@
 // Página Início: carrossel do topo, abas de categoria (com vitrine de produtos e "Ler mais")
 // e animações ao aparecer.
-// O conteúdo é fixo no index.html (decisão de 13/12/2026); aqui fica só o comportamento.
-// Nenhum texto é montado aqui: não há dado externo nesta página.
+// Os textos e a escolha dos produtos são fixos no index.html. Com o back ligado,
+// acompanharCatalogo() atualiza nome e foto e tira da página o que o admin ocultou.
+
+import { DADOS_DE_EXEMPLO, PAGINAS } from '../config.js';
+import { obterCatalogo } from '../api/catalogo.js';
+import { definirTexto, enderecoSeguro } from '../utils/dom.js';
 
 const movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const temMouse = window.matchMedia('(hover: hover)');
@@ -12,8 +16,8 @@ const temMouse = window.matchMedia('(hover: hover)');
 // ---------------------------------------------------------------------------
 
 function iniciarCarrossel(carrossel) {
-  const itens = [...carrossel.querySelectorAll('[data-slide]')];
-  const pontos = [...carrossel.querySelectorAll('[data-ir]')];
+  let itens = [...carrossel.querySelectorAll('[data-slide]')];
+  let pontos = [...carrossel.querySelectorAll('[data-ir]')];
   const lista = carrossel.querySelector('[data-itens]');
   const botaoPausa = carrossel.querySelector('[data-pausa]');
   const iconePausar = botaoPausa.querySelector('[data-icone-pausar]');
@@ -29,7 +33,7 @@ function iniciarCarrossel(carrossel) {
 
   function agendar() {
     clearTimeout(cronometro);
-    if (pausadoPeloBotao || emUso) return;
+    if (pausadoPeloBotao || emUso || itens.length < 2) return;
     cronometro = setTimeout(() => mostrar(atual + 1, false), intervalo);
   }
 
@@ -83,6 +87,30 @@ function iniciarCarrossel(carrossel) {
   carrossel.addEventListener('focusin', parar);
   carrossel.addEventListener('focusout', (evento) => {
     if (!carrossel.contains(evento.relatedTarget) && !carrossel.matches(':hover')) voltar();
+  });
+
+  // O catálogo mudou: tira os produtos ocultos e refaz a numeração.
+  carrossel.addEventListener('catalogo', (evento) => {
+    const fica = itens.map((item) => !evento.detail.has(item));
+    const tiraOAtual = !fica[atual];
+    const itemAtual = itens[atual];
+    itens.forEach((item, i) => !fica[i] && item.remove());
+    pontos.forEach((ponto, i) => !fica[i] && ponto.remove());
+    itens = itens.filter((_, i) => fica[i]);
+    pontos = pontos.filter((_, i) => fica[i]);
+    carrossel.hidden = !itens.length;
+    if (!itens.length) {
+      clearTimeout(cronometro);
+      return;
+    }
+    itens.forEach((item, i) => {
+      item.setAttribute('aria-label', `${i + 1} de ${itens.length}`);
+      pontos[i].dataset.ir = i;
+      pontos[i].setAttribute('aria-label', `Mostrar produto ${i + 1}: ${item.querySelector('.carrossel-nome').textContent}`);
+    });
+    atual = tiraOAtual ? 0 : itens.indexOf(itemAtual);
+    carrossel.querySelector('.carrossel-camada').hidden = itens.length < 2;
+    mostrar(atual, false);
   });
 
   atualizarBotaoPausa();
@@ -227,6 +255,56 @@ function soltarGota(secao) {
 }
 
 // ---------------------------------------------------------------------------
+// Catálogo do back: nome e foto atualizados; produto oculto sai do carrossel e da vitrine.
+// Se o back não responder, a página continua como está no HTML.
+// ---------------------------------------------------------------------------
+
+async function acompanharCatalogo() {
+  if (DADOS_DE_EXEMPLO) return;
+
+  let produtos;
+  try {
+    produtos = new Map((await obterCatalogo()).produtos.map((produto) => [produto.slug, produto]));
+  } catch {
+    return;
+  }
+
+  const ocultos = new Set();
+  for (const link of document.querySelectorAll('main a[href*="produto.html?produto="]')) {
+    const produto = produtos.get(new URL(link.href).searchParams.get('produto'));
+    const item = link.closest('[data-slide], .vitrine-lista > li');
+
+    if (!produto) {
+      if (item) ocultos.add(item);
+      else link.href = PAGINAS.produtos; // "rios": o desenho fica e o link leva ao catálogo
+      continue;
+    }
+
+    const imagem = (item || link).querySelector('img');
+    const foto = produto.fotos[0] && enderecoSeguro(produto.fotos[0]);
+    if (foto && imagem && imagem.src !== foto) {
+      imagem.removeAttribute('width'); // as medidas eram da foto anterior
+      imagem.removeAttribute('height');
+      imagem.src = foto;
+      if (imagem.alt) imagem.alt = produto.nome;
+    }
+    if (!item) continue;
+    definirTexto(item.querySelector('.carrossel-nome, .vitrine-nome'), produto.nome);
+    const oculto = item.querySelector('.link-seta .visualmente-oculto');
+    if (oculto) definirTexto(oculto, `: ${produto.nome}`);
+  }
+
+  document.querySelectorAll('[data-carrossel]').forEach((carrossel) =>
+    carrossel.dispatchEvent(new CustomEvent('catalogo', { detail: ocultos })),
+  );
+  document.querySelectorAll('[data-vitrine]').forEach((vitrine) => {
+    for (const item of vitrine.querySelectorAll('.vitrine-lista > li')) if (ocultos.has(item)) item.remove();
+    vitrine.hidden = !vitrine.querySelector('.vitrine-lista > li');
+  });
+  window.dispatchEvent(new Event('resize')); // as setas da vitrine conferem de novo se precisam aparecer
+}
+
+// ---------------------------------------------------------------------------
 
 document.querySelectorAll('[data-carrossel]').forEach(iniciarCarrossel);
 document.querySelectorAll('[data-abas]').forEach(iniciarAbas);
@@ -236,3 +314,4 @@ document.querySelectorAll('[data-ler-mais]').forEach(iniciarLerMais);
 const secaoRios = document.querySelector('[data-rios]');
 animarAoAparecer(secaoRios, () => soltarGota(secaoRios), secaoRios?.querySelector('.trilha'));
 animarAoAparecer(document.querySelector('[data-conversa]'));
+acompanharCatalogo();

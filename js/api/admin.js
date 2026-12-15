@@ -1,20 +1,18 @@
-// Gestão de produtos (painel, só admin).
+// Gestão de produtos (painel, só admin). Formato do back: docs/CONTRATO_API.md do back.
+//   GET   /api/admin/produtos      → todos, com os ocultos
+//   POST  /api/admin/produtos      → cria
+//   PUT   /api/admin/produtos/{id} → troca TODOS os campos: o que o formulário não mostra vai junto, como veio
+//   PATCH /api/admin/produtos/{id} → { ativo } (ocultar e reativar)
+// Erros: 409 SLUG_REPETIDO, 422 CATEGORIA_INVALIDA ou APLICACAO_INVALIDA, 404 PRODUTO_NAO_ENCONTRADO.
 //
-// Back hoje (ver item 6 do contexto/backend.md):
-//   POST /api/admin/produtos e PUT /api/admin/produtos/{id} (JWT admin) recebem
-//   { categoria_id, nome (2–150), descricao, imagem_url, especificacoes: {} }.
-//   Não há: lista com os ocultos, rota para ocultar/reativar, aplicações no cadastro, slug, várias fotos.
+// Modo de exemplo (DADOS_DE_EXEMPLO no config.js): a lista vem de assets/dados/catalogo.json e as mudanças
+// são simuladas na sessão do navegador; aparecem SÓ no painel.
 //
-// Decisão 1A (etapa 12, 14/12/2026): a tabela lê o catálogo provisório (assets/dados/catalogo.json, opção B).
-//   - sem o back: salvar, ocultar e reativar avisam que ainda não estão disponíveis;
-//   - modo de exemplo (DADOS_DE_EXEMPLO): as mudanças são simuladas na sessão e aparecem SÓ no painel
-//     (o catálogo do site continua lendo o arquivo).
-//
-// A página usa só o formato "normalizado" daqui. Quando o back tiver as rotas, só este arquivo muda.
+// A página usa só o formato "normalizado" daqui. Se o back mudar, só este arquivo muda.
 
-import { ErroApi } from './cliente.js';
-import { obterCatalogo } from './catalogo.js';
-import { DADOS_DE_EXEMPLO, enderecoDoSite } from '../config.js';
+import { requisitar, ErroApi } from './cliente.js';
+import { obterCatalogo, lerProdutoDaApi } from './catalogo.js';
+import { DADOS_DE_EXEMPLO, ROTAS_API, enderecoDoSite } from '../config.js';
 
 /**
  * @typedef {object} Tamanho
@@ -27,8 +25,9 @@ import { DADOS_DE_EXEMPLO, enderecoDoSite } from '../config.js';
 
 /**
  * Produto como o painel usa. Os caminhos de imagem ficam como no catálogo ("assets/img/…" ou https://…).
- * Campos que o formulário não mostra (volume_l, capacidade, peso, resumo_card, ordem…) são mantidos como vieram.
+ * Campos que o formulário não mostra (peso, resumo_card, ordem…) são mantidos como vieram.
  * @typedef {object} ProdutoAdmin
+ * @property {number} [id]            número do produto no back (não existe no modo de exemplo)
  * @property {string} slug
  * @property {string} nome
  * @property {string} categoria       slug da categoria
@@ -49,24 +48,32 @@ import { DADOS_DE_EXEMPLO, enderecoDoSite } from '../config.js';
  * @throws {ErroApi}
  */
 export async function listarProdutosAdmin() {
-  // A DISCUTIR COM O BACK (item 6): falta uma lista que inclua os ocultos (ex.: GET /admin/produtos).
-  // Até lá, a lista vem do catálogo provisório.
-  const catalogo = await obterCatalogo();
-  let produtos = catalogo.produtos.map(paraAdmin);
+  if (DADOS_DE_EXEMPLO) return listarExemplo();
 
-  if (DADOS_DE_EXEMPLO) {
-    const alterados = lerExemplo();
-    produtos = produtos.map((produto) => alterados[produto.slug] || produto);
-    const novos = Object.values(alterados).filter((produto) => !catalogo.produtos.some((p) => p.slug === produto.slug));
-    produtos.push(...novos);
+  const [produtos, categorias, aplicacoes] = await Promise.all([
+    requisitar(ROTAS_API.admin.produtos, { autenticado: true }),
+    requisitar(ROTAS_API.catalogo.categorias),
+    requisitar(ROTAS_API.catalogo.aplicacoes),
+  ]);
+  if (![produtos, categorias, aplicacoes].every(Array.isArray)) {
+    throw new ErroApi({ status: 502, codigo: 'RESPOSTA_INVALIDA', mensagem: 'Não foi possível carregar os produtos. Tente de novo em instantes.' });
   }
 
+  // O back grava a categoria e as aplicações pelo número; a tela usa o slug.
+  idDaCategoria = new Map(categorias.map(({ slug, id }) => [slug, id]));
+  idDaAplicacao = new Map(aplicacoes.map(({ slug, id }) => [slug, id]));
+  maiorOrdem = Math.max(0, ...produtos.map(({ ordem }) => ordem || 0));
+
   return {
-    produtos,
-    categorias: catalogo.categorias.map(({ slug, nome }) => ({ slug, nome })),
-    aplicacoes: catalogo.aplicacoes.map(({ slug, nome }) => ({ slug, nome })),
+    produtos: produtos.map((produto) => paraAdmin(lerProdutoDaApi(produto))),
+    categorias: categorias.map(({ slug, nome }) => ({ slug, nome })),
+    aplicacoes: aplicacoes.map(({ slug, nome }) => ({ slug, nome })),
   };
 }
+
+let idDaCategoria = new Map();
+let idDaAplicacao = new Map();
+let maiorOrdem = 0;
 
 /**
  * Cria ou atualiza um produto.
@@ -80,12 +87,20 @@ export async function salvarProduto(produto, { novo }) {
     gravarExemplo(produto);
     return produto;
   }
-  // A DISCUTIR COM O BACK (itens 6, 14 e 23): o back pede categoria_id (número) e guarda uma imagem só;
-  // faltam slug, aplicações, várias fotos e o id do produto no catálogo provisório.
-  // Quando existir, algo como:
-  //   novo ? POST ROTAS_API.admin.produtos : PUT ROTAS_API.admin.produto(id)
-  //   corpo: { categoria_id, nome, descricao, imagem_url: fotos[0], aplicacoes, especificacoes: { fotos, imagem_medidas, medidas, tamanhos, opcoes }, ativo }
-  throw naoDisponivel(novo ? 'Criar produto' : 'Salvar alterações');
+
+  // Produto novo vai para o fim do catálogo.
+  const ordem = novo ? maiorOrdem + 1 : produto.ordem ?? 0;
+  const corpo = paraApi({ ...produto, ordem });
+  try {
+    const salvo = novo
+      ? await requisitar(ROTAS_API.admin.produtos, { metodo: 'POST', corpo, autenticado: true })
+      : await requisitar(ROTAS_API.admin.produto(produto.id), { metodo: 'PUT', corpo, autenticado: true });
+    if (novo) maiorOrdem = ordem;
+    return { ...produto, id: salvo?.id ?? produto.id, ordem };
+  } catch (erro) {
+    if (erro?.codigo === 'SLUG_REPETIDO') erro.mensagem = 'Já existe um produto com este endereço. Mude o nome e tente de novo.';
+    throw erro;
+  }
 }
 
 /**
@@ -101,8 +116,8 @@ export async function mudarVisibilidade(produto, ativo) {
     gravarExemplo(atualizado);
     return atualizado;
   }
-  // A DISCUTIR COM O BACK (item 6): não há rota para ocultar/reativar (sugestão: PATCH /admin/produtos/{id} com { ativo }).
-  throw naoDisponivel(ativo ? 'Reativar produto' : 'Ocultar produto');
+  await requisitar(ROTAS_API.admin.produto(produto.id), { metodo: 'PATCH', corpo: { ativo }, autenticado: true });
+  return { ...produto, ativo };
 }
 
 /**
@@ -119,12 +134,31 @@ export function enderecoDaImagem(caminho) {
 
 // ---------------------------------------------------------------------------
 
-function naoDisponivel(oque) {
-  return new ErroApi({
-    status: 0,
-    codigo: 'NAO_DISPONIVEL',
-    mensagem: `${oque} ainda não está disponível: falta a rota no back.`,
-  });
+/** Produto da tela → corpo do POST e do PUT. Campo vazio vai como null. */
+function paraApi(produto) {
+  const { fotos, tamanhos, opcoes } = produto;
+  return {
+    categoria_id: idDaCategoria.get(produto.categoria),
+    aplicacao_ids: produto.aplicacoes.map((slug) => idDaAplicacao.get(slug)).filter(Boolean),
+    slug: produto.slug,
+    nome: produto.nome,
+    descricao: produto.descricao ?? null,
+    resumo_card: produto.resumo_card ?? null,
+    imagem_url: fotos[0] ?? null,
+    fotos,
+    imagem_medidas: produto.imagem_medidas ?? null,
+    volume_l: produto.volume_l ?? null,
+    capacidade: produto.capacidade ?? null,
+    // Nas sifonadas o texto de medidas fica em "medida_cm" (ver chaveMedidas).
+    medidas: produto.chaveMedidas === 'medida_cm' ? null : produto.medidas ?? null,
+    medida_cm: produto.medida_cm ?? null,
+    peso_aprox_kg: produto.peso_aprox_kg ?? null,
+    tamanhos: tamanhos.length ? tamanhos : null,
+    opcoes: Object.keys(opcoes).length ? opcoes : null,
+    especificacoes: produto.especificacoes ?? {},
+    ordem: produto.ordem,
+    ativo: produto.ativo,
+  };
 }
 
 // O catálogo devolve as imagens com o endereço completo; o painel trabalha com o caminho do catálogo.
@@ -148,16 +182,28 @@ function paraAdmin(produto) {
       imagem_medidas: caminhoDoSite(tamanho.imagem_medidas) || undefined,
     })),
     opcoes: produto.opcoes && typeof produto.opcoes === 'object' ? { ...produto.opcoes } : {},
-    // O catálogo provisório só tem produtos visíveis.
+    // O arquivo de exemplo só tem produtos visíveis e não traz este campo.
     ativo: produto.ativo !== false,
   };
 }
 
 // ---------------------------------------------------------------------------
-// TEMPORÁRIO: modo de exemplo (mudanças guardadas na sessão do navegador)
+// Modo de exemplo (mudanças guardadas na sessão do navegador)
 // ---------------------------------------------------------------------------
 
 const CHAVE_EXEMPLO = 'humanize.exemplo.produtos';
+
+async function listarExemplo() {
+  const catalogo = await obterCatalogo();
+  const alterados = lerExemplo();
+  const produtos = catalogo.produtos.map(paraAdmin).map((produto) => alterados[produto.slug] || produto);
+  const novos = Object.values(alterados).filter((produto) => !catalogo.produtos.some((p) => p.slug === produto.slug));
+  return {
+    produtos: [...produtos, ...novos],
+    categorias: catalogo.categorias.map(({ slug, nome }) => ({ slug, nome })),
+    aplicacoes: catalogo.aplicacoes.map(({ slug, nome }) => ({ slug, nome })),
+  };
+}
 
 function lerExemplo() {
   try {

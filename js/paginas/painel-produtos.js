@@ -1,15 +1,12 @@
 // Gestão de produtos do painel (pages/painel/gestao-produtos.html). Só admin (funcionário vai para a lista).
-// Decisões da etapa 12 (14/12/2026), ver contexto/planejamento.md:
-//   - 1A: lê o catálogo provisório; sem o back, salvar/ocultar/reativar avisam que não estão disponíveis;
-//         no modo de exemplo as mudanças são simuladas e aparecem só no painel;
-//   - 2A: formulário do canvas + várias fotos, imagem de medidas, tamanhos e opções (mudancas-catalogo.md);
-//         campos que o formulário não mostra (volume, capacidade, peso, ordem…) ficam como estão;
-//   - 3A: imagem por link https:// ou caminho do site (assets/img/…), com miniatura;
-//   - 4A: produto novo ganha o endereço (slug) a partir do nome; o de um produto existente não muda;
-//   - 5A: o formulário só aparece depois de "Editar" ou "+ Novo produto";
-//   - 6A: ocultar e reativar acontecem na hora, com aviso;
-//   - 7A: antes de descartar mudanças não salvas, pergunta;
-//   - 8A: sem busca/filtro; 9A: sem campo de ordem (produto novo vai para o fim).
+//   - lê e grava no back; no modo de exemplo as mudanças são simuladas e aparecem só no painel;
+//   - campos que o formulário não mostra (peso, resumo do cartão, ordem…) ficam como estão;
+//   - imagem por link https:// ou caminho do site (assets/img/…), com miniatura;
+//   - produto novo ganha o endereço (slug) a partir do nome e vai para o fim do catálogo; o endereço de um
+//     produto existente não muda;
+//   - o formulário só aparece depois de "Editar" ou "+ Novo produto";
+//   - ocultar e reativar acontecem na hora, com aviso;
+//   - antes de descartar mudanças não salvas, pergunta.
 // Texto vindo dos dados entra só com textContent (criar/definirTexto); valores de campo com .value.
 
 import { exigirLogin } from '../utils/sessao.js';
@@ -41,6 +38,9 @@ if (sessao) {
     aplicacoes: document.querySelector('[data-campo-aplicacoes]'),
     descricao: document.querySelector('[data-campo-descricao]'),
     medidas: document.querySelector('[data-campo-medidas]'),
+    volume: document.querySelector('[data-campo-volume]'),
+    capacidade: document.querySelector('[data-campo-capacidade]'),
+    camposSifonada: [...document.querySelectorAll('[data-so-sifonada]')],
     fotos: document.querySelector('[data-lista-fotos]'),
     imagemMedidas: document.querySelector('[data-campo-imagem-medidas]'),
     miniaturaMedidas: document.querySelector('[data-miniatura-medidas]'),
@@ -55,7 +55,7 @@ if (sessao) {
   let dados = null;          // { produtos, categorias, aplicacoes }
   let editando = null;       // produto aberto no formulário (null = nenhum)
   let ehNovo = false;
-  let retrato = '';          // formulário ao abrir, para saber se mudou (7A)
+  let retrato = '';          // formulário ao abrir, para saber se mudou
   let contador = 0;          // ids únicos dos campos das listas
   const extrasDoTamanho = new WeakMap(); // linha → campos do tamanho que o formulário não mostra
 
@@ -113,11 +113,12 @@ if (sessao) {
     }
 
     // "Aplicações" some quando o formulário fica ao lado (painel.css): elas já aparecem no formulário.
+    // "Ações" logo depois de "Produto", para aparecer no celular sem arrastar a tabela.
     const cabecalhos = [
       criar('th', { texto: 'Produto', atributos: { scope: 'col' } }),
-      criar('th', { classe: 'coluna-aplicacoes', texto: 'Aplicações', atributos: { scope: 'col' } }),
-      criar('th', { texto: 'Situação', atributos: { scope: 'col' } }),
       criar('th', { texto: 'Ações', atributos: { scope: 'col' } }),
+      criar('th', { texto: 'Situação', atributos: { scope: 'col' } }),
+      criar('th', { classe: 'coluna-aplicacoes', texto: 'Aplicações', atributos: { scope: 'col' } }),
     ];
 
     const tabela = criar('table', { classe: 'tabela tabela-produtos' }, [
@@ -165,14 +166,14 @@ if (sessao) {
           ]),
         ]),
       ]),
-      criar('td', { classe: 'coluna-aplicacoes' }, [celulaAplicacoes(produto.aplicacoes)]),
+      criar('td', {}, [criar('div', { classe: 'produto-acoes' }, [editar, alternar])]),
       criar('td', {}, [
         criar('span', {
           classe: `selo selo-status ${produto.ativo ? 'selo-ativo' : 'selo-oculto'}`,
           texto: produto.ativo ? 'Ativo' : 'Oculto',
         }),
       ]),
-      criar('td', {}, [criar('div', { classe: 'produto-acoes' }, [editar, alternar])]),
+      criar('td', { classe: 'coluna-aplicacoes' }, [celulaAplicacoes(produto.aplicacoes)]),
     ]);
   }
 
@@ -189,7 +190,7 @@ if (sessao) {
   }
 
   // ---------------------------------------------------------------------------
-  // Ocultar / reativar (6A)
+  // Ocultar / reativar
   // ---------------------------------------------------------------------------
 
   async function alternarVisibilidade(produto, botao) {
@@ -221,11 +222,11 @@ if (sessao) {
   function substituir(produto) {
     const indice = dados.produtos.findIndex((item) => item.slug === produto.slug);
     if (indice >= 0) dados.produtos[indice] = produto;
-    else dados.produtos.push(produto); // novo vai para o fim (9A)
+    else dados.produtos.push(produto); // novo vai para o fim
   }
 
   // ---------------------------------------------------------------------------
-  // Formulário: abrir e fechar (5A, 7A)
+  // Formulário: abrir e fechar
   // ---------------------------------------------------------------------------
 
   let origem = null; // botão que abriu o formulário (o foco volta para ele)
@@ -277,7 +278,7 @@ if (sessao) {
     return Boolean(editando) && JSON.stringify(lerFormulario()) !== retrato;
   }
 
-  /** Pergunta se pode descartar (7A). Devolve true para descartar. */
+  /** Pergunta se pode descartar. Devolve true para descartar. */
   function confirmarDescarte() {
     const dialogo = elementos.confirmar;
     if (typeof dialogo.showModal !== 'function') {
@@ -353,6 +354,9 @@ if (sessao) {
     }
     elementos.descricao.value = produto.descricao || '';
     elementos.medidas.value = produto.medidas || '';
+    elementos.volume.value = typeof produto.volume_l === 'number' ? String(produto.volume_l) : '';
+    elementos.capacidade.value = produto.capacidade || '';
+    mostrarCamposSifonada();
     elementos.imagemMedidas.value = produto.imagem_medidas || '';
     atualizarMiniatura(elementos.miniaturaMedidas, elementos.imagemMedidas.value);
     elementos.ativo.checked = produto.ativo !== false;
@@ -367,7 +371,7 @@ if (sessao) {
     mostrarEndereco();
   }
 
-  // 4A: endereço do produto no site (slug). Novo: criado do nome; existente: fixo.
+  // Endereço do produto no site (slug). Novo: criado do nome; existente: fixo.
   function mostrarEndereco() {
     const slug = ehNovo ? slugNovo(elementos.nome.value) : editando?.slug;
     definirTexto(
@@ -375,6 +379,17 @@ if (sessao) {
       slug ? `Endereço no site: produto.html?produto=${slug}` : 'O endereço no site é criado a partir do nome.',
     );
   }
+
+  // Volume e capacidade só aparecem com a categoria "Caixas sifonadas".
+  const CATEGORIA_SIFONADAS = 'caixas-sifonadas';
+  function mostrarCamposSifonada() {
+    const visivel = elementos.categoria.value === CATEGORIA_SIFONADAS;
+    for (const campo of elementos.camposSifonada) campo.hidden = !visivel;
+    if (!visivel) {
+      limparErro(elementos.volume);
+    }
+  }
+  elementos.categoria.addEventListener('change', mostrarCamposSifonada);
 
   elementos.nome.addEventListener('input', () => {
     if (ehNovo) mostrarEndereco();
@@ -490,8 +505,10 @@ if (sessao) {
     });
     for (const [lista, nome] of [[elementos.tamanhos, 'tamanho'], [elementos.opcoes, 'opção']]) {
       [...lista.children].forEach((item, indice) => {
-        item.setAttribute('aria-label', `${nome.charAt(0).toUpperCase() + nome.slice(1)} ${indice + 1}`);
-        item.setAttribute('role', 'group');
+        // O grupo fica nos campos (não no <li>): um <li> com role="group" deixa de ser item da lista.
+        const grupo = item.querySelector('.linha-campos');
+        grupo.setAttribute('aria-label', `${nome.charAt(0).toUpperCase() + nome.slice(1)} ${indice + 1}`);
+        grupo.setAttribute('role', 'group');
         definirTexto(item.querySelector('.botao-remover .visualmente-oculto'), ` ${nome} ${indice + 1}`);
       });
     }
@@ -508,7 +525,7 @@ if (sessao) {
   document.querySelector('[data-adicionar-tamanho]').addEventListener('click', () => adicionarLinha(elementos.tamanhos, () => linhaTamanho()));
   document.querySelector('[data-adicionar-opcao]').addEventListener('click', () => adicionarLinha(elementos.opcoes, () => linhaOpcao()));
 
-  // ---------- Miniatura da imagem (3A) ----------
+  // ---------- Miniatura da imagem ----------
 
   function atualizarMiniatura(alvo, valor) {
     const texto = String(valor ?? '').trim();
@@ -557,6 +574,7 @@ if (sessao) {
   function lerFormulario() {
     if (!editando) return null;
     const medidas = texto(elementos.medidas);
+    const ehSifonada = elementos.categoria.value === CATEGORIA_SIFONADAS;
 
     const tamanhos = [...elementos.tamanhos.children]
       .map((item) => {
@@ -592,6 +610,10 @@ if (sessao) {
       fotos: [...elementos.fotos.querySelectorAll('[data-foto]')].map((campo) => campo.value.trim()).filter(Boolean),
       imagem_medidas: texto(elementos.imagemMedidas) || undefined,
       medidas: medidas || undefined,
+      // Volume em número (o cartão e a ficha leem "volume_l" como número); texto inválido é barrado em validar().
+      // Fora das caixas sifonadas, volume e capacidade não são salvos (os campos ficam escondidos).
+      volume_l: ehSifonada && /^\d+$/.test(texto(elementos.volume)) ? Number(texto(elementos.volume)) : undefined,
+      capacidade: (ehSifonada && texto(elementos.capacidade)) || undefined,
       tamanhos,
       opcoes,
       ativo: elementos.ativo.checked,
@@ -620,6 +642,7 @@ if (sessao) {
       if (texto(campo) && !linkValido(texto(campo))) erro(campo, mensagemLink);
     }
     if (texto(elementos.imagemMedidas) && !linkValido(texto(elementos.imagemMedidas))) erro(elementos.imagemMedidas, mensagemLink);
+    if (elementos.categoria.value === CATEGORIA_SIFONADAS && texto(elementos.volume) && !/^\d+$/.test(texto(elementos.volume))) erro(elementos.volume, 'Use só números inteiros (ex.: 63).');
 
     for (const item of elementos.tamanhos.children) {
       const [campoNome, interna, externa, peso] = ['tamanho-nome', 'tamanho-interna', 'tamanho-externa', 'tamanho-peso'].map((dado) =>

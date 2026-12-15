@@ -1,15 +1,10 @@
 // Página Comparar (pages/comparar.html?produtos=<slug>,<slug>).
 // Até 3 produtos da mesma categoria, lado a lado: coluna "Característica" fixa, uma coluna por
 // produto (foto, nome, Ver detalhes, Remover), linhas com diferença em verde e bloco final.
-//
-// Decisões de 14/12/2026 (contexto/planejamento.md, etapa 6):
-//   - Linhas a partir dos dados do catálogo; só entram as que algum produto tem; sem dado = "—".
-//   - "+ Adicionar" abre, na própria página, a lista dos outros produtos da mesma categoria (2A).
-//   - "Remover" pode deixar 1 produto: aparece "Escolha mais 1 produto para comparar" (3A).
-//   - A URL manda; a seleção também é gravada para a barra do catálogo (utils/comparacao.js).
-//
-// A DISCUTIR COM O BACK (item 5 do contexto/backend.md): GET /catalogo/comparar não devolve foto,
-// categoria nem aplicações; por enquanto os dados vêm do catálogo provisório (opção B).
+//   - as linhas vêm dos dados do catálogo; só entram as que algum produto tem; sem dado = "—";
+//   - "+ Adicionar" abre, na própria página, a lista dos outros produtos da mesma categoria;
+//   - "Remover" pode deixar 1 produto: aparece "Escolha mais 1 produto para comparar";
+//   - a URL manda; a seleção também é gravada para a barra do catálogo (utils/comparacao.js).
 //
 // Todo texto dos dados entra com textContent (utils/dom.js).
 
@@ -130,7 +125,7 @@ function lerSelecaoDaUrl() {
   const parametro = new URLSearchParams(window.location.search).get('produtos');
   if (parametro === null) return lerComparacao(dados.produtoPorSlug);
 
-  // Produto de categoria sem comparação (Diversos, T5) é ignorado, como um slug desconhecido.
+  // Produto de categoria sem comparação (Diversos) é ignorado, como um slug desconhecido.
   const validos = [...new Set(parametro.split(',').map((slug) => slug.trim()))].filter((slug) =>
     podeComparar(dados.produtoPorSlug.get(slug)),
   );
@@ -181,7 +176,7 @@ function candidatos() {
   return dados.produtos.filter((p) => p.categoria === categoria.slug && !selecionados.includes(p.slug));
 }
 
-/** Espaço "+ Adicionar": botão que abre a lista dos outros produtos da categoria (2A). */
+/** Espaço "+ Adicionar": botão que abre a lista dos outros produtos da categoria. */
 function espacoDeAdicionar() {
   const lista = candidatos();
   if (selecionados.length >= MAXIMO_COMPARAR || !lista.length) return null;

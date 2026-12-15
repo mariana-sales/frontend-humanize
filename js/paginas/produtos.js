@@ -2,7 +2,7 @@
 // Abas de categoria + chips de aplicação + busca (os três juntos), filtros na URL,
 // contador, cartões, estados (carregando, vazio, erro) e barra de comparação.
 //
-// URL: ?categoria=<slug>&aplicacao=<slug>&busca=<texto>  (slugs do catálogo; decisão 4A)
+// URL: ?categoria=<slug>&aplicacao=<slug>&busca=<texto>  (slugs do catálogo)
 //   - aba e chip criam um passo no histórico (o botão "voltar" desfaz o filtro);
 //   - a busca só atualiza a URL, sem criar um passo por letra.
 // Comparação: até 3 produtos da mesma categoria; vai para comparar.html?produtos=<slug>,<slug>.
@@ -165,8 +165,8 @@ function gravarFiltrosNaUrl(modo) {
 function selosDaCategoria(categoria) {
   const selos = [];
   if (categoria.selo) selos.push(criar('span', { classe: 'selo selo-categoria', texto: categoria.selo }));
-  // "Padrão COPASA" com contorno (estetica.md). Sem logo da COPASA: o selo escrito fica (15/12/2026).
-  if (categoria.slug === 'caixas-sifonadas' && categoria.selo_extra) {
+  // "Padrão COPASA" com contorno: fica escrito no site, porque o back não tem esse dado.
+  if (categoria.slug === 'caixas-sifonadas') {
     selos.push(criar('span', { classe: 'selo selo-categoria selo-norma', texto: 'Padrão COPASA' }));
   }
   return selos;
@@ -210,7 +210,7 @@ function montarChipsDeAplicacao() {
 }
 
 /**
- * Aplicações que têm produto na categoria escolhida (T6 da revisão, 15/12/2026).
+ * Aplicações que têm produto na categoria escolhida.
  * Sem categoria ("Todas"), valem todas as que algum produto tem.
  * @returns {Set<string>}
  */
@@ -328,7 +328,7 @@ function mostrarProdutos() {
     criar('li', {}, [
       criarCartaoProduto(produto, {
         aplicacoes: dados.aplicacaoPorSlug,
-        // Sem a caixa "Comparar" nas categorias sem comparação (Diversos, T5 da revisão).
+        // Sem a caixa "Comparar" nas categorias sem comparação (Diversos).
         comparar: podeComparar(produto)
           ? {
               marcado: selecionados.includes(produto.slug),

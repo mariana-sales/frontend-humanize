@@ -26,9 +26,9 @@
   <header class="topo" data-cabecalho></header>
 
   <main id="conteudo" tabindex="-1">
-    <!-- Humanize: uma página, 4 etapas (Conversa · Análise · Contato · Enviado).
-         Decisões da etapa 7 (14/12/2026): ver contexto/planejamento.md.
-         A conversa fica só na memória da página: não é guardada (decisão "Dados" do projeto.md). -->
+    <!-- Humanize: uma página, 3 etapas (Conversa · Análise · Enviado).
+         O Humanize pede nome e telefone dentro do chat, no começo da conversa.
+         A conversa fica só na memória da página: não é guardada. -->
     <section class="humanize" aria-labelledby="humanize-titulo">
       <div class="container">
 
@@ -41,12 +41,17 @@
         <ol class="etapas entra" style="--i:3" aria-label="Etapas do atendimento">
           <li data-etapa="conversa" aria-current="step"><span class="etapas-nome">Conversa</span><span class="visualmente-oculto" data-situacao>, etapa atual</span></li>
           <li data-etapa="analise"><span class="etapas-nome">Análise</span><span class="visualmente-oculto" data-situacao></span></li>
-          <li data-etapa="contato"><span class="etapas-nome">Contato</span><span class="visualmente-oculto" data-situacao></span></li>
           <li data-etapa="enviado"><span class="etapas-nome">Enviado</span><span class="visualmente-oculto" data-situacao></span></li>
         </ol>
 
         <div class="humanize-grade">
           <div class="humanize-principal entra" style="--i:4">
+
+            <!-- Contato informado, com a opção de corrigir (aparece na Conversa e na Análise) -->
+            <p class="humanize-dados" data-dados hidden>
+              <span>A equipe responde para <strong data-dados-texto></strong></span>
+              <button class="botao botao-texto botao-pequeno" type="button" data-corrigir>Corrigir dados</button>
+            </p>
 
             <!-- ===================== 1. Conversa ===================== -->
             <section class="humanize-cartao chat" data-painel="conversa" aria-label="Conversa">
@@ -57,7 +62,7 @@
               </div>
 
               <ol class="chat-mensagens" role="log" aria-live="polite" aria-label="Conversa com o Humanize" tabindex="0" data-mensagens>
-                <li class="balao balao-ia"><span class="visualmente-oculto">Humanize: </span>Olá! Conte o que você precisa resolver na sua obra. Vou organizar as informações para a nossa equipe.</li>
+                <li class="balao balao-ia"><span class="visualmente-oculto">Humanize: </span>Olá! Eu sou o Humanize, o assistente da ECOCAIXAS. Para começar, qual é o seu nome?</li>
               </ol>
 
               <form class="chat-envio" data-form-chat novalidate>
@@ -66,11 +71,11 @@
                   <label class="campo-rotulo" for="mensagem">Sua mensagem</label>
                   <textarea class="campo-entrada" id="mensagem" name="mensagem" rows="3" maxlength="2000" aria-describedby="mensagem-ajuda mensagem-teclas"></textarea>
                   <p class="campo-erro" id="mensagem-erro" hidden></p>
-                  <p class="campo-ajuda" id="mensagem-ajuda">Se souber, inclua: uso, medidas aproximadas, local de instalação e se passa carro.</p>
+                  <p class="campo-ajuda" id="mensagem-ajuda">Usamos nome e telefone só para a equipe responder você. A conversa não fica guardada, só o resumo.</p>
                   <p class="visualmente-oculto" id="mensagem-teclas">Enter envia. Shift e Enter pulam linha.</p>
                 </div>
                 <div class="chat-pe">
-                  <p class="chat-contador" data-contador>0 de 8 mensagens usadas</p>
+                  <p class="chat-contador" data-contador hidden>0 de 8 mensagens usadas</p>
                   <div class="chat-acoes">
                     <button class="botao botao-secundario" type="button" data-encerrar hidden>Encerrar conversa</button>
                     <button class="botao botao-primario" type="submit" data-enviar>Enviar</button>
@@ -88,7 +93,7 @@
                   <p class="rotulo">Possível correspondência</p>
                   <h2 class="analise-produto-nome" data-produto-nome></h2>
                   <p class="analise-produto-descricao" data-produto-descricao></p>
-                  <!-- Abre em outra aba para a conversa não se perder (J2 da revisão, 15/12/2026) -->
+                  <!-- Abre em outra aba para a conversa não se perder -->
                   <a class="link-seta" data-produto-link href="produtos.html" target="_blank" rel="noopener">Ver produto<span class="visualmente-oculto"> (abre em outra aba)</span> <span class="seta" aria-hidden="true">→</span></a>
                 </div>
               </div>
@@ -105,58 +110,16 @@
                   </div>
                 </div>
 
+                <div data-alerta-analise></div>
                 <div class="humanize-acoes">
-                  <button class="botao botao-primario" type="button" data-ir-contato>Enviar para a equipe <span class="seta" aria-hidden="true">→</span></button>
+                  <button class="botao botao-primario" type="button" data-enviar-equipe>Enviar para a equipe <span class="seta" aria-hidden="true">→</span></button>
                   <button class="botao botao-secundario" type="button" data-continuar hidden>Continuar conversando</button>
                 </div>
                 <p class="humanize-nota">A sugestão é preliminar e não substitui a conferência técnica da ECOCAIXAS.</p>
               </div>
             </section>
 
-            <!-- ===================== 3. Contato ===================== -->
-            <section class="humanize-cartao contato-cliente" data-painel="contato" aria-labelledby="contato-cliente-titulo" hidden>
-              <h2 class="humanize-cartao-titulo" id="contato-cliente-titulo">Para onde a equipe deve responder?</h2>
-              <p class="humanize-cartao-texto">Um vendedor vai continuar o atendimento pelo WhatsApp.</p>
-
-              <div data-alerta-contato></div>
-
-              <form class="formulario" data-form-contato novalidate>
-                <div class="campo">
-                  <label class="campo-rotulo" for="nome">Nome</label>
-                  <input class="campo-entrada" id="nome" name="nome" type="text" autocomplete="name" maxlength="120" required>
-                  <p class="campo-erro" id="nome-erro" hidden></p>
-                </div>
-
-                <div class="campo">
-                  <label class="campo-rotulo" for="telefone">Telefone com DDD (WhatsApp)</label>
-                  <input class="campo-entrada" id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" required>
-                  <p class="campo-erro" id="telefone-erro" hidden></p>
-                </div>
-
-                <!-- CPF obrigatório no Contato (P12 da revisão, 15/12/2026). Sem login de cliente. -->
-                <div class="campo">
-                  <label class="campo-rotulo" for="cpf">CPF</label>
-                  <input class="campo-entrada" id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" required>
-                  <p class="campo-erro" id="cpf-erro" hidden></p>
-                </div>
-
-                <div class="campo">
-                  <!-- Sem menção à política de privacidade (P4 da revisão, 15/12/2026): ela ainda não existe. -->
-                  <label class="aceite" for="aceite">
-                    <input id="aceite" name="aceite" type="checkbox" required>
-                    <span>Autorizo a ECOCAIXAS a usar meu nome, telefone e CPF apenas para responder a esta solicitação e dar andamento ao pedido. A conversa com a IA não fica guardada, só o resumo.</span>
-                  </label>
-                  <p class="campo-erro" id="aceite-erro" hidden></p>
-                </div>
-
-                <div class="humanize-acoes">
-                  <button class="botao botao-primario" type="submit" data-enviar-solicitacao>Enviar solicitação</button>
-                  <button class="botao botao-texto" type="button" data-voltar>Voltar</button>
-                </div>
-              </form>
-            </section>
-
-            <!-- ===================== 4. Enviado ===================== -->
+            <!-- ===================== 3. Enviado ===================== -->
             <section class="humanize-cartao enviado" data-painel="enviado" aria-labelledby="enviado-titulo" hidden>
               <span class="enviado-check" aria-hidden="true"></span>
               <h2 class="humanize-cartao-titulo" id="enviado-titulo">Solicitação enviada</h2>

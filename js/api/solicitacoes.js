@@ -1,20 +1,18 @@
 // Solicitações: criação no fim do Humanize (público) e consulta no painel.
-// POST /api/solicitacoes          → cria (ver criarSolicitacao).
-// GET /api/solicitacoes (JWT)      → hoje devolve, por item: id, nome_cliente, telefone, status, criado_em.
-// GET /api/solicitacoes/{id} (JWT) → hoje devolve a linha da tabela solicitacoes: id, nome_cliente, telefone,
-//                                    email, mensagem_inicial, status, consentimento_dados, criado_em, atualizado_em.
-//                                    Não existe: 404 NAO_ENCONTRADA.
+// Formato do back: docs/CONTRATO_API.md do back.
+// POST  /api/solicitacoes            → cria (ver criarSolicitacao).
+// GET   /api/solicitacoes (JWT)      → id, nome_cliente, status, data_criacao, aplicacao (slug), necessidade…
+// GET   /api/solicitacoes/{id} (JWT) → dados da solicitação + contato, relatorio e atendimento. Não existe: 404.
+// PATCH /api/solicitacoes/{id} (JWT) → { status } ou { sob_medida }.
 //
 // Modo de exemplo (DADOS_DE_EXEMPLO no config.js): lê assets/dados/exemplo-solicitacoes.json
-// em vez da API, para ver o painel sem o back.
-//
-// Mudar o status (lista e detalhe) e marcar "sob medida" (detalhe): precisam de rota no back (item 1 do
-// backend.md). No modo de exemplo a mudança é simulada na sessão do navegador.
+// em vez da API, para ver o painel sem o back. As mudanças são simuladas na sessão do navegador.
 //
 // A página nunca lê o formato do back direto: usa o formato "normalizado" daqui.
 // Assim, quando o back mudar, só este arquivo muda.
 
 import { requisitar, ErroApi } from './cliente.js';
+import { obterCatalogo } from './catalogo.js';
 import { ROTAS_API, DADOS, DADOS_DE_EXEMPLO } from '../config.js';
 
 /**
@@ -24,42 +22,41 @@ import { ROTAS_API, DADOS, DADOS_DE_EXEMPLO } from '../config.js';
  * @property {string} status          como vem do back (nova, em_atendimento, aguardando_cliente, concluida, cancelada…)
  * @property {Date|null} recebidaEm
  * @property {{ slug: string, nome: string }|null} aplicacao   null = o back não mandou
- * @property {boolean|null} sobMedida null = o back não mandou
+ * @property {boolean|null} sobMedida null = a equipe ainda não decidiu
  */
 
 /**
- * Relatório do Humanize. Cada campo é null quando o back não mandou (a tela mostra "—", decisão 2B).
+ * Relatório do Humanize. Cada campo é null quando o back não mandou (a tela mostra "—").
  * @typedef {object} Relatorio
  * @property {string|null} resumo
  * @property {string|null} medidas
  * @property {string|null} local
  * @property {string|null} circulacao
  * @property {string[]} pendentes          lista vazia = nada pendente ou o back não mandou
- * @property {string[]} produtos           nomes dos produtos de interesse (texto, item 16 do backend.md)
+ * @property {{ slug: string, nome: string }[]} produtos  produtos de interesse (slug vazio = só o nome)
  */
 
 /**
  * @typedef {SolicitacaoResumo & {
  *   telefone: string,
- *   cpf: string,
  *   mensagem: string,
- *   aceite: { dado: boolean|null, em: Date|null },
  *   whatsapp: string|null,
  *   relatorio: Relatorio|null
  * }} SolicitacaoDetalhe
- *   aceite.em: data do aceite LGPD (decisão 4A: a data da solicitação, porque o aceite é dado no envio)
- *   whatsapp: link para conversar com o cliente, montado pelo back (decisão P2); null = o back não mandou
- *   relatorio: null = sem relatório (a tela mostra a mensagem enviada, decisão 1A)
+ *   whatsapp: link para conversar com o cliente, montado pelo back; null = o back não mandou
+ *   relatorio: null = sem relatório (a tela mostra a mensagem enviada)
  */
 
 /**
  * Lista de solicitações do painel (mais recentes primeiro, como o back devolve).
- * O telefone NÃO entra no resultado: a lista não mostra telefone (decisão da equipe).
+ * O telefone NÃO entra no resultado: a lista não mostra telefone.
  * @returns {Promise<SolicitacaoResumo[]>}
  */
 export async function listarSolicitacoes() {
   const itens = DADOS_DE_EXEMPLO ? await lerExemplo() : await requisitar(ROTAS_API.solicitacoes.lista, { autenticado: true });
-  return Array.isArray(itens) ? itens.map(normalizar) : [];
+  if (!Array.isArray(itens)) return [];
+  const nomes = itens.some((item) => typeof item.aplicacao === 'string') ? await nomesDasAplicacoes() : null;
+  return itens.map((item) => normalizar(item, nomes));
 }
 
 /**
@@ -79,17 +76,24 @@ export async function obterSolicitacao(id) {
   return normalizarDetalhe(item || {});
 }
 
-function normalizar(item) {
+// A lista do back manda só o slug da aplicação; o nome vem do catálogo.
+async function nomesDasAplicacoes() {
+  try {
+    const { aplicacoes } = await obterCatalogo();
+    return new Map(aplicacoes.map(({ slug, nome }) => [slug, nome]));
+  } catch {
+    return new Map(); // sem o catálogo, aparece o slug
+  }
+}
+
+function normalizar(item, nomes = null) {
   return {
     id: item.id,
     cliente: String(item.nome_cliente ?? ''),
     status: String(item.status ?? ''),
-    recebidaEm: lerData(item.criado_em),
-    // A DISCUTIR COM O BACK (item 7 do backend.md): a lista não devolve a aplicação.
-    // Formato provisório usado pelo front: { slug, nome }. Sem o dado, a coluna mostra "—" (decisão 1B).
-    aplicacao: lerAplicacao(item.aplicacao),
-    // A DISCUTIR COM O BACK (item 1 do backend.md): não há coluna "sob medida".
-    // Formato provisório: booleano sob_medida. Sem o dado, a coluna mostra "—" (decisão 1B).
+    recebidaEm: lerData(item.data_criacao ?? item.criado_em),
+    aplicacao: lerAplicacao(item.aplicacao, nomes),
+    // Vem vazio enquanto a equipe não decide: a coluna mostra "—".
     sobMedida: typeof item.sob_medida === 'boolean' ? item.sob_medida : null,
   };
 }
@@ -98,21 +102,11 @@ function normalizarDetalhe(item) {
   const resumo = normalizar(item);
   return {
     ...resumo,
+    aplicacao: resumo.aplicacao || lerAplicacao(item.relatorio?.aplicacao),
     telefone: String(item.telefone ?? ''),
-    // A DISCUTIR COM O BACK (item 38): CPF do cliente. Sem o campo, o painel mostra "—".
-    cpf: String(item.cpf ?? ''),
     mensagem: String(item.mensagem_inicial ?? ''),
-    aceite: {
-      dado: typeof item.consentimento_dados === 'boolean' ? item.consentimento_dados : null,
-      // Decisão 4A (14/12/2026): o back guarda só sim/não; a data mostrada é a da solicitação
-      // (o aceite é dado no envio). Se o back passar a mandar a data do aceite (consentimento_em), ela vale.
-      em: lerData(item.consentimento_em) || resumo.recebidaEm,
-    },
-    // A DISCUTIR COM O BACK (item 15 do backend.md): o link do WhatsApp é do back (decisão P2),
-    // mas hoje ele só monta o link para o número da empresa. Nome provisório do campo: whatsapp_link.
-    whatsapp: lerLinkWhatsapp(item.whatsapp_link),
-    // A DISCUTIR COM O BACK (item 2 do backend.md): nada grava o relatório e a rota não o devolve.
-    // Formato provisório: relatorio: { resumo, medidas, local, circulacao, pendentes: [], produtos_interesse: [] }.
+    // Link montado pelo back para o telefone do cliente.
+    whatsapp: lerLinkWhatsapp(item.link_whatsapp),
     relatorio: lerRelatorio(item.relatorio),
   };
 }
@@ -123,7 +117,8 @@ function lerData(valor) {
   return Number.isNaN(data.getTime()) ? null : data;
 }
 
-function lerAplicacao(valor) {
+function lerAplicacao(valor, nomes = null) {
+  if (typeof valor === 'string' && valor) return { slug: valor, nome: nomes?.get(valor) || valor };
   if (!valor || typeof valor !== 'object' || !valor.nome) return null;
   return { slug: String(valor.slug ?? ''), nome: String(valor.nome) };
 }
@@ -139,16 +134,30 @@ function lerLista(valor) {
   return valor.map(lerTexto).filter(Boolean);
 }
 
+// Códigos de circulação do back → texto da tela.
+const CIRCULACAO = { pedestres: 'Pedestres', veiculos: 'Veículos', outras: 'Outras', desconhecida: 'Não informada' };
+
+function lerCirculacao(valor) {
+  const texto = lerTexto(valor);
+  return texto ? CIRCULACAO[texto] || texto : null;
+}
+
+function lerProdutos(valor) {
+  if (!Array.isArray(valor)) return [];
+  return valor
+    .map((item) => (item && typeof item === 'object' ? { slug: lerTexto(item.slug) || '', nome: lerTexto(item.nome) } : { slug: '', nome: lerTexto(item) }))
+    .filter((produto) => produto.nome);
+}
+
 function lerRelatorio(valor) {
   if (!valor || typeof valor !== 'object') return null;
   return {
     resumo: lerTexto(valor.resumo),
-    medidas: lerTexto(valor.medidas),
+    medidas: lerTexto(valor.medidas_informadas),
     local: lerTexto(valor.local),
-    circulacao: lerTexto(valor.circulacao),
-    pendentes: lerLista(valor.pendentes),
-    // A DISCUTIR COM O BACK (item 16 do backend.md): a triagem devolve o produto como texto, sem id/slug.
-    produtos: lerLista(valor.produtos_interesse),
+    circulacao: lerCirculacao(valor.circulacao),
+    pendentes: lerLista(valor.informacoes_pendentes),
+    produtos: lerProdutos(valor.produtos_interesse),
   };
 }
 
@@ -164,47 +173,30 @@ function lerLinkWhatsapp(valor) {
 }
 
 /**
- * Cria a solicitação no fim do Humanize (público, sem login: decisão P1-A).
- * POST /solicitacoes recebe hoje: nome_cliente (2–120), telefone (10–20), email (opcional),
- * mensagem_inicial (5–3000) e consentimento_dados.
+ * Cria a solicitação no fim do Humanize (público, sem login).
+ *
+ * Com sessão, o back usa o contato e o relatório que já estão nela. Sem sessão (venceu ou nem abriu),
+ * vai só o contato com o texto do resumo, para o cliente não perder o atendimento.
  *
  * @param {object} dados
- * @param {string} dados.nome
- * @param {string} dados.telefone        só os números, com DDD
- * @param {string} dados.mensagem        resumo da triagem montado pela página (item 18 do backend.md)
- * @param {boolean} dados.aceite
- * @param {object|null} [dados.triagem]  triagem como veio do chat
+ * @param {{ id: string, token: string }|null} dados.sessao
+ * @param {{ nome: string, telefone: string }} dados.contato  telefone só com os números, com DDD
+ * @param {string} dados.mensagem  resumo em texto; o back só usa quando não há relatório da IA
+ * @param {string} dados.chave     identifica o envio: ao tentar de novo os mesmos dados, repetir a chave
  * @returns {Promise<void>}
- * @throws {ErroApi} 422 VALIDACAO com os campos nome_cliente, telefone, mensagem_inicial ou consentimento_dados
+ * @throws {ErroApi}
  */
-export async function criarSolicitacao({ nome, telefone, cpf, mensagem, aceite, triagem = null }) {
-  const corpo = {
-    nome_cliente: nome,
-    telefone,
-    mensagem_inicial: mensagem,
-    consentimento_dados: aceite,
-  };
-  // A DISCUTIR COM O BACK (item 2 do backend.md): nada grava o relatório da IA. Até combinar,
-  // a triagem vai junto como campo extra; hoje o back ignora campos que não conhece.
-  if (triagem) corpo.triagem = triagem;
-  // A DISCUTIR COM O BACK (item 38 do backend.md): CPF no Contato (P12 da revisão, 15/12/2026).
-  // O back ainda não tem o campo; hoje ignora campos que não conhece. Vai só com os 11 números.
-  if (cpf) corpo.cpf = cpf;
-
+export async function criarSolicitacao({ sessao, contato, mensagem, chave }) {
   if (DADOS_DE_EXEMPLO) {
     // Modo de exemplo: não grava nada, só simula o tempo de envio.
     await new Promise((pronto) => setTimeout(pronto, 700));
     return;
   }
-  await requisitar(ROTAS_API.solicitacoes.criar, { metodo: 'POST', corpo });
+  const corpo = sessao
+    ? { sessao_id: sessao.id, sessao_token: sessao.token, mensagem_inicial: mensagem }
+    : { nome_cliente: contato.nome, telefone: contato.telefone, mensagem_inicial: mensagem };
+  await requisitar(ROTAS_API.solicitacoes.criar, { metodo: 'POST', corpo, cabecalhos: { 'Idempotency-Key': chave } });
 }
-
-const NAO_DISPONIVEL = (oque) =>
-  new ErroApi({
-    status: 0,
-    codigo: 'NAO_DISPONIVEL',
-    mensagem: `${oque} ainda não está disponível: falta a rota no back.`,
-  });
 
 /**
  * Muda o status de uma solicitação.
@@ -219,15 +211,11 @@ export async function mudarStatus(id, status) {
     return;
   }
 
-  // A DISCUTIR COM O BACK (item 1 do backend.md): não há rota para mudar o status.
-  // Sugestão levada ao back: PATCH /solicitacoes/{id} com { "status": "em_atendimento" } (JWT, admin e funcionário).
-  // Quando existir, trocar o throw abaixo por:
-  //   await requisitar(ROTAS_API.solicitacoes.detalhe(id), { metodo: 'PATCH', corpo: { status }, autenticado: true });
-  throw NAO_DISPONIVEL('A mudança de status');
+  await requisitar(ROTAS_API.solicitacoes.detalhe(id), { metodo: 'PATCH', corpo: { status }, autenticado: true });
 }
 
 /**
- * Marca ou desmarca "sob medida" (decisão do funcionário, P3).
+ * Marca ou desmarca "sob medida" (quem decide é o funcionário).
  * @param {number|string} id
  * @param {boolean} sobMedida
  * @returns {Promise<void>}
@@ -239,15 +227,15 @@ export async function mudarSobMedida(id, sobMedida) {
     return;
   }
 
-  // A DISCUTIR COM O BACK (item 1 do backend.md): não há coluna nem rota para "sob medida".
-  // Sugestão: a mesma rota do status, PATCH /solicitacoes/{id} com { "sob_medida": true }.
-  // Quando existir, trocar o throw abaixo por:
-  //   await requisitar(ROTAS_API.solicitacoes.detalhe(id), { metodo: 'PATCH', corpo: { sob_medida: sobMedida }, autenticado: true });
-  throw NAO_DISPONIVEL('Marcar como sob medida');
+  await requisitar(ROTAS_API.solicitacoes.detalhe(id), {
+    metodo: 'PATCH',
+    corpo: { sob_medida: Boolean(sobMedida) },
+    autenticado: true,
+  });
 }
 
 // ---------------------------------------------------------------------------
-// TEMPORÁRIO: modo de exemplo
+// Modo de exemplo
 // ---------------------------------------------------------------------------
 
 const CHAVE_STATUS = 'humanize.exemplo.status';

@@ -1,56 +1,71 @@
-// Humanize (pages/assistente.html): Conversa → Análise → Contato → Enviado, numa página só.
-// Decisões da etapa 7 (14/12/2026), ver contexto/planejamento.md:
-//   - a Análise vem quando o cliente aperta "Encerrar conversa" ou chega a 8 mensagens;
+// Humanize (pages/assistente.html): Conversa → Análise → Enviado, numa página só.
+//   - o Humanize pede nome e telefone dentro do chat, antes da conversa. As duas respostas vão para a rota
+//     de contato do back e não contam nas 8 mensagens;
+//   - a Análise vem quando o cliente aperta "Encerrar conversa" ou quando o back encerra (8 mensagens);
 //   - o resumo é a triagem da última resposta da IA (sem nova chamada);
-//   - "Continuar conversando" só aparece se o cliente encerrou antes das 8 mensagens;
-//   - mensagem_inicial = resumo montado da triagem; sem resumo, texto fixo;
-//   - sem "Prefiro falar direto com a equipe" (T7 da revisão, 15/12/2026): primeiro a conversa com a IA,
-//     depois o envio para a equipe;
-//   - 429 (limite do back) leva ao Contato;
-//   - o produto só aparece se o nome citado pela IA existir no catálogo (nada inventado);
-//   - o "sob medida" da IA não aparece para o cliente (decisão P3).
-// A conversa fica só na memória da página: não é guardada (decisão "Dados" do projeto.md).
+//   - "Continuar conversando" só aparece se o cliente encerrou antes do limite;
+//   - "Enviar para a equipe" envia direto: o contato já foi informado;
+//   - falha da IA, 429 ou conversa vencida: o cliente pode enviar o contato para a equipe mesmo assim;
+//   - o produto só aparece se existir no catálogo;
+//   - o "sob medida" da IA não aparece para o cliente: quem decide é a equipe.
+// Nesta página a conversa fica só na memória. No back, some no envio ou quando a sessão vence.
 
-import { enviarMensagem, triagemTemDados } from '../api/chat.js';
+import { novaChave } from '../api/cliente.js';
+import { criarSessao, enviarContato, enviarMensagem, encaminhar, triagemTemDados } from '../api/chat.js';
 import { criarSolicitacao } from '../api/solicitacoes.js';
 import { obterCatalogo } from '../api/catalogo.js';
 import { enderecoDoProduto } from '../componentes/cartao-produto.js';
 import { criarMensagem, criarDigitando } from '../componentes/mensagem-chat.js';
 import { mostrarAlerta, limparAlerta, mostrarAviso } from '../componentes/alerta.js';
 import { criar, definirTexto, limpar } from '../utils/dom.js';
-import { marcarErro, limparErro, numerosDoTelefone, telefoneValido, problemaNoNome, numerosDoCpf, cpfValido } from '../utils/validar.js';
+import { formatarTelefone } from '../utils/formatar.js';
+import { marcarErro, limparErro, lerNome, numerosDoTelefone, separarTelefone, telefoneValido } from '../utils/validar.js';
 
-const LIMITE_MENSAGENS = 8; // mensagens do cliente por conversa (decisão "Limite" do projeto.md)
-const ORDEM = ['conversa', 'analise', 'contato', 'enviado'];
+const LIMITE_MENSAGENS = 8; // mensagens do cliente por conversa
+const ORDEM = ['conversa', 'analise', 'enviado'];
 
 const TITULOS = {
   conversa: ['Vamos entender o que sua obra precisa.', 'Descreva com suas palavras. Não precisa saber o nome técnico do produto.'],
   analiseComProduto: ['Encontramos uma possível opção.', 'Com base no que você descreveu, este produto pode ser um ponto de partida.'],
-  // T1 da revisão (15/12/2026): a tela não promete correção; quem confirma os detalhes é o vendedor.
+  // A tela não promete correção; quem confirma os detalhes é o vendedor.
   analise: ['Veja o que entendemos.', 'Este é o resumo que vai para a equipe. O vendedor confirma os detalhes com você pelo WhatsApp.'],
-  contato: ['Quase lá! Só faltam seus dados.', 'Usamos apenas nome, telefone e CPF, para a equipe responder você e dar andamento ao pedido.'],
   enviado: ['Tudo certo!', 'Sua solicitação já está com a nossa equipe.'],
 };
 
 const MENSAGENS = {
   mensagemVazia: 'Escreva sua mensagem.',
-  iaFalhou: 'Não foi possível falar com o Humanize agora. Tente de novo em instantes ou deixe seu contato para a equipe.',
-  falhaContato: 'O Humanize não respondeu. Deixe seu contato e a equipe continua o atendimento pelo WhatsApp.',
-  limite: 'Você chegou ao limite de 8 mensagens. Confira o que entendemos.',
-  limiteSemResumo: 'Você chegou ao limite de mensagens. Deixe seu contato e a equipe continua o atendimento pelo WhatsApp.',
-  nomeVazio: 'Informe seu nome.',
-  nomeCurto: 'O nome precisa ter pelo menos 2 letras.',
-  nomeLongo: 'O nome pode ter até 120 caracteres.',
-  telefone: 'Informe um telefone com DDD, como (31) 99999-0000.',
-  cpfVazio: 'Informe seu CPF.',
-  cpfInvalido: 'Confira o CPF: os números não formam um CPF válido.',
-  aceite: 'Para enviar, marque a autorização.',
+  comecoFalhou: 'Não foi possível começar a conversa agora. Tente de novo em instantes.',
+  correcaoFalhou: 'Não foi possível salvar seus dados agora. Tente de novo.',
+  iaFalhou: 'Não foi possível falar com o Humanize agora. Tente de novo em instantes ou envie seu contato para a equipe.',
+  dadosPessoais: 'O Humanize não aceitou esta mensagem. Escreva de outro jeito, sem dados pessoais, como documento ou endereço.',
+  ocupado: 'O Humanize ainda está preparando a resposta anterior. Aguarde um pouco e tente de novo.',
+  limite: 'Você chegou ao limite de mensagens. Confira o que entendemos.',
+  limiteSemResumo: 'Você chegou ao limite de mensagens. Envie seu contato e a equipe continua o atendimento pelo WhatsApp.',
+  sessaoVencida: 'A conversa foi encerrada porque passou do tempo. Envie para a equipe continuar o atendimento pelo WhatsApp.',
   envioFalhou: 'Não foi possível enviar sua solicitação. Confira sua conexão e tente de novo.',
-  // Item 18 do backend.md: o que vai em mensagem_inicial quando não há resumo.
+  // O que vai em mensagem_inicial quando não há resumo.
   semResumoLimite: 'O cliente chegou ao limite de mensagens do Humanize antes do resumo.',
-  semResumoFalha: 'O Humanize não respondeu e o cliente deixou o contato para a equipe.',
+  semResumoFalha: 'O Humanize não concluiu a conversa e o cliente enviou o contato para a equipe.',
   enviadoComResumo: 'Um vendedor da ECOCAIXAS vai conferir o resumo e continuar o atendimento pelo WhatsApp no número informado.',
   enviadoSemResumo: 'Um vendedor da ECOCAIXAS vai continuar o atendimento pelo WhatsApp no número informado.',
+};
+
+// O que o Humanize diz para pegar o contato (a primeira pergunta já está no HTML).
+const FALAS = {
+  nomeDeNovo: 'Não consegui identificar seu nome. Pode escrever só o nome, por favor?',
+  telefone: (nome) => `Obrigado, ${nome}! Qual é o seu telefone com DDD? É por ele que a equipe continua o atendimento no WhatsApp.`,
+  telefoneDeNovo: 'Não consegui identificar o telefone. Escreva com DDD, como (31) 99999-0000.',
+  comecar: 'Anotado! Agora conte o que você precisa resolver na sua obra. Vou organizar as informações para a nossa equipe.',
+  corrigir: 'Vamos corrigir seus dados. Qual é o seu nome?',
+  corrigido: 'Pronto, seus dados foram corrigidos.',
+  mantido: 'Tudo bem, seus dados continuam como estavam.',
+};
+
+// Texto de ajuda embaixo do campo, conforme a pergunta.
+const AJUDAS = {
+  nome: 'Usamos nome e telefone só para a equipe responder você. A conversa não fica guardada, só o resumo.',
+  telefone: 'Com DDD, como (31) 99999-0000.',
+  conversa: 'Se souber, inclua: uso, medidas aproximadas, local de instalação e se passa carro.',
 };
 
 const $ = (seletor) => document.querySelector(seletor);
@@ -64,6 +79,7 @@ const tela = {
   mensagens: $('[data-mensagens]'),
   formChat: $('[data-form-chat]'),
   campoMensagem: $('#mensagem'),
+  ajuda: $('#mensagem-ajuda'),
   alertaChat: $('[data-alerta-chat]'),
   contador: $('[data-contador]'),
   botaoEnviar: $('[data-enviar]'),
@@ -78,17 +94,13 @@ const tela = {
   entendemos: $('[data-entendemos]'),
   blocoPendentes: $('[data-bloco-pendentes]'),
   pendentes: $('[data-pendentes]'),
-  botaoIrContato: $('[data-ir-contato]'),
+  alertaAnalise: $('[data-alerta-analise]'),
+  botaoEnviarEquipe: $('[data-enviar-equipe]'),
   botaoContinuar: $('[data-continuar]'),
-  // Contato
-  formContato: $('[data-form-contato]'),
-  alertaContato: $('[data-alerta-contato]'),
-  campoNome: $('#nome'),
-  campoTelefone: $('#telefone'),
-  campoCpf: $('#cpf'),
-  campoAceite: $('#aceite'),
-  botaoEnviarSolicitacao: $('[data-enviar-solicitacao]'),
-  botaoVoltar: $('[data-voltar]'),
+  // Contato informado (Conversa e Análise)
+  dados: $('[data-dados]'),
+  dadosTexto: $('[data-dados-texto]'),
+  botaoCorrigir: $('[data-corrigir]'),
   // Enviado
   enviadoTexto: $('[data-enviado-texto]'),
   resumoEnviado: $('[data-resumo-enviado]'),
@@ -97,20 +109,27 @@ const tela = {
 
 const estado = {
   etapa: 'conversa',
-  historico: [],          // [{ role, content }] da conversa toda (só na memória)
+  pergunta: 'nome',       // o que o Humanize espera: 'nome' | 'telefone' | null (null = conversa com a IA)
+  nome: '',               // nome já respondido, até o telefone chegar
+  sessao: null,           // sessão da conversa no back (null = não abriu ou venceu)
+  contato: null,          // { nome, telefone } já informado
+  corrigindo: null,       // de onde veio o "Corrigir dados": 'conversa' | 'analise' | null
   mensagensCliente: 0,    // respondidas pela IA
+  limite: LIMITE_MENSAGENS, // o back informa quantas restam
+  conversaAberta: true,   // false = o back não aceita mais mensagens
   triagem: null,          // última triagem com dados
   produto: null,          // produto do catálogo que bate com a triagem
-  origem: null,           // por que saiu da conversa: 'resumo' | 'limite' | 'limite-back' | 'falha-ia'
-  analiseVista: false,    // a Análise fez parte do caminho (para o indicador de etapas)
-  voltarPara: null,       // aonde o "Voltar" do Contato leva (null = sem "Voltar")
+  origem: null,           // por que saiu da conversa: 'resumo' | 'limite' | 'falha-ia'
+  oferta: null,           // { mensagem, tipo } do alerta com o botão de enviar o contato
+  envioMensagem: null,    // { texto, chave }: tentar de novo a mesma mensagem repete a chave
+  envioSolicitacao: null, // { dados, chave }: idem para a solicitação
   ocupado: false,
 };
 
 iniciar();
 
 function iniciar() {
-  if (!tela.formChat || !tela.formContato || !tela.mensagens) return;
+  if (!tela.formChat || !tela.mensagens) return;
 
   // ---------- Conversa ----------
   tela.formChat.addEventListener('submit', (evento) => {
@@ -136,41 +155,24 @@ function iniciar() {
   });
 
   // ---------- Análise ----------
-  tela.botaoIrContato.addEventListener('click', () => {
-    estado.voltarPara = 'analise';
-    irPara('contato');
-  });
+  tela.botaoEnviarEquipe.addEventListener('click', () => enviarParaEquipe(tela.botaoEnviarEquipe, tela.alertaAnalise));
 
   tela.botaoContinuar.addEventListener('click', () => {
+    if (estado.ocupado) return;
     estado.origem = null;
-    estado.analiseVista = false;
+    limparAlerta(tela.alertaAnalise);
     irPara('conversa');
     tela.campoMensagem.focus();
   });
 
-  // ---------- Contato ----------
-  tela.formContato.addEventListener('submit', (evento) => {
-    evento.preventDefault();
-    enviarSolicitacao();
+  // ---------- Corrigir nome e telefone (no próprio chat) ----------
+  tela.botaoCorrigir.addEventListener('click', () => {
+    if (estado.ocupado) return;
+    if (estado.corrigindo) terminarCorrecao(FALAS.mantido);
+    else comecarCorrecao();
   });
 
-  for (const campo of [tela.campoNome, tela.campoTelefone, tela.campoCpf]) {
-    campo.addEventListener('input', () => {
-      if (campo.getAttribute('aria-invalid') === 'true') limparErro(campo);
-    });
-  }
-  tela.campoAceite.addEventListener('change', () => {
-    if (tela.campoAceite.checked) limparErro(tela.campoAceite);
-  });
-
-  tela.botaoVoltar.addEventListener('click', () => {
-    if (!estado.voltarPara || estado.ocupado) return;
-    if (estado.voltarPara === 'conversa') estado.origem = null;
-    limparAlerta(tela.alertaContato); // o aviso do Contato (ex.: falha da IA) não fica para a próxima vez
-    irPara(estado.voltarPara);
-  });
-
-  // ---------- Não perder a conversa (J2 da revisão, 15/12/2026) ----------
+  // ---------- Não perder a conversa ----------
   // B: com a conversa em andamento, o navegador pergunta antes de sair (recarregar, fechar,
   //    links do cabeçalho e do rodapé). O texto do aviso é o padrão do navegador.
   window.addEventListener('beforeunload', (evento) => {
@@ -188,12 +190,12 @@ function iniciar() {
     tela.titulo.focus();
   });
 
-  atualizarContador();
+  esperar('nome');
 }
 
 /** Há conversa (ou resumo) que ainda não foi enviada? Depois do envio, a conversa sai da memória. */
 function conversaEmAndamento() {
-  return estado.etapa !== 'enviado' && estado.historico.length > 0;
+  return estado.etapa !== 'enviado' && (estado.mensagensCliente > 0 || Boolean(estado.contato));
 }
 
 // ===========================================================================
@@ -202,7 +204,7 @@ function conversaEmAndamento() {
 
 /**
  * Mostra uma etapa: troca o painel, o título, o subtítulo e o indicador.
- * @param {'conversa'|'analise'|'contato'|'enviado'} etapa
+ * @param {'conversa'|'analise'|'enviado'} etapa
  * @param {{ focar?: boolean }} [opcoes]  leva o foco ao título (padrão: sim)
  */
 function irPara(etapa, { focar = true } = {}) {
@@ -210,16 +212,15 @@ function irPara(etapa, { focar = true } = {}) {
 
   for (const [nome, painel] of Object.entries(tela.paineis)) painel.hidden = nome !== etapa;
 
-  const chave = etapa === 'analise' && estado.produto ? 'analiseComProduto' : etapa;
-  const [titulo, subtitulo] = TITULOS[chave];
+  let nomeDoTitulo = etapa;
+  if (etapa === 'analise' && estado.produto) nomeDoTitulo = 'analiseComProduto';
+  const [titulo, subtitulo] = TITULOS[nomeDoTitulo];
   definirTexto(tela.titulo, titulo);
   definirTexto(tela.subtitulo, subtitulo);
 
   atualizarIndicador();
 
-  if (etapa === 'contato') {
-    tela.botaoVoltar.hidden = !estado.voltarPara;
-  }
+  tela.dados.hidden = etapa === 'enviado' || !estado.contato;
 
   // O foco vai ao título novo: quem usa leitor de tela ouve a etapa; a página sobe até ele.
   if (focar) tela.titulo.focus();
@@ -230,7 +231,7 @@ function atualizarIndicador() {
   for (const item of tela.etapas) {
     const etapa = item.dataset.etapa;
     const posicao = ORDEM.indexOf(etapa);
-    const feita = posicao < atual && (etapa !== 'analise' || estado.analiseVista);
+    const feita = posicao < atual && (etapa !== 'analise' || triagemTemDados(estado.triagem));
     const situacao = item.querySelector('[data-situacao]');
 
     item.classList.toggle('etapa-feita', feita);
@@ -245,14 +246,20 @@ function atualizarIndicador() {
 // ===========================================================================
 
 function atualizarContador() {
-  definirTexto(tela.contador, `${estado.mensagensCliente} de ${LIMITE_MENSAGENS} mensagens usadas`);
+  definirTexto(tela.contador, `${estado.mensagensCliente} de ${estado.limite} mensagens usadas`);
   // "Encerrar conversa" só depois de a IA ter montado algum resumo.
-  tela.botaoEncerrar.hidden = !triagemTemDados(estado.triagem);
+  tela.botaoEncerrar.hidden = Boolean(estado.pergunta) || !triagemTemDados(estado.triagem);
+  tela.contador.hidden = Boolean(estado.pergunta);
+}
+
+/** Aceita texto: a conversa está aberta ou o Humanize espera o nome ou o telefone. */
+function podeEscrever() {
+  return estado.conversaAberta || Boolean(estado.pergunta);
 }
 
 function mudarOcupado(ocupado) {
   estado.ocupado = ocupado;
-  tela.botaoEnviar.disabled = ocupado;
+  tela.botaoEnviar.disabled = ocupado || !podeEscrever();
   tela.botaoEncerrar.disabled = ocupado;
   tela.mensagens.setAttribute('aria-busy', String(ocupado));
 }
@@ -262,16 +269,23 @@ function rolarConversa() {
 }
 
 async function enviar() {
-  if (estado.ocupado || estado.mensagensCliente >= LIMITE_MENSAGENS) return;
+  if (estado.ocupado || !podeEscrever()) return;
 
   const texto = tela.campoMensagem.value.trim();
   limparAlerta(tela.alertaChat);
+  if (!estado.pergunta) estado.oferta = null;
   if (!texto) {
     marcarErro(tela.campoMensagem, MENSAGENS.mensagemVazia);
     tela.campoMensagem.focus();
     return;
   }
   limparErro(tela.campoMensagem);
+
+  // Nome e telefone são tratados aqui; só a conversa vai para a IA.
+  if (estado.pergunta) {
+    await responderContato(texto);
+    return;
+  }
 
   const balaoCliente = criarMensagem('cliente', texto);
   const digitando = criarDigitando();
@@ -280,45 +294,45 @@ async function enviar() {
   rolarConversa();
   mudarOcupado(true);
 
+  // A mesma mensagem, ao tentar de novo, leva a mesma chave: o back não conta duas vezes.
+  if (estado.envioMensagem?.texto !== texto) estado.envioMensagem = { texto, chave: novaChave() };
+
   let resultado = null;
   try {
-    resultado = await enviarMensagem(texto, estado.historico);
+    resultado = await enviarMensagem(estado.sessao, texto, {
+      chave: estado.envioMensagem.chave,
+      respondidas: estado.mensagensCliente,
+    });
   } catch (erro) {
     digitando.remove();
     balaoCliente.remove();
+    tela.campoMensagem.value = texto; // a mensagem volta para o campo, para tentar de novo
     mudarOcupado(false);
-
-    // Limite do back (por IP): segue para o Contato com o que já tiver (decisão da etapa 7).
-    if (erro?.status === 429) {
-      estado.origem = 'limite-back';
-      irParaContatoSemConversa();
-      return;
-    }
-
-    // Outro erro: a mensagem volta para o campo, para tentar de novo.
-    tela.campoMensagem.value = texto;
-    mostrarFalhaDaIa();
-    tela.campoMensagem.focus();
+    tratarErroDaConversa(erro);
     return;
   }
 
   digitando.remove();
-  estado.historico.push({ role: 'user', content: texto }, { role: 'assistant', content: resultado.resposta });
+  estado.envioMensagem = null;
   estado.mensagensCliente += 1;
+  if (resultado.restantes > 0) estado.limite = estado.mensagensCliente + resultado.restantes;
   if (triagemTemDados(resultado.triagem)) estado.triagem = resultado.triagem;
   tela.mensagens.append(criarMensagem('ia', resultado.resposta));
   rolarConversa();
+
+  const acabou = resultado.finalizada || estado.mensagensCliente >= LIMITE_MENSAGENS;
+  if (acabou) fecharConversa();
   mudarOcupado(false);
   atualizarContador();
 
-  // Chegou a 8: o resumo vem sozinho (ou o Contato, se a IA não montou resumo).
-  if (estado.mensagensCliente >= LIMITE_MENSAGENS) {
+  // Chegou ao limite: o resumo vem sozinho. Sem resumo, o cliente envia o contato daqui mesmo.
+  if (acabou) {
     estado.origem = 'limite';
     if (triagemTemDados(estado.triagem)) {
       await abrirAnalise();
       mostrarAviso(MENSAGENS.limite);
     } else {
-      irParaContatoSemConversa();
+      oferecerEnvio(MENSAGENS.limiteSemResumo, 'info');
     }
     return;
   }
@@ -326,46 +340,51 @@ async function enviar() {
   tela.campoMensagem.focus();
 }
 
-/**
- * Erro da IA (fora o 429): a mensagem volta para o campo e o cliente pode tentar de novo
- * ou deixar o contato para a equipe (T11 da revisão, 15/12/2026). O "Voltar" do Contato
- * traz de volta à conversa.
- */
-function mostrarFalhaDaIa() {
-  const alerta = mostrarAlerta(tela.alertaChat, { mensagem: MENSAGENS.iaFalhou });
-  const botao = criar('button', {
-    classe: 'botao botao-secundario botao-pequeno alerta-acao',
-    texto: 'Deixar meu contato para a equipe',
-    atributos: { type: 'button' },
-  });
-  botao.addEventListener('click', () => {
-    if (estado.ocupado) return;
-    limparAlerta(tela.alertaChat);
-    estado.origem = 'falha-ia';
-    estado.analiseVista = false;
-    estado.voltarPara = 'conversa';
-    irPara('contato');
-    mostrarAlerta(tela.alertaContato, { tipo: 'info', mensagem: MENSAGENS.falhaContato });
-  });
-  alerta.querySelector('.alerta-texto').append(botao);
+/** O back não aceita mais mensagens: o campo e o botão ficam desativados. */
+function fecharConversa() {
+  estado.conversaAberta = false;
+  tela.campoMensagem.disabled = true;
+  tela.botaoEnviar.disabled = true;
 }
 
-/**
- * Contato sem poder voltar à conversa (limite atingido, sem resumo para mostrar, ou 429 do back).
- * O resumo que já existir vai junto na solicitação.
- */
-function irParaContatoSemConversa() {
-  estado.voltarPara = null;
-  estado.analiseVista = false;
-  irPara('contato');
-  mostrarAlerta(tela.alertaContato, { tipo: 'info', mensagem: MENSAGENS.limiteSemResumo });
+function tratarErroDaConversa(erro) {
+  if (erro?.codigo === 'DADOS_PESSOAIS') {
+    mostrarAlerta(tela.alertaChat, { mensagem: MENSAGENS.dadosPessoais });
+  } else if (erro?.codigo === 'CHAT_OCUPADO') {
+    mostrarAlerta(tela.alertaChat, { tipo: 'info', mensagem: MENSAGENS.ocupado });
+  } else if (erro?.status === 401) {
+    // A sessão venceu no back: o resumo que já veio vai em texto, junto com o contato.
+    estado.sessao = null;
+    estado.origem = 'falha-ia';
+    tela.campoMensagem.value = '';
+    fecharConversa();
+    oferecerEnvio(MENSAGENS.sessaoVencida, 'info');
+    return;
+  } else {
+    estado.origem = 'falha-ia';
+    oferecerEnvio(erro?.status === 429 ? MENSAGENS.limiteSemResumo : MENSAGENS.iaFalhou, erro?.status === 429 ? 'info' : 'erro');
+  }
+  tela.campoMensagem.focus();
+}
+
+/** Alerta na conversa com o botão "Enviar meu contato para a equipe". */
+function oferecerEnvio(mensagem, tipo = 'erro') {
+  estado.oferta = { mensagem, tipo };
+  const alerta = mostrarAlerta(tela.alertaChat, { tipo, mensagem });
+  const botao = criar('button', {
+    classe: 'botao botao-secundario botao-pequeno alerta-acao',
+    texto: 'Enviar meu contato para a equipe',
+    atributos: { type: 'button' },
+  });
+  botao.addEventListener('click', () => enviarParaEquipe(botao, null));
+  alerta.querySelector('.alerta-texto').append(botao);
 }
 
 // ===========================================================================
 // Análise
 // ===========================================================================
 
-// Compara nomes sem acento, maiúsculas e espaços a mais (mesma regra do painel, decisão 3B).
+// Compara nomes sem acento, maiúsculas e espaços a mais (mesma regra do painel).
 function chave(texto) {
   return String(texto)
     .normalize('NFD')
@@ -392,7 +411,6 @@ async function abrirAnalise() {
 
   montarProduto(estado.produto);
 
-  // A DISCUTIR COM O BACK (item 19): campos usados enquanto o formato da triagem não é combinado.
   const entendemos = [triagem.necessidade, triagem.medidas ? `Medidas informadas: ${triagem.medidas}` : null].filter(Boolean);
   preencherLista(tela.entendemos, entendemos);
   tela.blocoEntendemos.hidden = !entendemos.length;
@@ -400,10 +418,9 @@ async function abrirAnalise() {
   preencherLista(tela.pendentes, triagem.pendentes);
   tela.blocoPendentes.hidden = !triagem.pendentes.length;
 
-  // Só quem encerrou antes das 8 mensagens pode voltar a conversar.
-  tela.botaoContinuar.hidden = !(estado.origem === 'resumo' && estado.mensagensCliente < LIMITE_MENSAGENS);
+  // Só quem encerrou antes do limite pode voltar a conversar.
+  tela.botaoContinuar.hidden = !(estado.origem === 'resumo' && estado.conversaAberta);
 
-  estado.analiseVista = true;
   irPara('analise');
 }
 
@@ -429,36 +446,152 @@ function preencherLista(lista, itens) {
 }
 
 // ===========================================================================
-// Contato
+// Contato (nome e telefone, dentro do chat)
 // ===========================================================================
 
-function conferirContato() {
-  let primeiro = null;
-  const marcar = (campo, mensagem) => {
-    marcarErro(campo, mensagem);
-    primeiro ??= campo;
-  };
-
-  limparErro(tela.campoNome);
-  const problema = problemaNoNome(tela.campoNome.value);
-  if (problema === 'vazio') marcar(tela.campoNome, MENSAGENS.nomeVazio);
-  else if (problema === 'curto') marcar(tela.campoNome, MENSAGENS.nomeCurto);
-  else if (problema === 'longo') marcar(tela.campoNome, MENSAGENS.nomeLongo);
-
-  limparErro(tela.campoTelefone);
-  if (!telefoneValido(tela.campoTelefone.value)) marcar(tela.campoTelefone, MENSAGENS.telefone);
-
-  limparErro(tela.campoCpf);
-  if (!tela.campoCpf.value.trim()) marcar(tela.campoCpf, MENSAGENS.cpfVazio);
-  else if (!cpfValido(tela.campoCpf.value)) marcar(tela.campoCpf, MENSAGENS.cpfInvalido);
-
-  limparErro(tela.campoAceite);
-  if (!tela.campoAceite.checked) marcar(tela.campoAceite, MENSAGENS.aceite);
-
-  return primeiro;
+function falar(texto) {
+  tela.mensagens.append(criarMensagem('ia', texto));
+  rolarConversa();
 }
 
-/** Texto da mensagem_inicial (item 18 do backend.md): o resumo da triagem, em linhas. */
+/** Muda o que o Humanize espera receber: ajuda, teclado do celular, contador e botões. */
+function esperar(pergunta) {
+  estado.pergunta = pergunta;
+  definirTexto(tela.ajuda, AJUDAS[pergunta || 'conversa']);
+  tela.campoMensagem.setAttribute('inputmode', pergunta === 'telefone' ? 'tel' : 'text');
+  tela.campoMensagem.disabled = !podeEscrever();
+  tela.botaoEnviar.disabled = !podeEscrever();
+  definirTexto(tela.botaoCorrigir, estado.corrigindo ? 'Manter como estava' : 'Corrigir dados');
+  atualizarContador();
+}
+
+/** O cliente respondeu o nome ou o telefone (ou os dois juntos). */
+async function responderContato(texto) {
+  tela.mensagens.append(criarMensagem('cliente', texto));
+  tela.campoMensagem.value = '';
+  rolarConversa();
+
+  const { telefone, resto } = separarTelefone(texto);
+
+  if (estado.pergunta === 'nome') {
+    const nome = lerNome(resto);
+    if (!nome) {
+      falar(FALAS.nomeDeNovo);
+      return;
+    }
+    estado.nome = nome;
+    if (!telefone) {
+      falar(FALAS.telefone(nome));
+      esperar('telefone');
+      return;
+    }
+    esperar('telefone');
+  }
+
+  if (!telefoneValido(telefone)) {
+    falar(FALAS.telefoneDeNovo);
+    return;
+  }
+  await salvarContato({ nome: estado.nome, telefone: numerosDoTelefone(telefone) });
+}
+
+/** Grava o contato no back: abre a conversa ou corrige os dados. */
+async function salvarContato(contato) {
+  const corrigir = Boolean(estado.corrigindo);
+  const digitando = criarDigitando();
+  tela.mensagens.append(digitando);
+  rolarConversa();
+  mudarOcupado(true);
+  tela.botaoCorrigir.disabled = true;
+
+  let falha = null;
+  try {
+    if (!corrigir) estado.sessao = await criarSessao();
+    // Sem sessão (venceu), a correção vale só aqui: o envio final manda o contato direto.
+    if (estado.sessao) await enviarContato(estado.sessao, contato, { corrigir });
+  } catch (erro) {
+    falha = erro || {};
+  }
+
+  digitando.remove();
+  mudarOcupado(false);
+  tela.botaoCorrigir.disabled = false;
+
+  if (falha && corrigir && falha.status === 401) {
+    // A conversa venceu durante a correção: o contato novo segue direto com a solicitação.
+    estado.sessao = null;
+    estado.origem = 'falha-ia';
+    estado.conversaAberta = false;
+    estado.oferta = { mensagem: MENSAGENS.sessaoVencida, tipo: 'info' };
+    falha = null;
+  }
+
+  if (falha) {
+    if (!corrigir) estado.sessao = null; // a próxima tentativa abre outra
+    if (falha.codigo === 'CONTATO_INVALIDO' || falha.campos?.some(({ campo }) => campo === 'telefone')) {
+      falar(FALAS.telefoneDeNovo);
+    } else {
+      // O telefone volta para o campo: é só enviar de novo.
+      tela.mensagens.lastElementChild.remove();
+      tela.campoMensagem.value = formatarTelefone(contato.telefone);
+      const usarDoErro = [0, 429].includes(falha.status) && falha.mensagem;
+      mostrarAlerta(tela.alertaChat, {
+        mensagem: usarDoErro || (corrigir ? MENSAGENS.correcaoFalhou : MENSAGENS.comecoFalhou),
+      });
+    }
+    tela.campoMensagem.focus();
+    return;
+  }
+
+  estado.contato = contato;
+  definirTexto(tela.dadosTexto, `${contato.nome} · ${formatarTelefone(contato.telefone)}`);
+  tela.dados.hidden = false;
+
+  if (corrigir) {
+    terminarCorrecao(FALAS.corrigido);
+    return;
+  }
+  falar(FALAS.comecar);
+  esperar(null);
+  tela.campoMensagem.focus();
+}
+
+function comecarCorrecao() {
+  estado.corrigindo = estado.etapa;
+  limparAlerta(tela.alertaChat);
+  if (estado.etapa !== 'conversa') irPara('conversa', { focar: false });
+  falar(FALAS.corrigir);
+  esperar('nome');
+  tela.campoMensagem.value = '';
+  tela.campoMensagem.focus();
+}
+
+/** Volta para onde o cliente estava antes de "Corrigir dados". */
+function terminarCorrecao(fala) {
+  const volta = estado.corrigindo;
+  estado.corrigindo = null;
+  tela.campoMensagem.value = '';
+  limparErro(tela.campoMensagem);
+  limparAlerta(tela.alertaChat);
+  falar(fala);
+  esperar(null);
+
+  if (volta === 'analise') {
+    if (!estado.conversaAberta) tela.botaoContinuar.hidden = true;
+    irPara('analise');
+    mostrarAviso(fala);
+    return;
+  }
+  if (estado.oferta) oferecerEnvio(estado.oferta.mensagem, estado.oferta.tipo);
+  if (estado.conversaAberta) tela.campoMensagem.focus();
+  else tela.titulo.focus();
+}
+
+// ===========================================================================
+// Envio para a equipe
+// ===========================================================================
+
+/** Texto da mensagem_inicial: o resumo da triagem, em linhas. */
 function montarMensagemInicial() {
   const triagem = estado.triagem;
   if (!triagemTemDados(triagem)) {
@@ -466,7 +599,7 @@ function montarMensagemInicial() {
   }
   const linhas = ['Resumo do Humanize (gerado por IA, conferir):'];
   if (triagem.necessidade) linhas.push(`Necessidade: ${triagem.necessidade}`);
-  if (triagem.produto) linhas.push(`Produto de interesse: ${triagem.produto}`);
+  if (triagem.produto) linhas.push(`Produto de interesse: ${triagem.produtoNome || triagem.produto}`);
   if (triagem.medidas) linhas.push(`Medidas informadas: ${triagem.medidas}`);
   if (triagem.pendentes.length) linhas.push(`Precisa de confirmação: ${triagem.pendentes.join('; ')}`);
   return linhas.join('\n').slice(0, 3000);
@@ -477,73 +610,80 @@ function resumoCurto() {
   const triagem = estado.triagem;
   if (!triagemTemDados(triagem)) return null;
   const partes = [triagem.necessidade, triagem.medidas];
-  if (triagem.produto) partes.push(`produto de interesse: ${estado.produto?.nome || triagem.produto}`);
+  if (triagem.produto) partes.push(`produto de interesse: ${estado.produto?.nome || triagem.produtoNome || triagem.produto}`);
   return partes.filter(Boolean).join(' · ') || null;
 }
 
-function mudarBotaoEnvio(enviando) {
-  tela.botaoEnviarSolicitacao.disabled = enviando;
-  tela.botaoVoltar.disabled = enviando;
-  definirTexto(tela.botaoEnviarSolicitacao, enviando ? 'Enviando…' : 'Enviar solicitação');
-}
-
-async function enviarSolicitacao() {
+/**
+ * Envia a solicitação com o contato já informado.
+ * @param {HTMLButtonElement} botao   o botão apertado (fica desativado durante o envio)
+ * @param {Element|null} alvoDoErro   onde mostrar o erro; null = na conversa, com o botão para tentar de novo
+ */
+async function enviarParaEquipe(botao, alvoDoErro) {
   if (estado.ocupado) return;
-  limparAlerta(tela.alertaContato);
+  if (alvoDoErro) limparAlerta(alvoDoErro);
 
-  const primeiroErro = conferirContato();
-  if (primeiroErro) {
-    primeiroErro.focus();
-    return;
-  }
+  const partes = [...botao.childNodes];
+  const mensagem = montarMensagemInicial();
 
-  estado.ocupado = true;
-  mudarBotaoEnvio(true);
+  mudarOcupado(true);
+  botao.disabled = true;
+  tela.botaoContinuar.disabled = true;
+  tela.botaoCorrigir.disabled = true;
+  definirTexto(botao, 'Enviando…');
 
+  let falha = null;
   try {
-    await criarSolicitacao({
-      nome: tela.campoNome.value.trim(),
-      telefone: numerosDoTelefone(tela.campoTelefone.value),
-      cpf: numerosDoCpf(tela.campoCpf.value),
-      mensagem: montarMensagemInicial(),
-      aceite: true,
-      triagem: estado.triagem?.bruta || null,
-    });
+    await gravarSolicitacao(mensagem);
   } catch (erro) {
-    estado.ocupado = false;
-    mudarBotaoEnvio(false);
-    tratarErroEnvio(erro);
+    falha = erro || {};
+  }
+
+  mudarOcupado(false);
+  botao.disabled = false;
+  botao.replaceChildren(...partes);
+  tela.botaoContinuar.disabled = false;
+  tela.botaoCorrigir.disabled = false;
+
+  if (!falha) {
+    mostrarEnviado();
     return;
   }
 
-  estado.ocupado = false;
-  mostrarEnviado();
+  // Depois de encerrada no back, a conversa não volta.
+  if (!estado.conversaAberta) tela.botaoContinuar.hidden = true;
+  const texto = falha.status === 429 && falha.mensagem ? falha.mensagem : MENSAGENS.envioFalhou;
+  if (alvoDoErro) {
+    mostrarAlerta(alvoDoErro, { mensagem: texto });
+    botao.focus();
+  } else {
+    oferecerEnvio(texto);
+    tela.alertaChat.querySelector('button').focus();
+  }
 }
 
-function tratarErroEnvio(erro) {
-  // O back recusou algum campo (422): erro no campo, com a mensagem do front.
-  if (erro?.codigo === 'VALIDACAO' && erro.campos?.length) {
-    let primeiro = null;
-    for (const { campo } of erro.campos) {
-      const alvo = {
-        nome_cliente: [tela.campoNome, MENSAGENS.nomeCurto],
-        telefone: [tela.campoTelefone, MENSAGENS.telefone],
-        cpf: [tela.campoCpf, MENSAGENS.cpfInvalido],
-        consentimento_dados: [tela.campoAceite, MENSAGENS.aceite],
-      }[campo];
-      if (!alvo) continue;
-      marcarErro(alvo[0], alvo[1]);
-      primeiro ??= alvo[0];
-    }
-    if (primeiro) {
-      primeiro.focus();
+async function gravarSolicitacao(mensagem) {
+  if (estado.sessao) {
+    try {
+      await encaminhar(estado.sessao);
+      fecharConversa();
+      await criarComChave(mensagem);
       return;
+    } catch (erro) {
+      if (erro?.status !== 401) throw erro;
+      estado.sessao = null; // venceu: segue sem a sessão, com o contato e o resumo em texto
+      fecharConversa();
     }
   }
+  await criarComChave(mensagem);
+}
 
-  const mensagem = erro?.status === 0 || !erro?.mensagem ? MENSAGENS.envioFalhou : erro.mensagem;
-  mostrarAlerta(tela.alertaContato, { mensagem });
-  tela.botaoEnviarSolicitacao.focus();
+/** Tentar de novo com os mesmos dados repete a chave: o back não cria a solicitação duas vezes. */
+async function criarComChave(mensagem) {
+  const { sessao, contato } = estado;
+  const dados = JSON.stringify([sessao?.id || null, contato, mensagem]);
+  if (estado.envioSolicitacao?.dados !== dados) estado.envioSolicitacao = { dados, chave: novaChave() };
+  await criarSolicitacao({ sessao, contato, mensagem, chave: estado.envioSolicitacao.chave });
 }
 
 // ===========================================================================
@@ -557,9 +697,9 @@ function mostrarEnviado() {
   definirTexto(tela.resumoTexto, resumo || '');
 
   // A conversa não é guardada: depois do envio, sai da memória da página.
-  estado.historico = [];
+  estado.sessao = null;
+  estado.contato = null;
   limpar(tela.mensagens);
-  tela.formContato.reset();
 
   irPara('enviado');
 }

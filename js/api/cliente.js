@@ -80,17 +80,23 @@ async function lerCorpo(resposta) {
 
 /**
  * Converte a resposta de erro do back num ErroApi.
- * O back usa dois formatos:
+ * Formatos aceitos:
  *   - padrão do projeto: { "erro": { "codigo": "...", "mensagem": "..." } }
+ *   - validação (422) do projeto: o mesmo, com codigo VALIDACAO_INVALIDA. A lista "campos": ["telefone"]
+ *     diz quais foram recusados; vazia, a tela mostra só a mensagem geral;
  *   - validação (422) do FastAPI: { "detail": [ { "loc": [...], "msg": "...", "type": "..." } ] }
+ * Erro interno (5xx): vale a mensagem do front, não a do back ("Erro interno.").
  */
 function converterErro(status, corpo) {
   if (corpo && corpo.erro) {
-    return new ErroApi({
-      status,
-      codigo: corpo.erro.codigo || 'ERRO',
-      mensagem: corpo.erro.mensagem || mensagemPadrao(status),
-    });
+    const codigo = corpo.erro.codigo || 'ERRO';
+    if (codigo === 'VALIDACAO_INVALIDA') {
+      const nomes = Array.isArray(corpo.erro.campos) ? corpo.erro.campos : [];
+      const campos = nomes.map((nome) => ({ campo: String(nome), tipo: '', detalhe: '' }));
+      return new ErroApi({ status, codigo: 'VALIDACAO', mensagem: mensagemPadrao(422), campos });
+    }
+    const mensagem = status >= 500 ? mensagemPadrao(status) : corpo.erro.mensagem || mensagemPadrao(status);
+    return new ErroApi({ status, codigo, mensagem });
   }
 
   if (corpo && Array.isArray(corpo.detail)) {
@@ -113,7 +119,7 @@ function converterErro(status, corpo) {
 function irParaLogin() {
   const atual = window.location.href.split(/[?#]/)[0];
   if (atual !== PAGINAS.painelLogin) {
-    // O login volta para esta página depois (P6 da revisão, 15/12/2026).
+    // O login volta para esta página depois.
     window.location.assign(loginComVolta());
   }
 }
@@ -127,6 +133,7 @@ function irParaLogin() {
  * @param {unknown} [opcoes.corpo]        dados enviados como JSON
  * @param {Record<string, unknown>} [opcoes.parametros] parâmetros de busca na URL
  * @param {boolean} [opcoes.autenticado=false] envia o token do painel (rotas com JWT)
+ * @param {Record<string, string>} [opcoes.cabecalhos] cabeçalhos a mais (ex.: Idempotency-Key)
  * @param {number} [opcoes.tempoLimite]   em milissegundos
  * @returns {Promise<any>} os dados da resposta (já convertidos de JSON)
  * @throws {ErroApi}
@@ -137,10 +144,11 @@ export async function requisitar(caminho, opcoes = {}) {
     corpo,
     parametros,
     autenticado = false,
+    cabecalhos: extras = {},
     tempoLimite = TEMPO_LIMITE_MS,
   } = opcoes;
 
-  const cabecalhos = { Accept: 'application/json' };
+  const cabecalhos = { ...extras, Accept: 'application/json' };
   if (corpo !== undefined) cabecalhos['Content-Type'] = 'application/json';
 
   if (autenticado) {
@@ -189,4 +197,14 @@ export async function requisitar(caminho, opcoes = {}) {
   }
 
   throw converterErro(resposta.status, dados);
+}
+
+/**
+ * Chave que identifica um envio. Repetir o mesmo envio com a mesma chave não duplica nada no back.
+ * @returns {string}
+ */
+export function novaChave() {
+  if (typeof window.crypto?.randomUUID === 'function') return window.crypto.randomUUID();
+  const bytes = window.crypto.getRandomValues(new Uint8Array(16)); // fora de https/localhost não há randomUUID
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }

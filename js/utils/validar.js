@@ -1,6 +1,12 @@
-// Validação dos formulários no front. Espelha as regras do back (contexto/tecnico.md);
+// Validação dos formulários no front. Espelha as regras do back;
 // o back continua sendo quem valida de verdade.
-// Criado na etapa 9 (login do painel); a etapa 7 (Humanize) acrescenta nome, telefone e aceite.
+// Usada no login do painel (e-mail e senha) e no Humanize (nome e telefone).
+
+// DDDs que existem no Brasil.
+const DDDS = new Set(
+  ('11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 '
+    + '61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99').split(' '),
+);
 
 // E-mail no formato nome@dominio.algo (sem espaços).
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,53 +32,43 @@ export function numerosDoTelefone(valor) {
 }
 
 /**
- * Telefone com DDD: 10 números (fixo) ou 11 (celular), DDD sem zero na frente.
- * O back pede de 10 a 20 caracteres; o front pede o formato brasileiro para a equipe conseguir ligar.
+ * Telefone com DDD que existe: fixo com 8 números (começa com 2 a 5) ou celular com 9 (começa com 9).
+ * Mesma regra do back (whatsapp_service.py).
  * @param {string} valor
  * @returns {boolean}
  */
 export function telefoneValido(valor) {
-  return /^[1-9][1-9]\d{8,9}$/.test(numerosDoTelefone(valor));
+  const numeros = numerosDoTelefone(valor);
+  return DDDS.has(numeros.slice(0, 2)) && /^\d{2}(9\d{8}|[2-5]\d{7})$/.test(numeros);
 }
 
 /**
- * Só os números de um CPF. "123.456.789-09" → "12345678909"
- * @param {string} valor
- * @returns {string}
+ * Separa o telefone do resto da mensagem: "Maria, 31 98888-0000" → { telefone: '31 98888-0000', resto: 'Maria' }.
+ * @param {string} texto
+ * @returns {{ telefone: string, resto: string }} telefone vazio se não houver 8 números ou mais
  */
-export function numerosDoCpf(valor) {
-  return String(valor ?? '').replace(/\D/g, '');
+export function separarTelefone(texto) {
+  const achado = String(texto).match(/\+?\(?\d[\d\s().-]{6,}\d/);
+  if (!achado) return { telefone: '', resto: String(texto) };
+  const resto = String(texto).replace(achado[0], ' ').replace(/\b(e )?(o )?(meu )?(telefone|whatsapp|celular|n[uú]mero)( é(?=\s|$))?:?/gi, ' ');
+  return { telefone: achado[0], resto };
 }
 
 /**
- * CPF com 11 números e os dois dígitos verificadores certos (P12 da revisão, 15/12/2026).
- * Recusa números com todos os dígitos iguais (111.111.111-11), que passam na conta mas não existem.
- * @param {string} valor
- * @returns {boolean}
+ * Lê o nome numa resposta de chat: "Oi, meu nome é Maria Silva." → "Maria Silva".
+ * @param {string} texto
+ * @returns {string|null} null se não parecer um nome (só cumprimento, com números, pergunta ou frase longa)
  */
-export function cpfValido(valor) {
-  const numeros = numerosDoCpf(valor);
-  if (!/^\d{11}$/.test(numeros) || /^(\d)\1{10}$/.test(numeros)) return false;
-  const digito = (quantos) => {
-    let soma = 0;
-    for (let i = 0; i < quantos; i += 1) soma += Number(numeros[i]) * (quantos + 1 - i);
-    const resto = (soma * 10) % 11;
-    return resto === 10 ? 0 : resto;
-  };
-  return digito(9) === Number(numeros[9]) && digito(10) === Number(numeros[10]);
-}
-
-/**
- * Nome de 2 a 120 caracteres (regra do back).
- * @param {string} valor
- * @returns {'vazio'|'curto'|'longo'|null} o problema, ou null se estiver certo
- */
-export function problemaNoNome(valor) {
-  const nome = String(valor ?? '').trim();
-  if (!nome) return 'vazio';
-  if (nome.length < 2) return 'curto';
-  if (nome.length > 120) return 'longo';
-  return null;
+export function lerNome(texto) {
+  const nome = String(texto)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(oi|ol[áa]|bom dia|boa tarde|boa noite)(?=$|[\s,!.])[\s,!.]*/i, '')
+    .replace(/^((o )?meu nome (é|e)|(eu )?me chamo|pode me chamar de|aqui (é|e)( [oa])?|(eu )?sou( [oa])?)\s+/i, '')
+    .replace(/^[\s,.;:!-]+|[\s,.;:!-]+$/g, '');
+  const pareceNome = /^\p{L}[\p{L}\d\s.'’&-]*$/u.test(nome) && nome.split(' ').length <= 7;
+  const pareceFrase = /\b(preciso|quero|queria|gostaria|quanto|caixa)\b/i.test(nome);
+  return pareceNome && !pareceFrase && nome.length >= 2 && nome.length <= 120 ? nome : null;
 }
 
 /**

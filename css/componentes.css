@@ -2,7 +2,7 @@
    componentes.css – peças reaproveitadas em todas as telas
    Botões · chips · filtros · selos · cartões · formulários · alertas ·
    aviso flutuante · estados (carregando, vazio, erro) · faixa sob encomenda
-   Cores e medidas vêm de css/base.css (fonte: contexto/estetica.md).
+   Cores e medidas vêm de css/base.css.
    ========================================================================== */
 
 /* ---------- Ícones (desenhados em CSS, na cor do texto) ----------
@@ -162,7 +162,7 @@
 }
 
 /* ==========================================================================
-   Chips de aplicação (as 5 cores do estetica.md)
+   Chips de aplicação (5 cores)
    O nome da classe é o slug da aplicação no catalogo.json (chip-<slug>).
    Uso: <span class="chip chip-agua-pluvial-drenagem">Água pluvial e drenagem</span>
    ========================================================================== */
@@ -223,7 +223,7 @@
   transition: background .25s var(--suave), color .25s var(--suave), border-color .25s var(--suave);
 }
 
-/* Chip escondido (aplicação sem produto na categoria, T6 da revisão) */
+/* Chip escondido (aplicação sem produto na categoria) */
 .filtro[hidden] {
   display: none;
 }
@@ -313,7 +313,7 @@
 
 /* Selo da categoria (Início e catálogo): "Item em destaque", "Mais vendidos", "Novidades".
    Uso: <span class="selo selo-categoria">Mais vendidos</span>
-        <span class="selo selo-categoria selo-norma">Padrão COPASA</span>  (contorno; sem logo da COPASA, 15/12/2026) */
+        <span class="selo selo-categoria selo-norma">Padrão COPASA</span>  (contorno) */
 .selo-categoria {
   border-radius: var(--raio-p);
   background: var(--verde-cl);
@@ -364,7 +364,7 @@
   box-shadow: var(--sombra-cartao);
 }
 
-/* Cartão de produto clicável inteiro (J1 da revisão, 15/12/2026):
+/* Cartão de produto clicável inteiro:
    o link "Ver detalhes" (.cartao-link) cobre o cartão; a caixa "Comparar" fica por cima dele. */
 .cartao-produto {
   position: relative;
@@ -607,37 +607,13 @@ select.campo-entrada {
   cursor: pointer;
 }
 
-.marcar input,
-.aceite input {
+.marcar input {
   flex: none;
   width: 20px;
   height: 20px;
   margin: 0;
   accent-color: var(--verde);
   cursor: pointer;
-}
-
-/* Aceite (LGPD): caixa clara com a caixa de marcar e o texto */
-.aceite {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: var(--raio);
-  background: var(--papel);
-  color: var(--cimento);
-  font-size: 14px;
-  line-height: 1.5;
-  cursor: pointer;
-}
-
-.aceite input {
-  margin-top: 1px;
-}
-
-.aceite:has(input[aria-invalid="true"]) {
-  outline: 1px solid var(--erro);
-  background: var(--erro-fundo);
 }
 
 /* ==========================================================================
@@ -682,7 +658,7 @@ select.campo-entrada {
   gap: 2px;
 }
 
-/* Botão dentro do alerta (ex.: erro da IA no Humanize, T11 da revisão) */
+/* Botão dentro do alerta (ex.: erro da IA no Humanize) */
 .alerta-acao {
   justify-self: start;
   margin-top: 8px;

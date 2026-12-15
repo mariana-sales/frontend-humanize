@@ -1,6 +1,6 @@
 /* ==========================================================================
    assistente.css – Humanize (pages/assistente.html)
-   Só o que é desta página. Botões, campos, aceite e alertas vêm do
+   Só o que é desta página. Botões, campos e alertas vêm do
    componentes.css; .rotulo, .entra e .visualmente-oculto do base.css.
    ========================================================================== */
 
@@ -33,7 +33,7 @@
 
 .etapas {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   margin: 32px 0 28px;
   padding: 0;
@@ -110,6 +110,31 @@
   margin-top: 16px;
   color: var(--cimento2);
   font-size: 13px;
+}
+
+/* Contato informado + "Corrigir dados" (Conversa e Análise) */
+.humanize-dados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+  color: var(--cimento2);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.humanize-dados[hidden] {
+  display: none;
+}
+
+.humanize-dados strong {
+  color: var(--cimento);
+}
+
+.analise-corpo [data-alerta-analise]:not(:empty) {
+  margin-bottom: 18px;
 }
 
 /* ==========================================================================
@@ -347,23 +372,7 @@
 }
 
 /* ==========================================================================
-   3. Contato
-   ========================================================================== */
-
-.contato-cliente {
-  padding: 30px 28px;
-}
-
-.contato-cliente .formulario {
-  margin-top: 22px;
-}
-
-.contato-cliente [data-alerta-contato]:not(:empty) {
-  margin-top: 18px;
-}
-
-/* ==========================================================================
-   4. Enviado
+   3. Enviado
    ========================================================================== */
 
 .enviado {
@@ -512,7 +521,6 @@
 
   .analise-produto-texto,
   .analise-corpo,
-  .contato-cliente,
   .enviado {
     padding: 22px 18px;
   }

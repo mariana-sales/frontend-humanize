@@ -7,7 +7,10 @@ export const API_URL = 'http://localhost:8000/api';
 // Tempo máximo de espera de uma resposta da API (em milissegundos).
 export const TEMPO_LIMITE_MS = 30000;
 
-// Rotas da API (estado atual do back, ver contexto/tecnico.md).
+// O chat espera mais: o back pode tentar a IA duas vezes, com até 20 s cada.
+export const TEMPO_LIMITE_CHAT_MS = 50000;
+
+// Rotas da API (docs/CONTRATO_API.md do back).
 export const ROTAS_API = {
   catalogo: {
     aplicacoes: '/catalogo/aplicacoes',
@@ -16,7 +19,10 @@ export const ROTAS_API = {
     comparar: '/catalogo/comparar',
   },
   chat: {
-    mensagens: '/chat/mensagens',
+    sessoes: '/chat/sessoes',
+    contato: (id) => `/chat/sessoes/${encodeURIComponent(id)}/contato`,
+    mensagens: (id) => `/chat/sessoes/${encodeURIComponent(id)}/mensagens`,
+    encaminhar: (id) => `/chat/sessoes/${encodeURIComponent(id)}/encaminhar`,
   },
   solicitacoes: {
     criar: '/solicitacoes',
@@ -65,23 +71,20 @@ export const IMAGENS = {
   logo: pagina('assets/img/logo-ecocaixas.png'),
 };
 
-// Dados do catálogo guardados no próprio site.
-// PROVISÓRIO (decisão de 14/12/2026, opção B): o catálogo lê este arquivo enquanto o back
-// não devolve slug, aplicações, fotos e tamanhos (itens 4, 14, 22 e 23 do contexto/backend.md).
-// É uma cópia de contexto/catalogo.json: quando aquele arquivo mudar, copie de novo.
+// Dados de exemplo guardados no próprio site. Só são lidos com DADOS_DE_EXEMPLO = true (ver abaixo).
 export const DADOS = {
+  // Produtos do site e da gestão. São os produtos reais da empresa, usados quando o back não está ligado.
   catalogo: pagina('assets/dados/catalogo.json'),
-  // Só no modo de exemplo do painel (ver DADOS_DE_EXEMPLO abaixo).
+  // Solicitações do painel (pessoas e telefones fictícios).
   exemploSolicitacoes: pagina('assets/dados/exemplo-solicitacoes.json'),
-  // Só no modo de exemplo do Humanize (respostas prontas da IA, etapa 7).
+  // Respostas prontas do Humanize, no lugar da IA.
   exemploChat: pagina('assets/dados/exemplo-chat.json'),
 };
 
-// TEMPORÁRIO (decisão de 14/12/2026, etapa 10): modo de exemplo do painel, para ver as telas sem o back.
-// true  → o login mostra "Entrar com dados de exemplo", o painel lê assets/dados/exemplo-solicitacoes.json
-//         e mostra a faixa "Dados de exemplo"; o Humanize lê assets/dados/exemplo-chat.json no lugar da IA
-//         e simula o envio da solicitação (etapa 7);
-// false → tudo vai para a API de verdade.
-// No repositório fica false (decisão de 14/12/2026, opção B). Para ver o painel sem o back, troque para true
+// Modo de exemplo: um lugar só para escolher de onde vêm TODOS os dados do site.
+// true  → nada vai ao back. Produtos, solicitações e conversa vêm de assets/dados/; o login mostra
+//         "Entrar com dados de exemplo", o painel mostra a faixa "Dados de exemplo" e as mudanças são simuladas;
+// false → tudo vem do back (catálogo, Humanize, login, solicitações e gestão de produtos).
+// No repositório fica false. Para ver o site sem o back, troque para true
 // no seu computador e NÃO commite essa troca.
 export const DADOS_DE_EXEMPLO = false;

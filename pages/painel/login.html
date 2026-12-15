@@ -12,14 +12,59 @@
 
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/componentes.css">
+  <link rel="stylesheet" href="../../css/paginas/painel.css">
 
   <script type="module" src="../../js/paginas/painel-login.js"></script>
 </head>
 <body data-area="painel">
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-  <main id="conteudo" tabindex="-1">
-    <!-- Etapa 9: login do painel (faixa verde + cartão) -->
+  <main id="conteudo" class="login" tabindex="-1">
+    <!-- Faixa verde (só apresentação) -->
+    <div class="login-faixa fundo-escuro">
+      <p class="login-faixa-rotulo">ECOCAIXAS · Painel de atendimento</p>
+      <div class="login-faixa-meio">
+        <p class="login-frase">Os pedidos chegam organizados. A decisão é sua.</p>
+        <p class="login-faixa-texto">O Humanize monta o resumo; a equipe confere, marca o que é sob medida e continua pelo WhatsApp.</p>
+      </div>
+      <p class="login-faixa-pe">Acesso restrito à equipe da ECOCAIXAS.</p>
+    </div>
+
+    <!-- Cartão de login -->
+    <div class="login-lado">
+      <section class="login-cartao" aria-labelledby="login-titulo">
+        <a class="login-logo" href="../../index.html">
+          <img src="../../assets/img/logo-ecocaixas.png" alt="ECOCAIXAS – voltar ao site" width="194" height="57">
+        </a>
+        <h1 class="login-titulo" id="login-titulo">Entrar no painel</h1>
+        <p class="login-texto">Use o e-mail e a senha da equipe.</p>
+
+        <!-- Alertas: senha errada, sessão expirada, servidor fora -->
+        <div class="login-alerta" data-alerta></div>
+
+        <form class="formulario" data-login novalidate>
+          <div class="campo">
+            <label class="campo-rotulo" for="email">E-mail</label>
+            <input class="campo-entrada" id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email">
+            <p class="campo-erro" id="email-erro" hidden></p>
+          </div>
+
+          <div class="campo">
+            <label class="campo-rotulo" for="senha">Senha</label>
+            <div class="senha-caixa">
+              <input class="campo-entrada" id="senha" name="senha" type="password" autocomplete="current-password">
+              <button class="senha-mostrar" type="button" aria-controls="senha" data-mostrar-senha><span data-mostrar-rotulo>Mostrar</span><span class="visualmente-oculto"> senha</span></button>
+            </div>
+            <p class="campo-erro" id="senha-erro" hidden></p>
+          </div>
+
+          <button class="botao botao-primario botao-largo" type="submit" data-entrar>Entrar</button>
+        </form>
+
+        <p class="login-ajuda">Esqueceu a senha? Fale com o administrador do painel.</p>
+        <a class="link-seta login-voltar" href="../../index.html"><span class="seta" aria-hidden="true">←</span> Voltar ao site</a>
+      </section>
+    </div>
   </main>
 </body>
 </html>

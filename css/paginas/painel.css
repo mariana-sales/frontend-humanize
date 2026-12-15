@@ -1,0 +1,182 @@
+/* ==========================================================================
+   painel.css – páginas do painel (pages/painel/)
+   Etapa 9: login. O menu lateral (usado em todo o painel) entra na etapa 10
+   (decisão 8A de 14/12/2026: depende do nome do usuário, itens 17 e 24 do backend.md).
+   Botões, campos, erros e alertas vêm do componentes.css.
+   ========================================================================== */
+
+/* ==========================================================================
+   Login: faixa verde à esquerda + cartão à direita
+   ========================================================================== */
+
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ---------- Faixa verde ---------- */
+
+.login-faixa {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 48px;
+  background: var(--verde-esc);
+  color: var(--branco);
+}
+
+.login-faixa-rotulo {
+  color: var(--verde-txt-claro);
+  font: 600 13px/1.4 var(--fonte-texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.login-frase {
+  max-width: 440px;
+  font: 800 clamp(32px, 3.6vw, 44px)/1.08 var(--fonte-titulo);
+  letter-spacing: -.02em;
+}
+
+.login-faixa-texto {
+  max-width: 420px;
+  margin-top: 16px;
+  color: #D5E2D7;
+  font-size: 16px;
+}
+
+.login-faixa-pe {
+  color: #D5E2D7;
+  font-size: 13px;
+}
+
+/* ---------- Cartão ---------- */
+
+.login-lado {
+  display: grid;
+  place-items: center;
+  padding: 48px 32px;
+}
+
+.login-cartao {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--branco);
+  box-shadow: 0 24px 48px rgba(43, 47, 40, .10);
+}
+
+.login-logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  margin-bottom: 16px;
+  border-radius: var(--raio-p);
+}
+
+.login-logo img {
+  width: auto;
+  height: 44px;
+}
+
+.login-titulo {
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -.02em;
+}
+
+.login-texto {
+  margin-top: 6px;
+  color: var(--cimento2);
+  font-size: 15px;
+}
+
+/* Área do alerta: sem alerta não ocupa espaço */
+.login-alerta {
+  margin-top: 20px;
+}
+
+.login-alerta:empty {
+  display: none;
+}
+
+.login-cartao .formulario {
+  margin-top: 20px;
+}
+
+/* Senha com o botão "Mostrar" dentro do campo, à direita */
+.senha-caixa {
+  position: relative;
+}
+
+.senha-caixa .campo-entrada {
+  padding-right: 96px;
+}
+
+.senha-mostrar {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  min-width: 80px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--raio-p);
+  background: transparent;
+  color: var(--verde);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(-50%);
+}
+
+.senha-mostrar:hover {
+  background: var(--verde-cl);
+}
+
+.login-cartao .botao-largo {
+  margin-top: 4px;
+}
+
+.login-ajuda {
+  margin-top: 20px;
+  color: var(--cimento2);
+  font-size: 14px;
+}
+
+.login-voltar {
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   Celular: faixa verde em cima, cartão embaixo
+   ========================================================================== */
+
+@media (max-width: 860px) {
+  .login {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .login-faixa {
+    gap: 28px;
+    padding: 48px 24px 40px;
+  }
+
+  .login-lado {
+    padding: 48px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-lado {
+    padding: 48px 16px;
+  }
+
+  .login-cartao {
+    padding: 28px 24px;
+  }
+}

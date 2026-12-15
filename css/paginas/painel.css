@@ -1,8 +1,7 @@
 /* ==========================================================================
    painel.css – páginas do painel (pages/painel/)
-   Etapa 9: login. O menu lateral (usado em todo o painel) entra na etapa 10
-   (decisão 8A de 14/12/2026: depende do nome do usuário, itens 17 e 24 do backend.md).
-   Botões, campos, erros e alertas vêm do componentes.css.
+   Etapa 9: login. Etapa 10: layout com menu lateral (todo o painel), lista e tabela.
+   Botões, campos, filtros, selos, erros e alertas vêm do componentes.css.
    ========================================================================== */
 
 /* ==========================================================================
@@ -151,6 +150,34 @@
   margin-top: 6px;
 }
 
+/* TEMPORÁRIO (modo de exemplo): entrar sem o back */
+.login-exemplo {
+  display: grid;
+  gap: 4px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px dashed var(--linha-campo);
+  border-radius: var(--raio);
+  background: var(--papel);
+}
+
+.login-exemplo-titulo {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.login-exemplo-texto {
+  color: var(--cimento2);
+  font-size: 13px;
+}
+
+.login-exemplo-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 /* ==========================================================================
    Celular: faixa verde em cima, cartão embaixo
    ========================================================================== */
@@ -178,5 +205,383 @@
 
   .login-cartao {
     padding: 28px 24px;
+  }
+}
+
+/* ==========================================================================
+   Layout do painel: menu lateral + conteúdo
+   ========================================================================== */
+
+.painel {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ---------- Menu lateral ---------- */
+
+.painel-menu {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  height: 100vh;
+  padding: 20px 16px 22px;
+  border-right: 1px solid var(--linha);
+  background: var(--branco);
+}
+
+.painel-menu-topo {
+  padding-inline: 6px;
+}
+
+.painel-menu-logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  border-radius: var(--raio-p);
+}
+
+.painel-menu-logo img {
+  width: auto;
+  height: 40px;
+}
+
+.painel-menu-nome {
+  margin-top: 4px;
+  color: var(--cimento2);
+  font: 600 11px/1.4 var(--fonte-texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.painel-menu-nav {
+  flex: 1;
+}
+
+.painel-menu-lista {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.painel-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--alvo-toque);
+  padding: 8px 14px;
+  border-radius: var(--raio);
+  color: var(--cimento);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background .2s var(--suave);
+}
+
+.painel-menu-link:hover {
+  background: var(--papel);
+}
+
+.painel-menu-link[aria-current] {
+  background: var(--verde-cl);
+  color: var(--verde-esc);
+  font-weight: 600;
+}
+
+.painel-menu-link svg {
+  flex: none;
+}
+
+.painel-menu-rotulo {
+  flex: 1;
+}
+
+.painel-menu-marca {
+  color: var(--cimento2);
+  font-size: 12px;
+}
+
+.painel-menu-usuario {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 16px 6px 0;
+  border-top: 1px solid var(--linha);
+}
+
+.painel-menu-perfil {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* ---------- Conteúdo ---------- */
+
+.painel-conteudo {
+  padding: 36px 36px 48px;
+}
+
+/* TEMPORÁRIO (modo de exemplo): faixa no topo do conteúdo */
+.painel-faixa-exemplo {
+  margin-bottom: 24px;
+  padding: 10px 14px;
+  border: 1px dashed var(--status-atendimento-texto);
+  border-radius: var(--raio);
+  background: var(--status-atendimento-fundo);
+  color: var(--status-atendimento-texto);
+  font-size: 14px;
+}
+
+.painel-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px 32px;
+  margin-bottom: 20px;
+}
+
+.painel-titulo {
+  font-weight: 800;
+  font-size: clamp(28px, 3vw, 36px);
+  letter-spacing: -.02em;
+}
+
+.painel-subtitulo {
+  margin-top: 4px;
+  color: var(--cimento2);
+}
+
+.painel-cabeca .campo-entrada {
+  min-width: 170px;
+}
+
+.painel-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  margin-bottom: 20px;
+}
+
+.painel-filtros .marcar {
+  font-weight: 600;
+}
+
+/* ---------- Tabela ---------- */
+
+.tabela-caixa {
+  overflow-x: auto;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--branco);
+}
+
+.tabela {
+  width: 100%;
+  min-width: 760px; /* no celular a tabela rola dentro da caixa */
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.tabela th,
+.tabela td {
+  padding: 8px 16px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela thead th {
+  padding-block: 14px;
+  border-bottom: 2px solid var(--cimento);
+  background: var(--papel);
+  color: var(--cimento2);
+  font: 600 12px/1.4 var(--fonte-texto);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tabela tbody tr + tr td {
+  border-top: 1px solid var(--linha);
+}
+
+.tabela tbody tr:hover td {
+  background: #FBFAF7;
+}
+
+.linha-nova .tabela-cliente {
+  font-weight: 700;
+}
+
+.tabela-data {
+  color: var(--cimento2);
+  white-space: nowrap;
+}
+
+.tabela-sem-dado {
+  color: var(--cimento2);
+}
+
+.tabela-acao {
+  text-align: right;
+}
+
+.tabela .link-seta {
+  white-space: nowrap;
+}
+
+/* Caixa de escolha do status (lista): pílula com as cores do selo de status (estetica.md) */
+.status-escolha {
+  appearance: none;
+  min-height: 36px;
+  padding: 4px 32px 4px 12px;
+  border: 1px solid var(--linha-campo);
+  border-radius: var(--raio-pilula);
+  background: var(--branco) var(--icone-seta-baixo) right 10px center / 14px no-repeat;
+  color: var(--cimento);
+  font: 600 13px/1.4 var(--fonte-texto);
+  cursor: pointer;
+}
+
+.status-escolha[data-cor="novas"]       { background-color: var(--status-nova-fundo);        color: var(--status-nova-texto);        border-color: transparent; }
+.status-escolha[data-cor="atendimento"] { background-color: var(--status-atendimento-fundo); color: var(--status-atendimento-texto); border-color: transparent; }
+.status-escolha[data-cor="concluidas"]  { background-color: var(--status-concluida-fundo);   color: var(--status-concluida-texto);   border-color: transparent; }
+.status-escolha[data-cor="canceladas"]  { background-color: var(--status-cancelada-fundo);   color: var(--status-cancelada-texto);   border-color: transparent; }
+
+.status-escolha:hover {
+  border-color: var(--cimento2);
+}
+
+.status-escolha:disabled {
+  cursor: progress;
+  opacity: .7;
+}
+
+/* As opções da lista aberta ficam no padrão (fundo branco), legíveis em todo navegador */
+.status-escolha option {
+  background: var(--branco);
+  color: var(--cimento);
+}
+
+@media (pointer: coarse) {
+  .status-escolha {
+    min-height: var(--alvo-toque);
+  }
+}
+
+/* ---------- Rodapé da lista ---------- */
+
+.painel-pe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 20px;
+}
+
+.painel-pe-texto {
+  color: var(--cimento2);
+  font-size: 14px;
+}
+
+.painel-paginas {
+  display: flex;
+  gap: 8px;
+}
+
+.painel-pe[hidden],
+.painel-paginas[hidden],
+.painel-menu .contador[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Painel no celular: menu vira uma barra compacta no topo (decisão da etapa 10)
+   ========================================================================== */
+
+@media (max-width: 860px) {
+  .painel {
+    grid-template-columns: minmax(0, 1fr); /* sem o minmax, a tabela alargaria a página */
+  }
+
+  .painel-menu {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 16px;
+    height: auto;
+    padding: 12px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .painel-menu-topo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+  }
+
+  .painel-menu-logo img {
+    height: 34px;
+  }
+
+  .painel-menu-nome {
+    margin: 0;
+  }
+
+  .painel-menu-usuario {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .painel-menu-perfil {
+    color: var(--cimento2);
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .painel-menu-nav {
+    grid-column: 1 / -1;
+  }
+
+  .painel-menu-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .painel-menu-link {
+    padding: 6px 12px;
+  }
+
+  .painel-conteudo {
+    padding: 24px 16px 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Na barra estreita, o nome do painel some (o logo e o título da página bastam) */
+  .painel-menu-nome {
+    display: none;
+  }
+
+  .painel-cabeca .campo-em-linha {
+    width: 100%;
+  }
+
+  .painel-cabeca .campo-entrada {
+    flex: 1;
+    min-width: 0;
   }
 }

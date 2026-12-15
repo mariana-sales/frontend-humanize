@@ -12,14 +12,58 @@
 
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/componentes.css">
+  <link rel="stylesheet" href="../../css/paginas/painel.css">
 
   <script type="module" src="../../js/paginas/painel-solicitacoes.js"></script>
 </head>
 <body data-area="painel">
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-  <main id="conteudo" tabindex="-1">
-    <!-- Etapa 10: menu lateral + lista de solicitações -->
-  </main>
+  <div class="painel">
+    <aside class="painel-menu" data-menu-painel></aside>
+
+    <main id="conteudo" class="painel-conteudo" tabindex="-1">
+      <div class="painel-cabeca">
+        <div>
+          <h1 class="painel-titulo">Solicitações</h1>
+          <p class="painel-subtitulo">Pedidos organizados pelo Humanize.</p>
+        </div>
+        <div class="campo-em-linha">
+          <label class="campo-rotulo" for="ordem">Ordenar por</label>
+          <select class="campo-entrada" id="ordem" data-ordem>
+            <option value="recentes">Mais recentes</option>
+            <option value="antigas">Mais antigas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="painel-filtros">
+        <div class="filtros" role="group" aria-label="Status" data-filtros>
+          <button class="filtro" type="button" data-status="" aria-pressed="true">Todas<span data-conta></span></button>
+          <button class="filtro" type="button" data-status="novas" aria-pressed="false">Novas<span data-conta></span></button>
+          <button class="filtro" type="button" data-status="atendimento" aria-pressed="false">Em atendimento<span data-conta></span></button>
+          <button class="filtro" type="button" data-status="concluidas" aria-pressed="false">Concluídas<span data-conta></span></button>
+          <button class="filtro" type="button" data-status="canceladas" aria-pressed="false">Canceladas<span data-conta></span></button>
+        </div>
+        <label class="marcar">
+          <input type="checkbox" data-sob-medida>
+          Só sob medida
+        </label>
+      </div>
+
+      <!-- Contagem e mudanças da lista, para o leitor de tela -->
+      <p class="visualmente-oculto" role="status" data-anuncio></p>
+
+      <div data-lista></div>
+
+      <div class="painel-pe" data-pe hidden>
+        <p class="painel-pe-texto" data-mostrando></p>
+        <nav class="painel-paginas" aria-label="Páginas da lista">
+          <button class="botao botao-secundario botao-pequeno" type="button" data-anterior>Anterior</button>
+          <button class="botao botao-secundario botao-pequeno" type="button" data-proxima>Próxima</button>
+        </nav>
+      </div>
+    </main>
+  </div>
 </body>
 </html>

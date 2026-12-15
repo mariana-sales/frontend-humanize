@@ -7,7 +7,7 @@
 // O front só LÊ o conteúdo do token (perfil e validade) para decidir o que mostrar.
 // Quem confere a assinatura de verdade é o back, em toda chamada.
 
-import { PAGINAS } from '../config.js';
+import { PAGINAS, DADOS_DE_EXEMPLO } from '../config.js';
 
 const CHAVE_TOKEN = 'humanize.token';
 
@@ -79,6 +79,20 @@ export function obterSessao() {
   if (dados.exp * 1000 - MARGEM_MS <= Date.now()) return null;
   if (dados.perfil !== 'admin' && dados.perfil !== 'funcionario') return null;
   return { id: String(dados.sub ?? ''), perfil: dados.perfil };
+}
+
+/**
+ * TEMPORÁRIO (modo de exemplo, etapa 10): cria uma sessão de mentira para ver o painel sem o back.
+ * O "token" não tem assinatura: se chegar ao back, ele responde 401 e o painel volta ao login.
+ * Só funciona com DADOS_DE_EXEMPLO = true no config.js.
+ * @param {'admin'|'funcionario'} perfil
+ */
+export function entrarComExemplo(perfil) {
+  if (!DADOS_DE_EXEMPLO) return;
+  const parte = (objeto) =>
+    window.btoa(JSON.stringify(objeto)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const validade = Math.floor(Date.now() / 1000) + 60 * 60; // 60 min, como o back
+  salvarToken(`${parte({ alg: 'none' })}.${parte({ sub: '0', perfil, exp: validade, exemplo: true })}.exemplo`);
 }
 
 /** true se o usuário logado é administrador. */

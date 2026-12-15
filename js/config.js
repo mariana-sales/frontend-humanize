@@ -70,4 +70,14 @@ export const IMAGENS = {
 // É uma cópia de contexto/catalogo.json: quando aquele arquivo mudar, copie de novo.
 export const DADOS = {
   catalogo: pagina('assets/dados/catalogo.json'),
+  // Só no modo de exemplo do painel (ver DADOS_DE_EXEMPLO abaixo).
+  exemploSolicitacoes: pagina('assets/dados/exemplo-solicitacoes.json'),
 };
+
+// TEMPORÁRIO (decisão de 14/12/2026, etapa 10): modo de exemplo do painel, para ver as telas sem o back.
+// true  → o login mostra "Entrar com dados de exemplo", o painel lê assets/dados/exemplo-solicitacoes.json
+//         e mostra a faixa "Dados de exemplo";
+// false → tudo vai para a API de verdade.
+// No repositório fica false (decisão de 14/12/2026, opção B). Para ver o painel sem o back, troque para true
+// no seu computador e NÃO commite essa troca.
+export const DADOS_DE_EXEMPLO = false;

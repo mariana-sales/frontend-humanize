@@ -7,10 +7,12 @@
 //   - quem já tem sessão válida vai direto para a lista;
 //   - ?sessao=expirada mostra o aviso de sessão terminada;
 //   - 7A: botão "Mostrar senha".
+// Etapa 10: com DADOS_DE_EXEMPLO (config.js), aparece "Entrar com dados de exemplo" (temporário).
 
-import { PAGINAS } from '../config.js';
+import { PAGINAS, DADOS_DE_EXEMPLO } from '../config.js';
 import { entrar } from '../api/auth.js';
-import { obterSessao, obterToken, apagarSessao, salvarToken } from '../utils/sessao.js';
+import { obterSessao, obterToken, apagarSessao, salvarToken, entrarComExemplo } from '../utils/sessao.js';
+import { criar } from '../utils/dom.js';
 import { emailValido, marcarErro, limparErro } from '../utils/validar.js';
 import { mostrarAlerta, limparAlerta } from '../componentes/alerta.js';
 
@@ -50,6 +52,7 @@ function iniciar() {
   }
 
   prepararMostrarSenha(campoSenha);
+  if (DADOS_DE_EXEMPLO) mostrarEntradaDeExemplo(formulario);
 
   // Ao corrigir um campo, o erro dele some.
   for (const campo of [campoEmail, campoSenha]) {
@@ -185,4 +188,34 @@ function prepararMostrarSenha(campoSenha) {
     campoSenha.type = 'password';
     rotulo.textContent = 'Mostrar';
   });
+}
+
+/**
+ * TEMPORÁRIO (modo de exemplo): botões para entrar sem o back, como administrador ou funcionário.
+ * Aparece logo depois do formulário.
+ */
+function mostrarEntradaDeExemplo(formulario) {
+  const botao = (rotulo, perfil) => {
+    const elemento = criar('button', { classe: 'botao botao-secundario botao-pequeno', texto: rotulo, atributos: { type: 'button' } });
+    elemento.addEventListener('click', () => {
+      try {
+        entrarComExemplo(perfil);
+      } catch {
+        return; // armazenamento bloqueado: continua no login
+      }
+      window.location.replace(PAGINAS.painelSolicitacoes);
+    });
+    return elemento;
+  };
+
+  formulario.after(
+    criar('div', { classe: 'login-exemplo' }, [
+      criar('p', { classe: 'login-exemplo-titulo', texto: 'Entrar com dados de exemplo' }),
+      criar('p', { classe: 'login-exemplo-texto', texto: 'Modo temporário para ver o painel sem o back. Os dados são fictícios.' }),
+      criar('div', { classe: 'login-exemplo-botoes' }, [
+        botao('Como administrador', 'admin'),
+        botao('Como funcionário', 'funcionario'),
+      ]),
+    ]),
+  );
 }

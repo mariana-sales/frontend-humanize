@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/paginas/sobre.css">
 
   <script type="module" src="../js/componentes/cabecalho.js"></script>
   <script type="module" src="../js/componentes/rodape.js"></script>
@@ -22,7 +23,153 @@
   <header class="topo" data-cabecalho></header>
 
   <main id="conteudo" tabindex="-1">
-    <!-- Etapa 8: página Sobre -->
+    <!-- Conteúdo fixo no front, só com fatos de contexto/projeto.md e contexto/catalogo.md.
+         Decisões da etapa 8 (14/12/2026): ver contexto/planejamento.md. -->
+
+    <!-- ===================== Topo + valores ===================== -->
+    <section class="sobre-topo" aria-labelledby="sobre-titulo">
+      <div class="container">
+        <div class="sobre-topo-conteudo">
+          <div class="sobre-topo-texto">
+            <p class="rotulo entra" style="--i:0">Sobre a empresa</p>
+            <h1 class="sobre-titulo entra" id="sobre-titulo" style="--i:1">Pré-moldados de concreto desde 2008.</h1>
+            <p class="sobre-lead entra" style="--i:2">A ECOCAIXAS fabrica peças em concreto armado em Sabará (MG), com produtos de linha e peças sob encomenda.</p>
+            <div class="sobre-acoes entra" style="--i:3">
+              <a class="botao botao-primario" href="produtos.html">Ver produtos <span class="seta" aria-hidden="true">→</span></a>
+              <a class="botao botao-secundario" href="assistente.html">Fale com o Humanize</a>
+            </div>
+          </div>
+
+          <!-- Foto da fábrica (decisão 1C): o espaço fica pronto, liso e sem texto, até a foto chegar.
+               Quando chegar: trocar o <div class="sobre-foto-vazia"> por
+               <img src="../assets/img/fabrica.jpg" alt="Fábrica da ECOCAIXAS em Sabará (MG)" width="…" height="…">
+               e tirar o aria-hidden do <figure>. -->
+          <figure class="sobre-foto entra" style="--i:2" aria-hidden="true">
+            <div class="sobre-foto-vazia"></div>
+            <figcaption class="sobre-selo"><strong>2008</strong><span>Sabará (MG)</span></figcaption>
+          </figure>
+        </div>
+
+        <h2 class="visualmente-oculto">O que a ECOCAIXAS oferece</h2>
+        <ul class="valores revela">
+          <li>
+            <h3 class="valor-titulo">Concreto armado</h3>
+            <p>Caixas de passagem com caimento no fundo, que direciona a água e os rejeitos para a saída.</p>
+          </li>
+          <li>
+            <h3 class="valor-titulo">Dentro das normas</h3>
+            <p>Caixas de gordura conforme COPASA e NBR 8160.</p>
+          </li>
+          <li>
+            <h3 class="valor-titulo">Sob encomenda</h3>
+            <p>Peças feitas para a necessidade de cada obra.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== Como funciona um pedido sob encomenda =====================
+         Decisão 5C: só o que está confirmado (projeto.md). Sem etapas internas da fábrica
+         (medição, prazos) até a empresa confirmar. -->
+    <section class="secao sobre-pedido" aria-labelledby="pedido-titulo">
+      <div class="container">
+        <div class="revela">
+          <p class="rotulo">Sob encomenda</p>
+          <h2 class="secao-titulo" id="pedido-titulo">Como funciona um pedido sob encomenda</h2>
+        </div>
+        <ol class="pedido-passos revela">
+          <li class="cartao">
+            <div class="cartao-corpo">
+              <span class="passo-numero" aria-hidden="true">1</span>
+              <h3 class="cartao-titulo">Você conta a necessidade</h3>
+              <p class="cartao-texto">Pelo Humanize ou pelos nossos telefones.</p>
+            </div>
+          </li>
+          <li class="cartao">
+            <div class="cartao-corpo">
+              <span class="passo-numero" aria-hidden="true">2</span>
+              <h3 class="cartao-titulo">A equipe confere</h3>
+              <p class="cartao-texto">Um vendedor da ECOCAIXAS confere o pedido e continua o atendimento com você.</p>
+            </div>
+          </li>
+          <li class="cartao">
+            <div class="cartao-corpo">
+              <span class="passo-numero" aria-hidden="true">3</span>
+              <h3 class="cartao-titulo">A peça é fabricada</h3>
+              <p class="cartao-texto">Feita sob encomenda, em concreto armado, na fábrica em Sabará (MG).</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== Nossos rios agradecem (6A) =====================
+         Texto a partir do texto oficial das caixas sifonadas (catalogo.md). -->
+    <section class="secao sobre-rios" aria-labelledby="rios-titulo">
+      <div class="container sobre-rios-conteudo">
+        <div class="revela">
+          <p class="rotulo">Nossos rios agradecem</p>
+          <h2 class="secao-titulo" id="rios-titulo">Peças que cuidam do que vai para a rede.</h2>
+          <p class="secao-texto">A caixa sifonada retém resíduos sólidos e separa a gordura da água. Assim evita entupimentos na rede de esgoto, facilita o tratamento da água e ajuda a preservar rios e mananciais.</p>
+        </div>
+        <ul class="rios-fotos revela">
+          <li>
+            <a class="rios-foto" href="produto.html?produto=caixa-sifonada-63">
+              <img src="../assets/img/produtos/caixas-sifonadas/caixa-sifonada-63.png" alt="" width="647" height="701" loading="lazy">
+              <span class="visualmente-oculto">Caixa sifonada 63 litros</span>
+            </a>
+          </li>
+          <li>
+            <a class="rios-foto" href="produto.html?produto=caixa-passagem-esgoto">
+              <img src="../assets/img/produtos/caixas-passagem/caixa-passagem-esgoto-1.jpg" alt="" width="1094" height="739" loading="lazy">
+              <span class="visualmente-oculto">Caixa de passagem para esgoto</span>
+            </a>
+          </li>
+          <li>
+            <a class="rios-foto" href="produto.html?produto=canaleta-u">
+              <img src="../assets/img/produtos/diversos/canaleta-u.png" alt="" width="1098" height="667" loading="lazy">
+              <span class="visualmente-oculto">Canaleta em U</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== Contato com mapa (7B: mapa do Google embutido) ===================== -->
+    <section class="contato fundo-escuro" aria-labelledby="contato-titulo">
+      <h2 class="visualmente-oculto" id="contato-titulo">Contato</h2>
+      <div class="container contato-conteudo sobre-contato">
+        <address class="contato-chamada revela">
+          <p class="rotulo">Fale com a gente</p>
+          <div class="contato-bloco">
+            <p class="contato-rotulo">Telefones</p>
+            <p class="contato-telefones">
+              <a href="tel:+553136714912">(31) 3671-4912</a>
+              <a href="tel:+5531988953637">(31) 98895-3637</a>
+              <a href="tel:+553130980243">(31) 3098-0243</a>
+            </p>
+          </div>
+          <div class="contato-bloco">
+            <p class="contato-rotulo">E-mail</p>
+            <p><a href="mailto:ecocaixas@yahoo.com.br">ecocaixas@yahoo.com.br</a></p>
+          </div>
+          <a class="botao botao-claro" href="assistente.html">Fale com o Humanize <span class="seta" aria-hidden="true">→</span></a>
+        </address>
+
+        <address class="contato-fabrica revela">
+          <p class="rotulo">Onde estamos</p>
+          <p class="sobre-endereco">Rua José Barnabé das Chagas, 200<br>Distrito Industrial Arraial Velho<br>Sabará (MG) · CEP 34525-620</p>
+          <div class="sobre-mapa">
+            <iframe
+              src="https://www.google.com/maps?q=Rua%20Jos%C3%A9%20Barnab%C3%A9%20das%20Chagas%2C%20200%2C%20Sabar%C3%A1%20-%20MG%2C%2034525-620&amp;output=embed"
+              title="Mapa: ECOCAIXAS, Rua José Barnabé das Chagas, 200, Sabará (MG)"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+          <a class="sobre-mapa-link" href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Jos%C3%A9%20Barnab%C3%A9%20das%20Chagas%2C%20200%2C%20Sabar%C3%A1%20-%20MG" target="_blank" rel="noopener">Abrir no mapa<span class="visualmente-oculto"> (abre o Google Maps em outra aba)</span> <span aria-hidden="true">→</span></a>
+        </address>
+      </div>
+    </section>
   </main>
 
   <footer class="carimbo" data-rodape></footer>

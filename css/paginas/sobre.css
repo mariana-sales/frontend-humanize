@@ -1,0 +1,296 @@
+/* ==========================================================================
+   sobre.css – página Sobre (pages/sobre.html)
+   Só o que é desta página. Seções, número de passo e contato verde vêm do
+   layout.css; botões e cartões do componentes.css; .entra e .revela do base.css.
+   ========================================================================== */
+
+/* ==========================================================================
+   Topo + valores
+   ========================================================================== */
+
+.sobre-topo {
+  border-bottom: 1px solid var(--linha);
+}
+
+.sobre-topo-conteudo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: center;
+  padding-block: 56px 64px;
+}
+
+.sobre-titulo {
+  margin: 16px 0 22px;
+  font-weight: 800;
+  font-size: clamp(38px, 4.6vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -.025em;
+}
+
+.sobre-lead {
+  max-width: 540px;
+  margin-bottom: 30px;
+  color: var(--cimento2);
+  font-size: 18px;
+}
+
+.sobre-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Foto da fábrica: área 4:3. Sem foto, um quadro liso cor de cimento claro (decisão 1C). */
+.sobre-foto {
+  position: relative;
+  margin-bottom: 20px; /* espaço para o selo que sai da foto */
+}
+
+.sobre-foto-vazia,
+.sobre-foto img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--raio-g);
+  background: #D6D2C6;
+  object-fit: cover;
+}
+
+/* Selo "2008": caixa escura que sai da borda de baixo da foto, à esquerda */
+.sobre-selo {
+  position: absolute;
+  left: -12px;
+  bottom: -20px;
+  display: grid;
+  padding: 12px 18px 14px;
+  border-radius: var(--raio-p);
+  background: var(--cimento);
+  color: var(--branco);
+}
+
+.sobre-selo strong {
+  font: 800 34px/1.05 var(--fonte-titulo);
+  letter-spacing: -.02em;
+}
+
+.sobre-selo span {
+  margin-top: 4px;
+  font: 600 12px/1.4 var(--fonte-texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* Valores: 3 colunas com uma linha escura em cima */
+.valores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+  padding: 16px 0 72px;
+  list-style: none;
+}
+
+.valores li {
+  padding-top: 20px;
+  border-top: 2px solid var(--cimento);
+}
+
+.valor-titulo {
+  margin-bottom: 6px;
+  font: 700 20px/1.3 var(--fonte-titulo);
+}
+
+.valores p {
+  color: var(--cimento2);
+  font-size: 15px;
+}
+
+/* ==========================================================================
+   Como funciona um pedido sob encomenda
+   ========================================================================== */
+
+.sobre-pedido {
+  border-bottom: 1px solid var(--linha);
+  background: var(--papel);
+}
+
+.pedido-passos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pedido-passos .cartao-corpo {
+  gap: 8px;
+  padding: 22px 22px 24px;
+}
+
+.pedido-passos .passo-numero {
+  margin-bottom: 8px;
+}
+
+/* ==========================================================================
+   Nossos rios agradecem
+   ========================================================================== */
+
+.sobre-rios-conteudo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.rios-fotos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rios-foto {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--branco);
+  transition: transform .3s var(--suave), border-color .25s var(--suave);
+}
+
+.rios-foto:hover {
+  transform: translateY(-2px);
+  border-color: var(--verde);
+}
+
+.rios-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   Contato com mapa (base no layout.css)
+   ========================================================================== */
+
+/* Como no canvas da Sobre: sem a linha entre as colunas, telefones um por linha */
+.sobre-contato .contato-chamada {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  border-right: 0;
+}
+
+.sobre-contato .contato-bloco {
+  align-self: stretch;
+}
+
+.sobre-contato .contato-telefones {
+  flex-direction: column;
+}
+
+.sobre-endereco {
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.sobre-mapa {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: var(--raio-g);
+  background: var(--verde-esc);
+}
+
+.sobre-mapa iframe {
+  display: block;
+  width: 100%;
+  height: 280px;
+  border: 0;
+}
+
+.sobre-mapa-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--alvo-toque);
+  color: var(--branco);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.sobre-mapa-link:hover {
+  color: var(--verde-txt-claro);
+}
+
+/* ==========================================================================
+   Telas menores
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .sobre-topo-conteudo,
+  .sobre-rios-conteudo {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .sobre-foto {
+    margin-left: 12px; /* o selo sai 12 px para a esquerda: não pode passar da margem */
+  }
+
+  /* Como no canvas do celular: sem linha entre "Fale com a gente" e "Onde estamos" */
+  .sobre-contato .contato-chamada {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .sobre-topo-conteudo {
+    padding-block: 40px 48px;
+  }
+
+  .valores,
+  .pedido-passos {
+    grid-template-columns: 1fr;
+  }
+
+  .valores {
+    gap: 24px;
+    padding-bottom: 56px;
+  }
+
+  .rios-fotos {
+    gap: 10px;
+  }
+
+  .rios-foto img {
+    padding: 8px;
+  }
+
+  .sobre-selo strong {
+    font-size: 28px;
+  }
+
+  .sobre-mapa iframe {
+    height: 240px;
+  }
+}
+
+/* ==========================================================================
+   Movimento reduzido: as fotos dos rios não sobem
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .rios-foto:hover {
+    transform: none;
+  }
+}

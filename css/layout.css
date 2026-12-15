@@ -1,5 +1,6 @@
 /* ==========================================================================
-   layout.css – cabeçalho, rodapé (carimbo de prancha) e grades
+   layout.css – cabeçalho, rodapé (carimbo de prancha), grades, seções,
+   número de passo e contato verde (comuns à Início e à Sobre)
    O conteúdo do cabeçalho e do rodapé é montado por
    js/componentes/cabecalho.js e js/componentes/rodape.js.
    ========================================================================== */
@@ -257,4 +258,168 @@
 @media (max-width: 720px) {
   .grade-2,
   .grade-3 { grid-template-columns: 1fr; }
+}
+
+/* ---------- Seções e cabeças de seção (Início e Sobre) ---------- */
+
+.secao {
+  padding-block: 96px;
+}
+
+.secao-sem-topo {
+  padding-top: 0;
+}
+
+.secao-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 40px;
+  margin-bottom: 40px;
+}
+
+.secao-titulo {
+  max-width: 720px;
+  margin: 10px 0;
+  font-weight: 800;
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.1;
+}
+
+.secao-texto {
+  max-width: 620px;
+  color: var(--cimento2);
+  font-size: 17px;
+}
+
+/* Número de passo: círculo verde ("Como pedir" e "Como funciona um pedido sob encomenda") */
+.passo-numero {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--verde);
+  color: var(--branco);
+  font: 700 14px var(--fonte-texto);
+}
+
+/* ---------- Contato (verde): Início e Sobre ---------- */
+
+.contato {
+  background: var(--verde) var(--textura-grao);
+  color: var(--branco);
+}
+
+.contato .rotulo {
+  color: var(--verde-txt-claro);
+}
+
+.contato-conteudo {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+}
+
+.contato-chamada {
+  padding: 80px 48px 80px 0;
+  border-right: 1px solid rgba(255, 255, 255, .2);
+}
+
+.contato-titulo {
+  margin: 12px 0 16px;
+  color: var(--branco);
+  font-weight: 800;
+  font-size: clamp(32px, 3.4vw, 42px);
+  line-height: 1.1;
+}
+
+.contato-chamada > p:not(.rotulo) {
+  max-width: 460px;
+  margin-bottom: 28px;
+  color: #D5E2D7;
+}
+
+.contato-fabrica {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 80px 0 80px 48px;
+}
+
+.contato-bloco {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .2);
+  font-size: 17px;
+}
+
+.contato-bloco:last-child {
+  border-bottom: 0;
+}
+
+.contato-rotulo {
+  color: var(--verde-txt-claro);
+  font: 600 12px/1.4 var(--fonte-texto);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+/* Só os links de endereço, telefone e e-mail (o botão "Começar conversa" mantém as cores do .botao-claro) */
+.contato-bloco a {
+  color: var(--branco);
+  text-decoration: none;
+}
+
+.contato-bloco a:hover {
+  text-decoration: underline;
+}
+
+.contato-telefones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.contato-bloco .contato-mapa {
+  justify-self: start;
+  margin-top: 6px;
+  font-size: 15px;
+  text-decoration: underline;
+}
+
+/* Toque: links de contato com área mínima de 44 px */
+@media (pointer: coarse) {
+  .contato-bloco a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alvo-toque);
+  }
+}
+
+@media (max-width: 960px) {
+  .contato-conteudo {
+    grid-template-columns: 1fr;
+  }
+
+  .contato-chamada {
+    padding: 64px 0 32px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .2);
+  }
+
+  .contato-fabrica {
+    padding: 32px 0 64px;
+  }
+}
+
+@media (max-width: 720px) {
+  .secao {
+    padding-block: 64px;
+  }
+
+  .secao-cabeca {
+    margin-bottom: 28px;
+  }
 }

@@ -1,0 +1,38 @@
+{
+  "_aviso": "TEMPORÁRIO: respostas fictícias do Humanize, só para ver as telas sem o back (DADOS_DE_EXEMPLO no js/config.js). Formato igual ao de POST /chat/mensagens. A conversa segue o exemplo do canvas e da Início. Sai na revisão final.",
+  "respostas": [
+    {
+      "resposta": "Entendi. Você já tem uma medida aproximada? E vão passar carros por cima da tampa?",
+      "triagem": {
+        "necessidade": "Água da chuva na garagem",
+        "produto_interesse": null,
+        "medidas_informadas": null,
+        "sob_medida": null,
+        "informacoes_pendentes": ["Medida aproximada", "Passagem de carros sobre a tampa"],
+        "encaminhar_funcionario": false
+      }
+    },
+    {
+      "resposta": "Obrigado! Com isso a equipe já consegue começar. Se quiser, conte mais algum detalhe da obra. Quando terminar, use \"Encerrar conversa\" para ver o resumo.",
+      "triagem": {
+        "necessidade": "Água da chuva na garagem, com passagem de carros sobre a tampa",
+        "produto_interesse": "Caixa de passagem para água pluvial",
+        "medidas_informadas": "cerca de 40 cm",
+        "sob_medida": null,
+        "informacoes_pendentes": ["Profundidade da tubulação", "Tipo de tampa para tráfego", "Quantidade de peças"],
+        "encaminhar_funcionario": true
+      }
+    },
+    {
+      "resposta": "Anotado. A equipe vai conferir esse ponto também. Quando terminar, use \"Encerrar conversa\" para ver o resumo.",
+      "triagem": {
+        "necessidade": "Água da chuva na garagem, com passagem de carros sobre a tampa",
+        "produto_interesse": "Caixa de passagem para água pluvial",
+        "medidas_informadas": "cerca de 40 cm",
+        "sob_medida": null,
+        "informacoes_pendentes": ["Profundidade da tubulação", "Tipo de tampa para tráfego", "Quantidade de peças"],
+        "encaminhar_funcionario": true
+      }
+    }
+  ]
+}

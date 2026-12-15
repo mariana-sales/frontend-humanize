@@ -1,4 +1,5 @@
-// Solicitações (painel).
+// Solicitações: criação no fim do Humanize (público) e consulta no painel.
+// POST /api/solicitacoes          → cria (ver criarSolicitacao).
 // GET /api/solicitacoes (JWT)      → hoje devolve, por item: id, nome_cliente, telefone, status, criado_em.
 // GET /api/solicitacoes/{id} (JWT) → hoje devolve a linha da tabela solicitacoes: id, nome_cliente, telefone,
 //                                    email, mensagem_inicial, status, consentimento_dados, criado_em, atualizado_em.
@@ -157,6 +158,39 @@ function lerLinkWhatsapp(valor) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Cria a solicitação no fim do Humanize (público, sem login: decisão P1-A).
+ * POST /solicitacoes recebe hoje: nome_cliente (2–120), telefone (10–20), email (opcional),
+ * mensagem_inicial (5–3000) e consentimento_dados.
+ *
+ * @param {object} dados
+ * @param {string} dados.nome
+ * @param {string} dados.telefone        só os números, com DDD
+ * @param {string} dados.mensagem        resumo da triagem montado pela página (item 18 do backend.md)
+ * @param {boolean} dados.aceite
+ * @param {object|null} [dados.triagem]  triagem como veio do chat
+ * @returns {Promise<void>}
+ * @throws {ErroApi} 422 VALIDACAO com os campos nome_cliente, telefone, mensagem_inicial ou consentimento_dados
+ */
+export async function criarSolicitacao({ nome, telefone, mensagem, aceite, triagem = null }) {
+  const corpo = {
+    nome_cliente: nome,
+    telefone,
+    mensagem_inicial: mensagem,
+    consentimento_dados: aceite,
+  };
+  // A DISCUTIR COM O BACK (item 2 do backend.md): nada grava o relatório da IA. Até combinar,
+  // a triagem vai junto como campo extra; hoje o back ignora campos que não conhece.
+  if (triagem) corpo.triagem = triagem;
+
+  if (DADOS_DE_EXEMPLO) {
+    // Modo de exemplo: não grava nada, só simula o tempo de envio.
+    await new Promise((pronto) => setTimeout(pronto, 700));
+    return;
+  }
+  await requisitar(ROTAS_API.solicitacoes.criar, { metodo: 'POST', corpo });
 }
 
 const NAO_DISPONIVEL = (oque) =>

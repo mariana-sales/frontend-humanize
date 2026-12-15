@@ -1,0 +1,546 @@
+/* ==========================================================================
+   assistente.css – Humanize (pages/assistente.html)
+   Só o que é desta página. Botões, campos, aceite e alertas vêm do
+   componentes.css; .rotulo, .entra e .visualmente-oculto do base.css.
+   ========================================================================== */
+
+.humanize {
+  padding-block: 56px 80px;
+}
+
+/* ---------- Topo: rótulo, título e subtítulo (mudam por etapa) ---------- */
+
+.humanize-titulo {
+  max-width: 780px;
+  margin: 14px 0 16px;
+  font-weight: 800;
+  font-size: clamp(36px, 4.6vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -.025em;
+}
+
+.humanize-titulo:focus {
+  outline: none; /* recebe foco só para o leitor de tela anunciar a etapa nova */
+}
+
+.humanize-lead {
+  max-width: 720px;
+  color: var(--cimento2);
+  font-size: 18px;
+}
+
+/* ---------- Indicador de etapas ---------- */
+
+.etapas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 32px 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.etapas li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 4px solid var(--linha);
+  color: var(--cimento2);
+  font-size: 15px;
+}
+
+.etapas li[aria-current="step"] {
+  border-top-color: var(--cimento);
+  color: var(--cimento);
+  font-weight: 700;
+}
+
+.etapas li.etapa-feita {
+  border-top-color: var(--verde);
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.etapas li.etapa-feita::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--icone-check) center / contain no-repeat;
+  mask: var(--icone-check) center / contain no-repeat;
+}
+
+/* ---------- Grade: conteúdo da etapa + lateral verde ---------- */
+
+.humanize-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  gap: 28px;
+  align-items: start;
+}
+
+.humanize-cartao {
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--branco);
+  box-shadow: var(--sombra-cartao);
+}
+
+.humanize-cartao-titulo {
+  font: 700 26px/1.2 var(--fonte-titulo);
+  letter-spacing: -.01em;
+}
+
+.humanize-cartao-texto {
+  margin-top: 6px;
+  color: var(--cimento2);
+}
+
+.humanize-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.humanize-nota {
+  margin-top: 16px;
+  color: var(--cimento2);
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   1. Conversa
+   ========================================================================== */
+
+.chat-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--linha);
+  font-size: 16px;
+}
+
+.chat-ponto {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--verde);
+  animation: pulso-verde 2.2s infinite;
+}
+
+@keyframes pulso-verde {
+  0%        { box-shadow: 0 0 0 0 rgba(36, 83, 59, .5); }
+  70%, 100% { box-shadow: 0 0 0 7px rgba(36, 83, 59, 0); }
+}
+
+.chat-selo {
+  margin-left: auto;
+  color: var(--cimento2);
+  font-size: 13px;
+}
+
+/* A conversa rola dentro da caixa; o campo de mensagem fica sempre à vista. */
+.chat-mensagens {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 220px;
+  max-height: min(480px, 60vh);
+  margin: 0;
+  padding: 22px;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.chat-mensagens:focus-visible {
+  outline: 2px solid var(--verde);
+  outline-offset: -4px;
+}
+
+.balao {
+  max-width: 84%;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.55;
+  white-space: pre-line;     /* respeita as quebras de linha da mensagem */
+  overflow-wrap: anywhere;   /* palavra ou link longo não estoura o balão */
+}
+
+.balao-cliente {
+  align-self: flex-end;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--verde);
+  color: var(--branco);
+}
+
+.balao-ia {
+  align-self: flex-start;
+  border: 1px solid var(--linha);
+  border-radius: 12px 12px 12px 4px;
+  background: var(--papel);
+}
+
+.digitando {
+  display: flex;
+  align-self: flex-start;
+  gap: 5px;
+  padding: 14px 16px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel);
+}
+
+.digitando i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cimento2);
+  animation: digita 1s infinite;
+}
+
+.digitando i:nth-child(3) { animation-delay: .15s; }
+.digitando i:nth-child(4) { animation-delay: .3s; }
+
+@keyframes digita {
+  50% { opacity: .25; transform: translateY(-3px); }
+}
+
+.chat-envio {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px 22px;
+  border-top: 1px solid var(--linha);
+  background: var(--papel);
+}
+
+.chat-envio textarea.campo-entrada {
+  min-height: 88px;
+}
+
+.chat-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chat-contador {
+  color: var(--cimento2);
+  font-size: 13px;
+}
+
+.chat-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* Botão com cara de link ("Prefiro falar direto com a equipe") */
+.botao-link {
+  min-height: var(--alvo-toque);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--verde);
+  font: 600 15px/1.4 var(--fonte-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.botao-link:hover {
+  color: var(--verde-esc);
+  text-decoration-thickness: 2px;
+}
+
+.botao-link:disabled {
+  color: var(--cimento2);
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   2. Análise
+   ========================================================================== */
+
+.analise-produto {
+  display: grid;
+  grid-template-columns: minmax(200px, 320px) 1fr;
+  border-bottom: 1px solid var(--linha);
+}
+
+.analise-produto[hidden] {
+  display: none;
+}
+
+.analise-foto {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  padding: 20px;
+  background: var(--branco);
+}
+
+.analise-foto img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+}
+
+.analise-foto .foto-vazia {
+  width: 100%;
+  min-height: 180px;
+}
+
+.analise-produto-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 28px;
+  background: var(--papel);
+}
+
+.analise-produto-nome {
+  font: 700 26px/1.2 var(--fonte-titulo);
+  letter-spacing: -.01em;
+}
+
+.analise-produto-descricao {
+  color: var(--cimento2);
+}
+
+.analise-corpo {
+  padding: 28px;
+}
+
+.analise-colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.analise-rotulo {
+  margin-bottom: 12px;
+  color: var(--cimento2);
+  font: 600 13px/1.4 var(--fonte-texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.analise-lista {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analise-lista li {
+  position: relative;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.analise-lista li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .6em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--verde);
+}
+
+/* Pendente: bolinha só com contorno (o verde-limão é só da logo) */
+.analise-lista-pendente li::before {
+  border: 1.5px solid var(--verde);
+  background: var(--branco);
+}
+
+/* ==========================================================================
+   3. Contato
+   ========================================================================== */
+
+.contato-cliente {
+  padding: 30px 28px;
+}
+
+.contato-cliente .formulario {
+  margin-top: 22px;
+}
+
+.contato-cliente [data-alerta-contato]:not(:empty) {
+  margin-top: 18px;
+}
+
+/* ==========================================================================
+   4. Enviado
+   ========================================================================== */
+
+.enviado {
+  padding: 32px;
+}
+
+.enviado-check {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: var(--verde-cl);
+}
+
+.enviado-check::before {
+  content: "";
+  width: 26px;
+  height: 26px;
+  background: var(--verde);
+  -webkit-mask: var(--icone-check) center / contain no-repeat;
+  mask: var(--icone-check) center / contain no-repeat;
+}
+
+.enviado .humanize-cartao-texto {
+  margin-top: 12px;
+}
+
+.enviado-resumo {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--cimento);
+  border-radius: var(--raio);
+  overflow-wrap: anywhere;
+}
+
+.enviado-resumo-rotulo {
+  margin-bottom: 4px;
+  color: var(--cimento2);
+  font: 600 12px/1.4 var(--fonte-texto);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.enviado .humanize-acoes {
+  margin-top: 24px;
+}
+
+/* ==========================================================================
+   Lateral verde: "Tecnologia com validação humana"
+   ========================================================================== */
+
+.humanize-lado {
+  padding: 26px 24px;
+  border-radius: var(--raio-g);
+  background: var(--verde);
+  color: var(--branco);
+}
+
+.humanize-lado-rotulo {
+  color: var(--verde-txt-claro);
+  font: 600 13px/1.4 var(--fonte-texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.humanize-lado-titulo {
+  margin: 8px 0 18px;
+  color: var(--branco);
+  font: 700 24px/1.2 var(--fonte-titulo);
+  letter-spacing: -.01em;
+}
+
+.humanize-lado-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.humanize-lado-lista li {
+  padding-block: 16px;
+  border-top: 1px solid rgba(255, 255, 255, .22);
+}
+
+.humanize-lado-lista h3 {
+  margin-bottom: 4px;
+  color: var(--branco);
+  font: 700 16px/1.4 var(--fonte-texto);
+}
+
+.humanize-lado-lista p,
+.humanize-lado-nota {
+  color: rgba(255, 255, 255, .88);
+  font-size: 14px;
+}
+
+.humanize-lado-nota {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   Telas menores
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .humanize-grade {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .humanize {
+    padding-block: 36px 56px;
+  }
+
+  .etapas {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 14px;
+  }
+
+  .chat-cabeca,
+  .chat-mensagens {
+    padding-inline: 16px;
+  }
+
+  .chat-envio {
+    padding-inline: 16px;
+  }
+
+  .balao {
+    max-width: 92%;
+  }
+
+  .chat-pe,
+  .chat-acoes {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .analise-produto,
+  .analise-colunas {
+    grid-template-columns: 1fr;
+  }
+
+  .analise-produto-texto,
+  .analise-corpo,
+  .contato-cliente,
+  .enviado {
+    padding: 22px 18px;
+  }
+
+  .humanize-acoes .botao {
+    width: 100%;
+  }
+}

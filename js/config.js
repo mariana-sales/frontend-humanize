@@ -19,6 +19,7 @@ export const ROTAS_API = {
     mensagens: '/chat/mensagens',
   },
   solicitacoes: {
+    criar: '/solicitacoes',
     lista: '/solicitacoes',
     detalhe: (id) => `/solicitacoes/${encodeURIComponent(id)}`,
   },
@@ -72,11 +73,14 @@ export const DADOS = {
   catalogo: pagina('assets/dados/catalogo.json'),
   // Só no modo de exemplo do painel (ver DADOS_DE_EXEMPLO abaixo).
   exemploSolicitacoes: pagina('assets/dados/exemplo-solicitacoes.json'),
+  // Só no modo de exemplo do Humanize (respostas prontas da IA, etapa 7).
+  exemploChat: pagina('assets/dados/exemplo-chat.json'),
 };
 
 // TEMPORÁRIO (decisão de 14/12/2026, etapa 10): modo de exemplo do painel, para ver as telas sem o back.
 // true  → o login mostra "Entrar com dados de exemplo", o painel lê assets/dados/exemplo-solicitacoes.json
-//         e mostra a faixa "Dados de exemplo";
+//         e mostra a faixa "Dados de exemplo"; o Humanize lê assets/dados/exemplo-chat.json no lugar da IA
+//         e simula o envio da solicitação (etapa 7);
 // false → tudo vai para a API de verdade.
 // No repositório fica false (decisão de 14/12/2026, opção B). Para ver o painel sem o back, troque para true
 // no seu computador e NÃO commite essa troca.

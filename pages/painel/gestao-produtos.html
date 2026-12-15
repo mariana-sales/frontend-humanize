@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Gestão de produtos · Painel ECOCAIXAS</title>
+  <title>Produtos · Painel ECOCAIXAS</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,14 +12,113 @@
 
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/componentes.css">
+  <link rel="stylesheet" href="../../css/paginas/painel.css">
 
   <script type="module" src="../../js/paginas/painel-produtos.js"></script>
 </head>
 <body data-area="painel">
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-  <main id="conteudo" tabindex="-1">
-    <!-- Etapa 12: menu lateral + gestão de produtos (admin) -->
-  </main>
+  <div class="painel">
+    <aside class="painel-menu" data-menu-painel></aside>
+
+    <main id="conteudo" class="painel-conteudo" tabindex="-1">
+      <div class="painel-cabeca">
+        <div>
+          <h1 class="painel-titulo">Produtos</h1>
+          <p class="painel-subtitulo">O que aparece no catálogo do site. Só administradores editam.</p>
+        </div>
+        <button class="botao botao-primario" type="button" data-novo>+ Novo produto</button>
+      </div>
+
+      <div class="gestao" data-gestao>
+        <div data-lista></div>
+
+        <!-- Decisão 5A: o formulário só aparece depois de "Editar" ou "+ Novo produto" -->
+        <section class="painel-cartao gestao-formulario" aria-labelledby="titulo-formulario" data-painel-formulario hidden>
+          <h2 class="painel-cartao-titulo" id="titulo-formulario" tabindex="-1" data-titulo-formulario>Editar produto</h2>
+
+          <form class="formulario" novalidate data-formulario>
+            <div class="campo">
+              <label class="campo-rotulo" for="produto-nome">Nome</label>
+              <input class="campo-entrada" id="produto-nome" name="nome" type="text" maxlength="150" autocomplete="off" aria-describedby="produto-endereco" data-campo-nome>
+              <p class="campo-ajuda" id="produto-endereco" data-endereco></p>
+              <p class="campo-erro" id="produto-nome-erro" hidden></p>
+            </div>
+
+            <div class="campo">
+              <label class="campo-rotulo" for="produto-categoria">Categoria</label>
+              <select class="campo-entrada" id="produto-categoria" name="categoria" data-campo-categoria></select>
+              <p class="campo-erro" id="produto-categoria-erro" hidden></p>
+            </div>
+
+            <fieldset class="grupo">
+              <legend class="campo-rotulo">Aplicações</legend>
+              <div class="grupo-marcar" data-campo-aplicacoes></div>
+            </fieldset>
+
+            <div class="campo">
+              <label class="campo-rotulo" for="produto-descricao">Descrição</label>
+              <textarea class="campo-entrada" id="produto-descricao" name="descricao" rows="4" data-campo-descricao></textarea>
+            </div>
+
+            <div class="campo">
+              <label class="campo-rotulo" for="produto-medidas">Medidas</label>
+              <input class="campo-entrada" id="produto-medidas" name="medidas" type="text" autocomplete="off" data-campo-medidas>
+            </div>
+
+            <fieldset class="grupo">
+              <legend class="campo-rotulo">Fotos (link)</legend>
+              <p class="campo-ajuda" id="ajuda-imagem">Sem envio de arquivos: use uma imagem já publicada (https://…) ou um caminho do site (assets/img/…). A primeira foto aparece no cartão do catálogo.</p>
+              <ol class="lista-editavel" data-lista-fotos></ol>
+              <button class="botao botao-secundario botao-pequeno" type="button" data-adicionar-foto>+ Adicionar foto</button>
+            </fieldset>
+
+            <div class="campo">
+              <label class="campo-rotulo" for="produto-imagem-medidas">Imagem de medidas (link)</label>
+              <div class="link-imagem">
+                <input class="campo-entrada" id="produto-imagem-medidas" name="imagem_medidas" type="text" autocomplete="off" aria-describedby="ajuda-imagem" data-campo-imagem-medidas>
+                <span class="miniatura" data-miniatura-medidas></span>
+              </div>
+              <p class="campo-erro" id="produto-imagem-medidas-erro" hidden></p>
+            </div>
+
+            <fieldset class="grupo">
+              <legend class="campo-rotulo">Tamanhos</legend>
+              <ol class="lista-editavel" data-lista-tamanhos></ol>
+              <button class="botao botao-secundario botao-pequeno" type="button" data-adicionar-tamanho>+ Adicionar tamanho</button>
+            </fieldset>
+
+            <fieldset class="grupo">
+              <legend class="campo-rotulo">Opções</legend>
+              <p class="campo-ajuda">Ex.: tipo "tampa", opção "Tampa cega para tráfego de pedestres".</p>
+              <ol class="lista-editavel" data-lista-opcoes></ol>
+              <button class="botao botao-secundario botao-pequeno" type="button" data-adicionar-opcao>+ Adicionar opção</button>
+            </fieldset>
+
+            <label class="marcar">
+              <input type="checkbox" name="ativo" data-campo-ativo>
+              Visível no catálogo do site
+            </label>
+
+            <div class="formulario-botoes">
+              <button class="botao botao-primario" type="submit" data-salvar>Salvar alterações</button>
+              <button class="botao botao-secundario" type="button" data-cancelar>Cancelar</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Decisão 7A: confirmação antes de descartar mudanças não salvas -->
+      <dialog class="confirmar" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto" data-confirmar>
+        <h2 class="confirmar-titulo" id="confirmar-titulo">Descartar as alterações?</h2>
+        <p class="confirmar-texto" id="confirmar-texto">As mudanças deste produto ainda não foram salvas.</p>
+        <div class="formulario-botoes">
+          <button class="botao botao-secundario" type="button" data-descartar>Descartar</button>
+          <button class="botao botao-primario" type="button" data-continuar>Continuar editando</button>
+        </div>
+      </dialog>
+    </main>
+  </div>
 </body>
 </html>

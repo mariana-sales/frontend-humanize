@@ -1,8 +1,13 @@
 // Configuração do front: endereço da API, rotas da API e caminhos das páginas.
 // Nada de senha, token ou chave aqui.
 
-// Back-end (FastAPI) rodando localmente na porta 8000.
-export const API_URL = 'http://localhost:8000/api';
+// Endereços do back-end (FastAPI), sem barra no final.
+const API_LOCAL = 'http://localhost:8000/api';
+const API_PUBLICADA = 'https://backend-humanize.vercel.app/api';
+
+// Site aberto no computador (Live Server) → back local. Site publicado → back publicado.
+const NO_COMPUTADOR = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+export const API_URL = NO_COMPUTADOR ? API_LOCAL : API_PUBLICADA;
 
 // Tempo máximo de espera de uma resposta da API (em milissegundos).
 export const TEMPO_LIMITE_MS = 30000;

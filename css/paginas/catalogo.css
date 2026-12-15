@@ -65,7 +65,7 @@
   gap: 8px;
   min-height: var(--alvo-toque);
   padding: 14px 16px;
-  border: 1px solid transparent;
+  border: 1.5px solid var(--linha-aba); /* borda também sem seleção (revisão, 15/12/2026) */
   border-radius: var(--raio-g);
   background: transparent;
   color: var(--cimento);
@@ -78,7 +78,6 @@
 }
 
 .catalogo-aba[aria-pressed="true"] {
-  border-color: var(--linha);
   background: var(--branco);
   box-shadow: 0 6px 18px -12px rgba(43, 47, 40, .35);
 }

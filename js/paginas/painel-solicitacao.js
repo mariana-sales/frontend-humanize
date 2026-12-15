@@ -18,7 +18,7 @@ import { montarMenuPainel } from '../componentes/menu-painel.js';
 import { obterSolicitacao, listarSolicitacoes, mudarStatus, mudarSobMedida } from '../api/solicitacoes.js';
 import { obterCatalogo } from '../api/catalogo.js';
 import { criar, definirTexto, limpar } from '../utils/dom.js';
-import { formatarRecebidaFrase, formatarDataHora, formatarTelefone, descreverStatus, OPCOES_STATUS } from '../utils/formatar.js';
+import { formatarRecebidaFrase, formatarDataHora, formatarTelefone, formatarCpf, descreverStatus, OPCOES_STATUS } from '../utils/formatar.js';
 import { mostrarCarregando, mostrarVazio, mostrarErro, limparEstado, mostrarAviso } from '../componentes/alerta.js';
 
 const SEM_DADO = '—';
@@ -40,6 +40,7 @@ if (sessao) {
     relatorio: document.querySelector('[data-relatorio]'),
     contatoNome: document.querySelector('[data-contato-nome]'),
     contatoTelefone: document.querySelector('[data-contato-telefone]'),
+    contatoCpf: document.querySelector('[data-contato-cpf]'),
     aceite: document.querySelector('[data-aceite]'),
     whatsapp: document.querySelector('[data-whatsapp]'),
     status: document.querySelector('[data-status]'),
@@ -261,6 +262,8 @@ if (sessao) {
   function mostrarContato(nome) {
     definirTexto(elementos.contatoNome, nome);
     definirTexto(elementos.contatoTelefone, formatarTelefone(solicitacao.telefone) || SEM_DADO);
+    // CPF do Contato do Humanize (P12 da revisão). Sem o dado do back, "—".
+    if (elementos.contatoCpf) definirTexto(elementos.contatoCpf, formatarCpf(solicitacao.cpf) || SEM_DADO);
     mostrarAceite();
     mostrarWhatsapp(nome);
   }

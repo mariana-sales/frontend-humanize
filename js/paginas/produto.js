@@ -20,7 +20,7 @@ import { obterCatalogo } from '../api/catalogo.js';
 import { criarCartaoProduto } from '../componentes/cartao-produto.js';
 import { mostrarAviso, mostrarCarregando, mostrarErro, mostrarVazio, limparEstado } from '../componentes/alerta.js';
 import { adicionar, criar, definirTexto, enderecoSeguro, limpar } from '../utils/dom.js';
-import { lerComparacao, salvarComparacao, podeAdicionar, enderecoDaComparacao } from '../utils/comparacao.js';
+import { lerComparacao, salvarComparacao, podeAdicionar, enderecoDaComparacao, podeComparar } from '../utils/comparacao.js';
 
 const QUANTIDADE_OUTROS = 4;
 const TITULO_DO_SITE = 'ECOCAIXAS';
@@ -322,6 +322,11 @@ function montarAcoes() {
     seta(),
   ]);
 
+  // Categoria sem comparação (Diversos, T5 da revisão): só o botão do Humanize.
+  if (!podeComparar(produto)) {
+    return criar('div', { classe: 'produto-acoes' }, [criar('div', { classe: 'produto-botoes' }, [humanize])]);
+  }
+
   comparacao.botao = criar('button', { classe: 'botao botao-secundario', atributos: { type: 'button' } });
   comparacao.botao.addEventListener('click', alternarComparacao);
   comparacao.info = criar('p', { classe: 'produto-comparacao' });
@@ -488,7 +493,7 @@ function montarProduto() {
     montarAcoes(),
     criar('p', {
       classe: 'produto-aviso',
-      texto: 'As medidas e a compatibilidade com a sua obra são confirmadas pela equipe técnica antes do pedido.',
+      texto: 'Dúvidas sobre as medidas? Consulte o Humanize ou fale com a nossa equipe.', // frase padrão (J3)
     }),
   ]);
 

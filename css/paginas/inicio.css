@@ -293,7 +293,7 @@
 .categorias-lista {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px; /* com borda em todas as barras, 8 px como no Catálogo */
   padding: 8px 0;
 }
 
@@ -305,7 +305,7 @@
   gap: 8px 16px;
   min-height: var(--alvo-toque);
   padding: 18px 20px;
-  border: 1px solid transparent;
+  border: 1.5px solid var(--linha-aba); /* borda também sem seleção, igual ao Catálogo (revisão, 15/12/2026) */
   border-radius: var(--raio-g);
   background: transparent;
   color: var(--cimento);
@@ -318,7 +318,6 @@
 }
 
 .categoria-aba[aria-selected="true"] {
-  border-color: var(--linha);
   background: var(--branco);
   box-shadow: 0 6px 18px -12px rgba(43, 47, 40, .35);
 }
@@ -530,7 +529,7 @@
 }
 
 .rios .secao-texto {
-  color: #D5E2D7;
+  color: var(--verde-txt-suave);
 }
 
 .trilha {
@@ -671,7 +670,7 @@ a.rio-no:hover .rio-no-circulo {
   gap: 4px;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, .25);
-  color: #D5E2D7;
+  color: var(--verde-txt-suave);
   font-size: 14px;
 }
 

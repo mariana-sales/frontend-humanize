@@ -21,6 +21,7 @@ import {
   salvarComparacao,
   podeAdicionar,
   enderecoDaComparacao,
+  podeComparar,
 } from '../utils/comparacao.js';
 
 const ESPERA_BUSCA_MS = 250;
@@ -138,6 +139,7 @@ function lerFiltrosDaUrl() {
   // Slug desconhecido na URL é ignorado (vira "Todas").
   filtro.categoria = dados.categoriaPorSlug.has(categoria) ? categoria : null;
   filtro.aplicacao = dados.aplicacaoPorSlug.has(aplicacao) ? aplicacao : null;
+  soltarAplicacaoSemProduto();
   filtro.busca = (parametros.get('busca') || '').slice(0, 80);
 }
 
@@ -163,7 +165,7 @@ function gravarFiltrosNaUrl(modo) {
 function selosDaCategoria(categoria) {
   const selos = [];
   if (categoria.selo) selos.push(criar('span', { classe: 'selo selo-categoria', texto: categoria.selo }));
-  // "Padrão COPASA" com contorno, até chegar a logo da COPASA (estetica.md, 14/12/2026).
+  // "Padrão COPASA" com contorno (estetica.md). Sem logo da COPASA: o selo escrito fica (15/12/2026).
   if (categoria.slug === 'caixas-sifonadas' && categoria.selo_extra) {
     selos.push(criar('span', { classe: 'selo selo-categoria selo-norma', texto: 'Padrão COPASA' }));
   }
@@ -207,12 +209,32 @@ function montarChipsDeAplicacao() {
   elementos.aplicacoes.replaceChildren(...botoes);
 }
 
+/**
+ * Aplicações que têm produto na categoria escolhida (T6 da revisão, 15/12/2026).
+ * Sem categoria ("Todas"), valem todas as que algum produto tem.
+ * @returns {Set<string>}
+ */
+function aplicacoesComProduto() {
+  const produtos = filtro.categoria
+    ? dados.produtos.filter((produto) => produto.categoria === filtro.categoria)
+    : dados.produtos;
+  return new Set(produtos.flatMap((produto) => produto.aplicacoes));
+}
+
+/** A aplicação escolhida não tem produto na categoria nova: volta para "Todas". */
+function soltarAplicacaoSemProduto() {
+  if (filtro.aplicacao && !aplicacoesComProduto().has(filtro.aplicacao)) filtro.aplicacao = null;
+}
+
 /** Deixa abas, chips e busca iguais ao filtro atual. */
 function sincronizarControles() {
   for (const botao of elementos.categorias.querySelectorAll('[data-categoria]')) {
     botao.setAttribute('aria-pressed', String((botao.dataset.categoria || null) === filtro.categoria));
   }
+  const disponiveis = aplicacoesComProduto();
   for (const botao of elementos.aplicacoes.querySelectorAll('[data-aplicacao]')) {
+    // Só aparecem as aplicações com produto na categoria; "Todas" fica sempre.
+    botao.hidden = Boolean(botao.dataset.aplicacao) && !disponiveis.has(botao.dataset.aplicacao);
     botao.setAttribute('aria-pressed', String((botao.dataset.aplicacao || null) === filtro.aplicacao));
   }
   if (elementos.busca.value !== filtro.busca) elementos.busca.value = filtro.busca;
@@ -221,6 +243,7 @@ function sincronizarControles() {
 function trocarFiltro(tipo, slug) {
   if (filtro[tipo] === slug) return;
   filtro[tipo] = slug;
+  if (tipo === 'categoria') soltarAplicacaoSemProduto();
   gravarFiltrosNaUrl('push');
   sincronizarControles();
   mostrarProdutos();
@@ -305,10 +328,13 @@ function mostrarProdutos() {
     criar('li', {}, [
       criarCartaoProduto(produto, {
         aplicacoes: dados.aplicacaoPorSlug,
-        comparar: {
-          marcado: selecionados.includes(produto.slug),
-          aoMudar: (marcado, caixa) => marcarParaComparar(produto.slug, marcado, caixa),
-        },
+        // Sem a caixa "Comparar" nas categorias sem comparação (Diversos, T5 da revisão).
+        comparar: podeComparar(produto)
+          ? {
+              marcado: selecionados.includes(produto.slug),
+              aoMudar: (marcado, caixa) => marcarParaComparar(produto.slug, marcado, caixa),
+            }
+          : undefined,
       }),
     ]),
   );

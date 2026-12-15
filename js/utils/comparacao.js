@@ -9,6 +9,18 @@ import { PAGINAS } from '../config.js';
 export const MAXIMO_COMPARAR = 3;
 const CHAVE_COMPARAR = 'humanize.comparar';
 
+// Categorias sem comparação (T5 da revisão, 15/12/2026): em "Diversos" as peças não têm relação
+// entre si (chapéu de muro × meio-fio), e a tabela não ajuda a escolher.
+const CATEGORIAS_SEM_COMPARAR = new Set(['diversos']);
+
+/**
+ * O produto pode entrar numa comparação?
+ * @param {{categoria: string}|undefined} produto
+ */
+export function podeComparar(produto) {
+  return Boolean(produto) && !CATEGORIAS_SEM_COMPARAR.has(produto.categoria);
+}
+
 /**
  * Lê a seleção salva e devolve só o que vale: produtos que existem, da mesma categoria
  * do primeiro, sem repetir, até 3.
@@ -24,7 +36,7 @@ export function lerComparacao(produtoPorSlug) {
   }
   if (!Array.isArray(salvos)) salvos = [];
 
-  const validos = salvos.filter((slug) => typeof slug === 'string' && produtoPorSlug.has(slug));
+  const validos = salvos.filter((slug) => typeof slug === 'string' && podeComparar(produtoPorSlug.get(slug)));
   const categoria = validos.length ? produtoPorSlug.get(validos[0]).categoria : null;
   return [...new Set(validos)]
     .filter((slug) => produtoPorSlug.get(slug).categoria === categoria)
@@ -52,6 +64,10 @@ export function salvarComparacao(selecionados) {
  */
 export function podeAdicionar(selecionados, slug, { produtoPorSlug, categoriaPorSlug }) {
   if (selecionados.includes(slug)) return { pode: true };
+
+  if (!podeComparar(produtoPorSlug.get(slug))) {
+    return { pode: false, mensagem: 'Os produtos desta categoria não têm comparação.' };
+  }
 
   if (selecionados.length >= MAXIMO_COMPARAR) {
     return { pode: false, mensagem: 'Você pode comparar até 3 produtos. Desmarque um para escolher outro.' };

@@ -18,7 +18,7 @@ import { obterCatalogo } from '../api/catalogo.js';
 import { enderecoDoProduto } from '../componentes/cartao-produto.js';
 import { mostrarCarregando, mostrarErro, mostrarVazio, limparEstado } from '../componentes/alerta.js';
 import { criar, definirTexto } from '../utils/dom.js';
-import { MAXIMO_COMPARAR, lerComparacao, salvarComparacao, enderecoDaComparacao } from '../utils/comparacao.js';
+import { MAXIMO_COMPARAR, lerComparacao, salvarComparacao, enderecoDaComparacao, podeComparar } from '../utils/comparacao.js';
 
 const TITULO_DO_SITE = 'ECOCAIXAS';
 const NOMES_DAS_OPCOES = { tampa: 'Tampa', modelo: 'Modelo' };
@@ -130,8 +130,9 @@ function lerSelecaoDaUrl() {
   const parametro = new URLSearchParams(window.location.search).get('produtos');
   if (parametro === null) return lerComparacao(dados.produtoPorSlug);
 
+  // Produto de categoria sem comparação (Diversos, T5) é ignorado, como um slug desconhecido.
   const validos = [...new Set(parametro.split(',').map((slug) => slug.trim()))].filter((slug) =>
-    dados.produtoPorSlug.has(slug),
+    podeComparar(dados.produtoPorSlug.get(slug)),
   );
   const categoria = validos.length ? dados.produtoPorSlug.get(validos[0]).categoria : null;
   return validos.filter((slug) => dados.produtoPorSlug.get(slug).categoria === categoria).slice(0, MAXIMO_COMPARAR);

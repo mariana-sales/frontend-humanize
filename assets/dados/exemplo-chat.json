@@ -1,5 +1,5 @@
 {
-  "_aviso": "TEMPORÁRIO: respostas fictícias do Humanize, só para ver as telas sem o back (DADOS_DE_EXEMPLO no js/config.js). Formato igual ao de POST /chat/mensagens. A conversa segue o exemplo do canvas e da Início. Sai na revisão final.",
+  "_aviso": "TEMPORÁRIO: respostas fictícias do Humanize, só para ver as telas sem o back (DADOS_DE_EXEMPLO no js/config.js). Formato igual ao de POST /chat/mensagens. A conversa segue o exemplo do canvas e da Início. Fica como reserva da apresentação; no repositório, DADOS_DE_EXEMPLO = false.",
   "respostas": [
     {
       "resposta": "Entendi. Você já tem uma medida aproximada? E vão passar carros por cima da tampa?",

@@ -46,12 +46,11 @@ export function montarRodape(alvo = document.querySelector('[data-rodape]')) {
     ]),
   ]);
 
+  // A política de privacidade saiu do rodapé (P4 da revisão, 15/12/2026): ela não existe.
+  // A pendência continua no projeto.md; se a política for escrita, o link volta para esta célula.
   const legal = celula([
-    rotulo('Legal'),
+    rotulo('Equipe'),
     criar('div', { classe: 'prancha-lista' }, [
-      // PENDENTE (decisão da equipe): a página de política de privacidade ainda não existe.
-      // Por enquanto fica só o texto, sem link, para não levar a uma página inexistente.
-      criar('span', { texto: 'Política de privacidade' }),
       link('Acesso da equipe', PAGINAS.painelLogin),
     ]),
   ]);
@@ -67,7 +66,8 @@ export function montarRodape(alvo = document.querySelector('[data-rodape]')) {
 
   const pe = criar('div', { classe: 'carimbo-pe' }, [
     criar('p', {
-      texto: '© 2026 ECOCAIXAS Pré-Moldados Ltda. · Especificações sempre confirmadas pela equipe técnica.',
+      // Frase padrão sobre medidas (J3 da revisão, 15/12/2026): a mesma do Catálogo e do Detalhe.
+      texto: '© 2026 ECOCAIXAS Pré-Moldados Ltda. · Dúvidas sobre as medidas? Consulte o Humanize ou fale com a nossa equipe.',
     }),
     criar('p', { texto: 'Nossos rios agradecem' }),
   ]);

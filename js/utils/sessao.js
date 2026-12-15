@@ -95,6 +95,38 @@ export function entrarComExemplo(perfil) {
   salvarToken(`${parte({ alg: 'none' })}.${parte({ sub: '0', perfil, exp: validade, exemplo: true })}.exemplo`);
 }
 
+// ---------------------------------------------------------------------------
+// Voltar à página certa depois de a sessão vencer (P6 da revisão, 15/12/2026)
+// ---------------------------------------------------------------------------
+
+/**
+ * Endereço do login com o aviso de sessão terminada e a página atual em ?voltar=.
+ * @returns {string}
+ */
+export function loginComVolta() {
+  const voltar = window.location.pathname + window.location.search;
+  return `${PAGINAS.painelLogin}?sessao=expirada&voltar=${encodeURIComponent(voltar)}`;
+}
+
+/**
+ * Para onde ir depois do login: a página de ?voltar=, se for uma página do painel deste site;
+ * senão, a lista de solicitações (decisão 4A). Assim um link de fora não leva a outro site.
+ * @param {string|null} voltar
+ * @returns {string}
+ */
+export function paginaDepoisDoLogin(voltar) {
+  if (!voltar || !voltar.startsWith('/')) return PAGINAS.painelSolicitacoes;
+  try {
+    const destino = new URL(voltar, window.location.origin);
+    const pastaDoPainel = new URL('.', PAGINAS.painelLogin).pathname;
+    const ehDoPainel = destino.origin === window.location.origin && destino.pathname.startsWith(pastaDoPainel);
+    const ehLogin = destino.pathname === new URL(PAGINAS.painelLogin).pathname;
+    return ehDoPainel && !ehLogin ? destino.href : PAGINAS.painelSolicitacoes;
+  } catch {
+    return PAGINAS.painelSolicitacoes;
+  }
+}
+
 /** true se o usuário logado é administrador. */
 export function ehAdmin() {
   return obterSessao()?.perfil === 'admin';
@@ -117,7 +149,8 @@ export function exigirLogin({ perfil } = {}) {
     // Havia um token (vencido ou estranho): avisa no login que a sessão terminou.
     const tinhaToken = Boolean(obterToken());
     apagarSessao();
-    window.location.replace(tinhaToken ? `${PAGINAS.painelLogin}?sessao=expirada` : PAGINAS.painelLogin);
+    // Sessão vencida: o login volta para esta página depois (P6 da revisão).
+    window.location.replace(tinhaToken ? loginComVolta() : PAGINAS.painelLogin);
     return null;
   }
 

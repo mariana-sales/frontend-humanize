@@ -3,15 +3,16 @@
 //   - campo de e-mail vazio (sem e-mail de exemplo);
 //   - 3A: o front confere e-mail e senha (8 a 128) antes de enviar, com erro em cada campo;
 //   - senha errada: texto fixo do canvas (não o do back);
-//   - 4A: depois de entrar, vai sempre para a lista de solicitações;
+//   - 4A: depois de entrar, vai para a lista de solicitações. Exceção (P6 da revisão, 15/12/2026):
+//     se a sessão venceu, volta para a página do painel em que a pessoa estava (?voltar=);
 //   - quem já tem sessão válida vai direto para a lista;
 //   - ?sessao=expirada mostra o aviso de sessão terminada;
 //   - 7A: botão "Mostrar senha".
 // Etapa 10: com DADOS_DE_EXEMPLO (config.js), aparece "Entrar com dados de exemplo" (temporário).
 
-import { PAGINAS, DADOS_DE_EXEMPLO } from '../config.js';
+import { DADOS_DE_EXEMPLO } from '../config.js';
 import { entrar } from '../api/auth.js';
-import { obterSessao, obterToken, apagarSessao, salvarToken, entrarComExemplo } from '../utils/sessao.js';
+import { obterSessao, obterToken, apagarSessao, salvarToken, entrarComExemplo, paginaDepoisDoLogin } from '../utils/sessao.js';
 import { criar } from '../utils/dom.js';
 import { emailValido, marcarErro, limparErro } from '../utils/validar.js';
 import { mostrarAlerta, limparAlerta } from '../componentes/alerta.js';
@@ -27,9 +28,12 @@ const MENSAGENS = {
   semArmazenamento: 'O navegador bloqueou o armazenamento da sessão. Permita o armazenamento do site e tente de novo.',
 };
 
+// Página para onde ir depois de entrar (lida antes de a URL ser limpa).
+const DESTINO = paginaDepoisDoLogin(new URLSearchParams(window.location.search).get('voltar'));
+
 // Já tem sessão válida: não precisa entrar de novo.
 if (obterSessao()) {
-  window.location.replace(PAGINAS.painelSolicitacoes);
+  window.location.replace(DESTINO);
 } else {
   if (obterToken()) apagarSessao(); // token vencido ou estranho
   iniciar();
@@ -83,7 +87,7 @@ function iniciar() {
     try {
       const token = await entrar(email, senha);
       salvarToken(token);
-      window.location.replace(PAGINAS.painelSolicitacoes);
+      window.location.replace(DESTINO);
       return; // a página vai mudar: o botão fica em "Entrando…"
     } catch (erro) {
       tratarErro(erro, { alerta, campoEmail, campoSenha });
@@ -203,7 +207,7 @@ function mostrarEntradaDeExemplo(formulario) {
       } catch {
         return; // armazenamento bloqueado: continua no login
       }
-      window.location.replace(PAGINAS.painelSolicitacoes);
+      window.location.replace(DESTINO);
     });
     return elemento;
   };

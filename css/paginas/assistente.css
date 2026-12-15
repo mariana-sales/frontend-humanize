@@ -245,29 +245,6 @@
   gap: 12px;
 }
 
-/* Botão com cara de link ("Prefiro falar direto com a equipe") */
-.botao-link {
-  min-height: var(--alvo-toque);
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--verde);
-  font: 600 15px/1.4 var(--fonte-texto);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.botao-link:hover {
-  color: var(--verde-esc);
-  text-decoration-thickness: 2px;
-}
-
-.botao-link:disabled {
-  color: var(--cimento2);
-  cursor: not-allowed;
-}
-
 /* ==========================================================================
    2. Análise
    ========================================================================== */

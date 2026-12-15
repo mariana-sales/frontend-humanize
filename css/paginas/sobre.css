@@ -14,9 +14,9 @@
 
 .sobre-topo-conteudo {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 56px;
-  align-items: center;
+  align-items: end;
   padding-block: 56px 64px;
 }
 
@@ -41,41 +41,23 @@
   gap: 12px;
 }
 
-/* Foto da fábrica: área 4:3. Sem foto, um quadro liso cor de cimento claro (decisão 1C). */
-.sobre-foto {
-  position: relative;
-  margin-bottom: 20px; /* espaço para o selo que sai da foto */
+/* Ano em destaque no lugar da foto da fábrica (revisão de 15/12/2026), no estilo de
+   "Nossa história" da Início: número grande e o local embaixo, com a linha escura dos valores. */
+.sobre-marco {
+  padding-top: 20px;
+  border-top: 2px solid var(--cimento);
 }
 
-.sobre-foto-vazia,
-.sobre-foto img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--raio-g);
-  background: #D6D2C6;
-  object-fit: cover;
+.sobre-marco-ano {
+  font: 800 clamp(96px, 12vw, 168px)/.85 var(--fonte-titulo);
+  letter-spacing: -.05em;
+  color: var(--cimento);
 }
 
-/* Selo "2008": caixa escura que sai da borda de baixo da foto, à esquerda */
-.sobre-selo {
-  position: absolute;
-  left: -12px;
-  bottom: -20px;
-  display: grid;
-  padding: 12px 18px 14px;
-  border-radius: var(--raio-p);
-  background: var(--cimento);
-  color: var(--branco);
-}
-
-.sobre-selo strong {
-  font: 800 34px/1.05 var(--fonte-titulo);
-  letter-spacing: -.02em;
-}
-
-.sobre-selo span {
-  margin-top: 4px;
-  font: 600 12px/1.4 var(--fonte-texto);
+.sobre-marco-local {
+  margin-top: 18px;
+  color: var(--cimento2);
+  font: 600 13px/1.4 var(--fonte-texto);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -243,10 +225,6 @@
     gap: 40px;
   }
 
-  .sobre-foto {
-    margin-left: 12px; /* o selo sai 12 px para a esquerda: não pode passar da margem */
-  }
-
   /* Como no canvas do celular: sem linha entre "Fale com a gente" e "Onde estamos" */
   .sobre-contato .contato-chamada {
     border-bottom: 0;
@@ -276,8 +254,20 @@
     padding: 8px;
   }
 
-  .sobre-selo strong {
-    font-size: 28px;
+  /* No celular, ano e local na mesma linha, para o topo não ficar comprido */
+  .sobre-marco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+  }
+
+  .sobre-marco-ano {
+    font-size: 72px;
+  }
+
+  .sobre-marco-local {
+    margin-top: 0;
   }
 
   .sobre-mapa iframe {

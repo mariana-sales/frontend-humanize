@@ -295,6 +295,13 @@
   display: none;
 }
 
+/* A dica de arrastar só vale no celular (revisão de 15/12/2026). */
+@media (min-width: 721px) {
+  .comparar-legenda-celular {
+    display: none;
+  }
+}
+
 .comparar-legenda-cor {
   flex: none;
   width: 16px;

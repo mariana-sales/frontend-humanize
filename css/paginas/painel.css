@@ -43,12 +43,12 @@
 .login-faixa-texto {
   max-width: 420px;
   margin-top: 16px;
-  color: #D5E2D7;
+  color: var(--verde-txt-suave);
   font-size: 16px;
 }
 
 .login-faixa-pe {
-  color: #D5E2D7;
+  color: var(--verde-txt-suave);
   font-size: 13px;
 }
 

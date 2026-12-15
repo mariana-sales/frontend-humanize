@@ -337,7 +337,7 @@
 .contato-chamada > p:not(.rotulo) {
   max-width: 460px;
   margin-bottom: 28px;
-  color: #D5E2D7;
+  color: var(--verde-txt-suave);
 }
 
 .contato-fabrica {

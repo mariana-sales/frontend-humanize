@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Conte ao Humanize, o assistente da ECOCAIXAS, o que a sua obra precisa. Um vendedor continua o atendimento pelo WhatsApp.">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
   <title>Fale com o Humanize · ECOCAIXAS</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,7 +72,6 @@
                 <div class="chat-pe">
                   <p class="chat-contador" data-contador>0 de 8 mensagens usadas</p>
                   <div class="chat-acoes">
-                    <button class="botao-link" type="button" data-direto>Prefiro falar direto com a equipe</button>
                     <button class="botao botao-secundario" type="button" data-encerrar hidden>Encerrar conversa</button>
                     <button class="botao botao-primario" type="submit" data-enviar>Enviar</button>
                   </div>
@@ -87,7 +88,8 @@
                   <p class="rotulo">Possível correspondência</p>
                   <h2 class="analise-produto-nome" data-produto-nome></h2>
                   <p class="analise-produto-descricao" data-produto-descricao></p>
-                  <a class="link-seta" data-produto-link href="produtos.html">Ver produto <span class="seta" aria-hidden="true">→</span></a>
+                  <!-- Abre em outra aba para a conversa não se perder (J2 da revisão, 15/12/2026) -->
+                  <a class="link-seta" data-produto-link href="produtos.html" target="_blank" rel="noopener">Ver produto<span class="visualmente-oculto"> (abre em outra aba)</span> <span class="seta" aria-hidden="true">→</span></a>
                 </div>
               </div>
 
@@ -131,11 +133,18 @@
                   <p class="campo-erro" id="telefone-erro" hidden></p>
                 </div>
 
+                <!-- CPF obrigatório no Contato (P12 da revisão, 15/12/2026). Sem login de cliente. -->
                 <div class="campo">
-                  <!-- Política de privacidade: pendente com a equipe; aparece como texto, sem link (decisão de 13/12/2026). -->
+                  <label class="campo-rotulo" for="cpf">CPF</label>
+                  <input class="campo-entrada" id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" required>
+                  <p class="campo-erro" id="cpf-erro" hidden></p>
+                </div>
+
+                <div class="campo">
+                  <!-- Sem menção à política de privacidade (P4 da revisão, 15/12/2026): ela ainda não existe. -->
                   <label class="aceite" for="aceite">
                     <input id="aceite" name="aceite" type="checkbox" required>
-                    <span>Autorizo a ECOCAIXAS a usar meu nome e telefone apenas para responder a esta solicitação. A conversa com a IA não fica guardada, só o resumo. Política de privacidade.</span>
+                    <span>Autorizo a ECOCAIXAS a usar meu nome, telefone e CPF apenas para responder a esta solicitação e dar andamento ao pedido. A conversa com a IA não fica guardada, só o resumo.</span>
                   </label>
                   <p class="campo-erro" id="aceite-erro" hidden></p>
                 </div>
@@ -159,7 +168,7 @@
               </div>
 
               <div class="humanize-acoes">
-                <a class="botao botao-primario" href="produtos.html">Ver outros produtos <span class="seta" aria-hidden="true">→</span></a>
+                <a class="botao botao-primario" href="produtos.html">Ver produtos <span class="seta" aria-hidden="true">→</span></a>
                 <a class="botao botao-secundario" href="../index.html">Voltar ao início</a>
               </div>
             </section>

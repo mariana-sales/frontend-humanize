@@ -11,10 +11,12 @@
   --cimento: #2B2F28;         /* texto principal, faixas escuras */
   --cimento2: #565B52;        /* texto secundário */
   --linha: #D6D1C6;           /* bordas e divisórias */
+  --linha-aba: #C9C3B6;       /* borda das abas de categoria (Início e Catálogo), um pouco mais escura */
   --verde: #24533B;           /* ação principal, links */
   --verde-esc: #1B402D;       /* hover, seção dos rios */
   --verde-cl: #E3ECDF;        /* destaques suaves, item ativo */
   --verde-txt-claro: #BFD6B3; /* rótulos sobre fundo verde */
+  --verde-txt-suave: #D5E2D7; /* textos corridos sobre fundo verde */
   /* Verde-limão (#8DB63C) existe SÓ na logo. Nunca usar em botões, textos ou fundos. */
 
   /* ---- Cores de aplicação (chips, marcadores): fundo / texto ----
@@ -154,6 +156,13 @@ address {
 }
 
 /* ---------- Utilitários gerais ---------- */
+
+/* O que tem o atributo hidden nunca aparece, mesmo com display em outra classe
+   (ex.: .botao tem display: inline-flex). Revisão de 15/12/2026: "Encerrar conversa" e
+   "Continuar conversando" do Humanize apareciam mesmo escondidos. */
+[hidden] {
+  display: none !important;
+}
 
 .container {
   width: 100%;

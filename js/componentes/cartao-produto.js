@@ -61,7 +61,9 @@ export function criarCartaoProduto(produto, { aplicacoes = new Map(), nivelTitul
 
   const verDetalhes = criar(
     'a',
-    { classe: 'link-seta', atributos: { href: enderecoDoProduto(produto.slug) } },
+    // O link cobre o cartão inteiro (classe cartao-link, J1 da revisão de 15/12/2026): clicar na foto
+    // ou no nome também abre o detalhe. A caixa "Comparar" fica por cima e continua separada.
+    { classe: 'link-seta cartao-link', atributos: { href: enderecoDoProduto(produto.slug) } },
     [
       'Ver detalhes',
       criar('span', { classe: 'visualmente-oculto', texto: `: ${produto.nome}` }),

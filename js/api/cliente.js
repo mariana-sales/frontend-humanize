@@ -8,7 +8,7 @@
 // Em caso de erro, lança um ErroApi com: status, codigo, mensagem (em português) e campos.
 
 import { API_URL, PAGINAS, TEMPO_LIMITE_MS } from '../config.js';
-import { obterToken, apagarSessao } from '../utils/sessao.js';
+import { obterToken, apagarSessao, loginComVolta } from '../utils/sessao.js';
 
 /** Erro padronizado de qualquer chamada à API. */
 export class ErroApi extends Error {
@@ -113,7 +113,8 @@ function converterErro(status, corpo) {
 function irParaLogin() {
   const atual = window.location.href.split(/[?#]/)[0];
   if (atual !== PAGINAS.painelLogin) {
-    window.location.assign(`${PAGINAS.painelLogin}?sessao=expirada`);
+    // O login volta para esta página depois (P6 da revisão, 15/12/2026).
+    window.location.assign(loginComVolta());
   }
 }
 

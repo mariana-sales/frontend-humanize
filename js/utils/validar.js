@@ -36,6 +36,33 @@ export function telefoneValido(valor) {
 }
 
 /**
+ * Só os números de um CPF. "123.456.789-09" → "12345678909"
+ * @param {string} valor
+ * @returns {string}
+ */
+export function numerosDoCpf(valor) {
+  return String(valor ?? '').replace(/\D/g, '');
+}
+
+/**
+ * CPF com 11 números e os dois dígitos verificadores certos (P12 da revisão, 15/12/2026).
+ * Recusa números com todos os dígitos iguais (111.111.111-11), que passam na conta mas não existem.
+ * @param {string} valor
+ * @returns {boolean}
+ */
+export function cpfValido(valor) {
+  const numeros = numerosDoCpf(valor);
+  if (!/^\d{11}$/.test(numeros) || /^(\d)\1{10}$/.test(numeros)) return false;
+  const digito = (quantos) => {
+    let soma = 0;
+    for (let i = 0; i < quantos; i += 1) soma += Number(numeros[i]) * (quantos + 1 - i);
+    const resto = (soma * 10) % 11;
+    return resto === 10 ? 0 : resto;
+  };
+  return digito(9) === Number(numeros[9]) && digito(10) === Number(numeros[10]);
+}
+
+/**
  * Nome de 2 a 120 caracteres (regra do back).
  * @param {string} valor
  * @returns {'vazio'|'curto'|'longo'|null} o problema, ou null se estiver certo

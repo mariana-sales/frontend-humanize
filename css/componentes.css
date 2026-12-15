@@ -223,6 +223,11 @@
   transition: background .25s var(--suave), color .25s var(--suave), border-color .25s var(--suave);
 }
 
+/* Chip escondido (aplicação sem produto na categoria, T6 da revisão) */
+.filtro[hidden] {
+  display: none;
+}
+
 .filtro:hover {
   border-color: var(--verde);
 }
@@ -308,7 +313,7 @@
 
 /* Selo da categoria (Início e catálogo): "Item em destaque", "Mais vendidos", "Novidades".
    Uso: <span class="selo selo-categoria">Mais vendidos</span>
-        <span class="selo selo-categoria selo-norma">Padrão COPASA</span>  (contorno; até chegar a logo) */
+        <span class="selo selo-categoria selo-norma">Padrão COPASA</span>  (contorno; sem logo da COPASA, 15/12/2026) */
 .selo-categoria {
   border-radius: var(--raio-p);
   background: var(--verde-cl);
@@ -357,6 +362,42 @@
 .cartao-interativo:hover {
   transform: translateY(-2px);
   box-shadow: var(--sombra-cartao);
+}
+
+/* Cartão de produto clicável inteiro (J1 da revisão, 15/12/2026):
+   o link "Ver detalhes" (.cartao-link) cobre o cartão; a caixa "Comparar" fica por cima dele. */
+.cartao-produto {
+  position: relative;
+}
+
+.cartao-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.cartao-produto .marcar {
+  position: relative;
+  z-index: 2;
+}
+
+.cartao-produto:hover .cartao-link {
+  text-decoration: underline;
+}
+
+.cartao-produto:hover .cartao-link .seta {
+  transform: translateX(3px);
+}
+
+/* Foco no link: o contorno aparece no cartão inteiro */
+.cartao-produto:has(.cartao-link:focus-visible) {
+  outline: 2px solid var(--verde);
+  outline-offset: 2px;
+}
+
+.cartao-produto .cartao-link:focus-visible {
+  outline: none;
 }
 
 /* Selecionado (ex.: marcado para comparar): borda verde de 2 px, sem mexer no tamanho */
@@ -641,6 +682,12 @@ select.campo-entrada {
   gap: 2px;
 }
 
+/* Botão dentro do alerta (ex.: erro da IA no Humanize, T11 da revisão) */
+.alerta-acao {
+  justify-self: start;
+  margin-top: 8px;
+}
+
 .alerta-titulo {
   font-weight: 700;
 }
@@ -838,7 +885,8 @@ select.campo-entrada {
 @media (prefers-reduced-motion: reduce) {
   .cartao-interativo:hover,
   .botao:hover .seta,
-  .link-seta:hover .seta {
+  .link-seta:hover .seta,
+  .cartao-produto:hover .cartao-link .seta {
     transform: none;
   }
 

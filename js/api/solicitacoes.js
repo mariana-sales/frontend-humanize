@@ -41,6 +41,7 @@ import { ROTAS_API, DADOS, DADOS_DE_EXEMPLO } from '../config.js';
 /**
  * @typedef {SolicitacaoResumo & {
  *   telefone: string,
+ *   cpf: string,
  *   mensagem: string,
  *   aceite: { dado: boolean|null, em: Date|null },
  *   whatsapp: string|null,
@@ -98,6 +99,8 @@ function normalizarDetalhe(item) {
   return {
     ...resumo,
     telefone: String(item.telefone ?? ''),
+    // A DISCUTIR COM O BACK (item 38): CPF do cliente. Sem o campo, o painel mostra "—".
+    cpf: String(item.cpf ?? ''),
     mensagem: String(item.mensagem_inicial ?? ''),
     aceite: {
       dado: typeof item.consentimento_dados === 'boolean' ? item.consentimento_dados : null,
@@ -174,7 +177,7 @@ function lerLinkWhatsapp(valor) {
  * @returns {Promise<void>}
  * @throws {ErroApi} 422 VALIDACAO com os campos nome_cliente, telefone, mensagem_inicial ou consentimento_dados
  */
-export async function criarSolicitacao({ nome, telefone, mensagem, aceite, triagem = null }) {
+export async function criarSolicitacao({ nome, telefone, cpf, mensagem, aceite, triagem = null }) {
   const corpo = {
     nome_cliente: nome,
     telefone,
@@ -184,6 +187,9 @@ export async function criarSolicitacao({ nome, telefone, mensagem, aceite, triag
   // A DISCUTIR COM O BACK (item 2 do backend.md): nada grava o relatório da IA. Até combinar,
   // a triagem vai junto como campo extra; hoje o back ignora campos que não conhece.
   if (triagem) corpo.triagem = triagem;
+  // A DISCUTIR COM O BACK (item 38 do backend.md): CPF no Contato (P12 da revisão, 15/12/2026).
+  // O back ainda não tem o campo; hoje ignora campos que não conhece. Vai só com os 11 números.
+  if (cpf) corpo.cpf = cpf;
 
   if (DADOS_DE_EXEMPLO) {
     // Modo de exemplo: não grava nada, só simula o tempo de envio.

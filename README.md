@@ -4,6 +4,8 @@ Site e painel de atendimento da **ECOCAIXAS Pré-Moldados Ltda.**, fabricante de
 
 O cliente encontra e compara produtos no catálogo ou conta ao assistente **Humanize** o que a obra precisa. O assistente usa inteligência artificial para organizar o pedido em um resumo, e a equipe continua o atendimento pelo WhatsApp.
 
+**Site publicado:** <https://humanize-ecocaixas.vercel.app>
+
 > A IA só apoia: quem confirma as informações e decide é o funcionário.
 
 Projeto final do SAGA SENAI – Aprendizagem Industrial em Desenvolvimento de Sistemas Web.
@@ -15,7 +17,7 @@ Projeto final do SAGA SENAI – Aprendizagem Industrial em Desenvolvimento de Si
 - Catálogo com busca e filtros por categoria e aplicação.
 - Detalhe do produto com fotos, tamanhos e imagem de medidas.
 - Comparação de 2 ou 3 produtos da mesma categoria.
-- Assistente Humanize, com conversa, análise e envio para a equipe.
+- Assistente Humanize, com aviso de privacidade, conversa, análise e envio para a equipe.
 
 **Painel da equipe**
 
@@ -29,7 +31,7 @@ Projeto final do SAGA SENAI – Aprendizagem Industrial em Desenvolvimento de Si
 - HTML, CSS e JavaScript (módulos ES), sem framework e sem etapa de build.
 - Fontes Archivo e Inter, pelo Google Fonts.
 - API própria em Python (FastAPI) com PostgreSQL, no repositório `backend-humanize`.
-- Configuração para publicação na Vercel.
+- Publicação na Vercel.
 
 ## Como rodar
 
@@ -42,7 +44,7 @@ Você precisa do [VS Code](https://code.visualstudio.com/) com a extensão Live 
    ```
 
 2. Inicie o back-end em `http://localhost:8000`, seguindo o README do repositório `backend-humanize`.
-3. Abra o `index.html` com o Live Server em `http://localhost:5500`. Esse endereço precisa estar no `CORS_ORIGINS` do back-end.
+3. Abra o `index.html` com o Live Server em `http://localhost:5500`. Se ele abrir em `http://127.0.0.1:5500`, troque por `localhost` na barra do navegador: o back-end só aceita os endereços do `CORS_ORIGINS`, e o padrão é `http://localhost:5500`.
 
 Abrir o arquivo direto no navegador (`file://`) não funciona, porque o site usa módulos JavaScript.
 
@@ -68,8 +70,6 @@ docs/            Documentação
 |---|---|
 | [Projeto](docs/projeto.md) | A demanda da empresa, a proposta e o escopo |
 | [Arquitetura](docs/arquitetura.md) | Organização do código, ligação com a API, publicação e segurança |
-| [Integração com o back-end](docs/INTEGRACAO_BACKEND.md) | Rotas usadas, conversa do Humanize, login e erros |
-| [Relatório de correções](docs/RELATORIO_CORRECOES_FRONTEND.md) | O que mudou na integração, testes e pendências |
 | [Funcionalidades](docs/funcionalidades.md) | O que cada tela faz e as regras do sistema |
 | [Identidade visual](docs/identidade-visual.md) | Cores, fontes, componentes e acessibilidade |
 

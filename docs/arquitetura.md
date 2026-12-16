@@ -74,7 +74,7 @@ O tempo limite é de 30 segundos. No chat é de 50 segundos, porque a API pode p
 | Login | `POST /auth/login` e `GET /auth/eu` | `auth.js` |
 | Gestão | `GET`, `POST`, `PUT` e `PATCH` em `/admin/produtos` | `admin.js` |
 
-Todas começam com `/api`. Corpos, respostas e estados da conversa estão em [Integração com o back-end](INTEGRACAO_BACKEND.md).
+Todas começam com `/api`. Corpos e respostas estão em `docs/CONTRATO_API.md`, no repositório `backend-humanize`.
 
 As mensagens do chat e as solicitações levam uma chave de envio (`Idempotency-Key`). Se a pessoa tentar de novo, a mesma chave é usada e o registro não é duplicado.
 

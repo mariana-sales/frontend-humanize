@@ -9,8 +9,7 @@
 //   - a lista não se atualiza sozinha: há o botão "Atualizar lista".
 
 import { PAGINAS } from '../config.js';
-import { exigirLogin } from '../utils/sessao.js';
-import { montarMenuPainel } from '../componentes/menu-painel.js';
+import { abrirPainel } from '../componentes/acesso-painel.js';
 import { listarSolicitacoes, mudarStatus } from '../api/solicitacoes.js';
 import { criar, definirTexto } from '../utils/dom.js';
 import { confirmarEscolha } from '../utils/escolha.js';
@@ -22,10 +21,10 @@ const GRUPOS = ['novas', 'atendimento', 'concluidas', 'canceladas'];
 // Aplicações conhecidas (classes chip-<slug> do componentes.css). Outra aplicação usa o chip neutro.
 const APLICACOES_COM_COR = ['esgoto', 'agua-pluvial-drenagem', 'muros-acabamento', 'pavimentacao'];
 
-const sessao = exigirLogin();
+const acesso = await abrirPainel({ area: document.querySelector('[data-lista]') });
 
-if (sessao) {
-  const menu = montarMenuPainel(sessao);
+if (acesso) {
+  const { menu } = acesso;
 
   const elementos = {
     filtros: [...document.querySelectorAll('[data-filtros] [data-status]')],
@@ -285,8 +284,9 @@ if (sessao) {
     // Com as setas do teclado, só grava no Enter ou ao sair da caixa.
     confirmarEscolha(escolha, async (novo) => {
       escolha.disabled = true;
+      let confirmado;
       try {
-        await mudarStatus(item.id, novo);
+        ({ status: confirmado } = await mudarStatus(item.id, novo));
       } catch (erro) {
         escolha.value = anterior;
         escolha.disabled = false;
@@ -294,15 +294,17 @@ if (sessao) {
         mostrarAviso(erro?.mensagem || 'Não foi possível mudar o status. Tente de novo.');
         return;
       }
-      anterior = novo;
-      item.status = novo;
+      // Vale o que o back confirmou.
+      item.status = confirmado;
+      escolha.value = confirmado;
+      anterior = escolha.value;
       escolha.disabled = false;
       escolha.focus();
-      escolha.dataset.cor = descreverStatus(novo).grupo || 'outro';
-      escolha.closest('tr')?.classList.toggle('linha-nova', novo === 'nova');
+      escolha.dataset.cor = descreverStatus(confirmado).grupo || 'outro';
+      escolha.closest('tr')?.classList.toggle('linha-nova', confirmado === 'nova');
       atualizarContagens(baseAtual());
       atualizarNovas();
-      mostrarAviso(`Status de ${item.cliente || 'cliente sem nome'} alterado para ${descreverStatus(novo).texto}.`);
+      mostrarAviso(`Status de ${item.cliente || 'cliente sem nome'} alterado para ${descreverStatus(confirmado).texto}.`);
     }, () => anterior);
 
     return escolha;

@@ -4,14 +4,17 @@
 //   - produto de interesse que existe no catálogo ganha foto e link; os outros, só o nome;
 //   - o link do WhatsApp vem do back. Sem ele, o botão fica desativado com uma nota; no modo de exemplo,
 //     o botão só mostra um aviso;
-//   - status e "Marcar como sob medida" gravam na hora; se o back recusar, avisa e volta como estava;
+//   - status, responsável e "Marcar como sob medida" gravam na hora e mostram o que o back confirmou;
+//     se ele recusar, avisa e volta como estava;
+//   - o selo "Gerado por IA" só aparece quando o back diz que o relatório veio da IA;
 //   - abrir uma solicitação "Nova" não muda o status: quem muda é o funcionário.
 // Texto vindo da API entra só com textContent (criar/definirTexto).
 
 import { PAGINAS, DADOS_DE_EXEMPLO } from '../config.js';
-import { exigirLogin } from '../utils/sessao.js';
-import { montarMenuPainel } from '../componentes/menu-painel.js';
-import { obterSolicitacao, listarSolicitacoes, mudarStatus, mudarSobMedida } from '../api/solicitacoes.js';
+import { abrirPainel } from '../componentes/acesso-painel.js';
+import {
+  obterSolicitacao, listarSolicitacoes, contarSolicitacoes, mudarStatus, mudarSobMedida, mudarResponsavel,
+} from '../api/solicitacoes.js';
 import { obterCatalogo } from '../api/catalogo.js';
 import { criar, definirTexto, limpar } from '../utils/dom.js';
 import { confirmarEscolha } from '../utils/escolha.js';
@@ -23,10 +26,10 @@ const SEM_DADO = '—';
 const APLICACOES_COM_COR = ['esgoto', 'agua-pluvial-drenagem', 'muros-acabamento', 'pavimentacao'];
 const CLASSES_STATUS = ['selo-nova', 'selo-atendimento', 'selo-concluida', 'selo-cancelada'];
 
-const sessao = exigirLogin();
+const acesso = await abrirPainel({ area: document.querySelector('[data-estado]') });
 
-if (sessao) {
-  const menu = montarMenuPainel(sessao);
+if (acesso) {
+  const { menu, usuario } = acesso;
 
   const elementos = {
     estado: document.querySelector('[data-estado]'),
@@ -40,11 +43,12 @@ if (sessao) {
     whatsapp: document.querySelector('[data-whatsapp]'),
     status: document.querySelector('[data-status]'),
     sobMedida: document.querySelector('[data-sob-medida]'),
+    responsavel: document.querySelector('[data-responsavel]'),
+    assumir: document.querySelector('[data-assumir]'),
   };
 
   const id = lerId();
   let solicitacao = null;
-  let novas = null; // contador "N novas" do menu (null = não carregou)
 
   // ---------------------------------------------------------------------------
   // Carregar
@@ -89,14 +93,12 @@ if (sessao) {
     });
   }
 
-  // Contador "N novas" do menu: lê a lista à parte. Se falhar, o contador só não aparece.
+  // Contador "N novas" do menu, contado pelo back. Se falhar, fica como estava.
   async function carregarNovas() {
     try {
-      const lista = await listarSolicitacoes();
-      novas = lista.filter((item) => item.status === 'nova').length;
-      menu.atualizarNovas(novas);
+      menu.atualizarNovas((await contarSolicitacoes()).novas);
     } catch {
-      novas = null;
+      // sem o contador
     }
   }
 
@@ -163,12 +165,18 @@ if (sessao) {
     alvo.replaceChildren(
       criar('div', { classe: 'relatorio-cabeca' }, [
         criar('h2', { classe: 'painel-cartao-titulo', texto: 'Relatório do Humanize', atributos: { id: 'titulo-relatorio' } }),
-        criar('span', { classe: 'selo selo-ia', texto: 'Gerado por IA · conferir' }),
+        criar('span', { classe: 'selo selo-ia', texto: relatorio.geradoPorIa ? 'Gerado por IA · conferir' : 'Conferir' }),
       ]),
       criar('div', { classe: 'relatorio-resumo' }, [
         criar('h3', { classe: 'rotulo-pequeno', texto: 'Resumo' }),
         criar('p', { texto: relatorio.resumo || SEM_DADO }),
       ]),
+      relatorio.necessidade && relatorio.necessidade !== relatorio.resumo
+        ? criar('div', { classe: 'relatorio-produtos' }, [
+            criar('h3', { classe: 'rotulo-pequeno', texto: 'Necessidade' }),
+            criar('p', { texto: relatorio.necessidade }),
+          ])
+        : '',
       criar('dl', { classe: 'relatorio-dados' }, [
         dado('Aplicação', chipAplicacao(solicitacao.aplicacao)),
         dado('Medidas informadas', relatorio.medidas),
@@ -324,6 +332,30 @@ if (sessao) {
     montarOpcoesStatus();
     elementos.sobMedida.checked = solicitacao.sobMedida === true;
     elementos.status.dataset.anterior = elementos.status.value;
+    mostrarResponsavel();
+  }
+
+  // O detalhe traz só o número do responsável. O nome do próprio usuário já é conhecido;
+  // o de outra pessoa vem da lista.
+  async function mostrarResponsavel() {
+    const { responsavelId } = solicitacao;
+    const souEu = responsavelId === usuario.id;
+    definirTexto(elementos.assumir, souEu ? 'Deixar o atendimento' : 'Assumir atendimento');
+
+    if (responsavelId === null || souEu) {
+      definirTexto(elementos.responsavel, souEu ? `${usuario.nome} (você)` : 'Ninguém assumiu ainda');
+      return;
+    }
+    definirTexto(elementos.responsavel, 'Outra pessoa da equipe');
+    try {
+      const naLista = (await listarSolicitacoes()).find((item) => item.id === solicitacao.id);
+      // A pessoa pode ter assumido enquanto a lista carregava.
+      if (naLista?.responsavel && solicitacao.responsavelId === responsavelId) {
+        definirTexto(elementos.responsavel, naLista.responsavel);
+      }
+    } catch {
+      // sem o nome
+    }
   }
 
   // aguardando_cliente aparece como "Em atendimento" (mesma opção). Status desconhecido: primeira opção, escrito.
@@ -344,11 +376,11 @@ if (sessao) {
   confirmarEscolha(elementos.status, async (novo) => {
     const escolha = elementos.status;
     const anterior = escolha.dataset.anterior;
-    const eraNova = solicitacao.status === 'nova';
 
     escolha.disabled = true;
     try {
-      await mudarStatus(solicitacao.id, novo);
+      // O relatório já está na tela: da resposta, interessa o status confirmado.
+      ({ status: solicitacao.status } = await mudarStatus(solicitacao.id, novo));
     } catch (erro) {
       escolha.value = anterior;
       escolha.disabled = false;
@@ -357,18 +389,15 @@ if (sessao) {
       return;
     }
 
-    solicitacao.status = novo;
-    escolha.dataset.anterior = novo;
+    escolha.value = solicitacao.status;
+    escolha.dataset.anterior = escolha.value;
     escolha.disabled = false;
     escolha.focus();
     atualizarSeloStatus();
 
-    if (novas !== null) {
-      novas += (novo === 'nova' ? 1 : 0) - (eraNova ? 1 : 0);
-      menu.atualizarNovas(Math.max(0, novas));
-    }
+    carregarNovas();
     // Mesmo aviso da lista.
-    mostrarAviso(`Status de ${solicitacao.cliente || 'cliente sem nome'} alterado para ${descreverStatus(novo).texto}.`);
+    mostrarAviso(`Status de ${solicitacao.cliente || 'cliente sem nome'} alterado para ${descreverStatus(solicitacao.status).texto}.`);
   }, () => elementos.status.dataset.anterior);
 
   elementos.sobMedida.addEventListener('change', async () => {
@@ -377,7 +406,7 @@ if (sessao) {
 
     caixa.disabled = true;
     try {
-      await mudarSobMedida(solicitacao.id, marcado);
+      ({ sobMedida: solicitacao.sobMedida } = await mudarSobMedida(solicitacao.id, marcado));
     } catch (erro) {
       caixa.checked = !marcado;
       caixa.disabled = false;
@@ -386,10 +415,30 @@ if (sessao) {
       return;
     }
 
-    solicitacao.sobMedida = marcado;
+    caixa.checked = solicitacao.sobMedida === true;
     caixa.disabled = false;
     caixa.focus();
-    mostrarAviso(marcado ? 'Solicitação marcada como sob medida.' : 'Solicitação desmarcada como sob medida.');
+    mostrarAviso(caixa.checked ? 'Solicitação marcada como sob medida.' : 'Solicitação desmarcada como sob medida.');
+  });
+
+  elementos.assumir.addEventListener('click', async () => {
+    const botao = elementos.assumir;
+    const assumir = solicitacao.responsavelId !== usuario.id;
+
+    botao.disabled = true;
+    try {
+      ({ responsavelId: solicitacao.responsavelId } = await mudarResponsavel(solicitacao.id, assumir ? usuario.id : null));
+    } catch (erro) {
+      botao.disabled = false;
+      botao.focus();
+      mostrarAviso(erro?.mensagem || 'Não foi possível salvar. Tente de novo.');
+      return;
+    }
+
+    mostrarResponsavel();
+    botao.disabled = false;
+    botao.focus();
+    mostrarAviso(assumir ? 'Você assumiu este atendimento.' : 'O atendimento ficou sem responsável.');
   });
 
   // ---------------------------------------------------------------------------

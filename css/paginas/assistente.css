@@ -133,6 +133,12 @@
   color: var(--cimento);
 }
 
+.alerta-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
 .analise-corpo [data-alerta-analise]:not(:empty) {
   margin-bottom: 18px;
 }
@@ -212,6 +218,32 @@
   background: var(--papel);
 }
 
+/* Botões do aviso de privacidade, logo abaixo da pergunta */
+.chat-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* O aviso aparece inteiro, sem rolar, até a pessoa responder */
+.chat-mensagens:has(.chat-opcoes:not([hidden])) {
+  max-height: none;
+}
+
+.chat-opcoes[hidden],
+.chat-envio[hidden] {
+  display: none;
+}
+
+.chat-contatos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-style: normal;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 .digitando {
   display: flex;
   align-self: flex-start;
@@ -282,6 +314,27 @@
 
 .analise-produto[hidden] {
   display: none;
+}
+
+/* Com mais de uma sugestão, cada uma ocupa menos altura */
+.analise-produto-menor .analise-foto {
+  min-height: 150px;
+}
+
+.analise-produto-menor .analise-foto img {
+  max-height: 120px;
+}
+
+.analise-produto-menor .analise-foto .foto-vazia {
+  min-height: 110px;
+}
+
+.analise-produto-menor .analise-produto-texto {
+  padding: 20px 28px;
+}
+
+.analise-produto-menor .analise-produto-nome {
+  font-size: 20px;
 }
 
 .analise-foto {

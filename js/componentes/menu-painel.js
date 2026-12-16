@@ -2,8 +2,7 @@
 // A página precisa de: <aside class="painel-menu" data-menu-painel></aside> antes do <main>.
 //
 // Uso:
-//   const sessao = exigirLogin();
-//   const menu = montarMenuPainel(sessao);
+//   const { menu } = await abrirPainel({ area });   // acesso-painel.js confirma o perfil e monta o menu
 //   menu.atualizarNovas(4);   // contador "4 novas" ao lado de Solicitações
 //
 //   - mostra só o perfil, sem o nome do usuário;
@@ -49,7 +48,7 @@ function estado(endereco, extras = []) {
 
 /**
  * Monta o menu e devolve o que a página pode atualizar.
- * @param {{ perfil: 'admin'|'funcionario' }} sessao
+ * @param {{ perfil: 'admin'|'funcionario'|null }} sessao  null = perfil ainda não confirmado pelo back
  * @returns {{ atualizarNovas: (quantidade: number|null) => void }}
  */
 export function montarMenuPainel(sessao) {

@@ -5,14 +5,16 @@
 | Perfil | O que pode fazer |
 |---|---|
 | Visitante | Ver o catálogo, comparar produtos e conversar com o Humanize, sem login |
-| Funcionário | Ver solicitações, mudar o status, marcar como sob medida e abrir o WhatsApp do cliente |
+| Funcionário | Ver solicitações, assumir o atendimento, mudar o status, marcar como sob medida e abrir o WhatsApp do cliente |
 | Administrador | Tudo o que o funcionário faz, mais a gestão de produtos |
 
 ## Do pedido ao atendimento
 
 ```mermaid
 flowchart TD
-    A[Cliente abre o Humanize] --> B[Informa nome e telefone]
+    A[Cliente abre o Humanize] --> P{Aceita o aviso de privacidade?}
+    P -->|Não| Q[Vê os contatos da empresa]
+    P -->|Sim| B[Informa nome e telefone]
     B --> C[Conta o que a obra precisa]
     C --> D[Confere a análise]
     D -->|Continuar conversando| C
@@ -47,15 +49,16 @@ Mostra fotos, descrição, aplicações, medidas, tamanhos e opções, conforme 
 
 ### Assistente Humanize
 
-1. **Conversa:** o assistente pede nome e telefone no próprio chat. Depois, o cliente descreve o que precisa. É possível corrigir os dados durante a conversa.
-2. **Análise:** mostra o que foi entendido, o que precisa de confirmação e, quando houver correspondência no catálogo, um produto sugerido.
-3. **Enviado:** confirma que a solicitação chegou à equipe.
+1. **Conversa:** o assistente apresenta o aviso de privacidade. Com o aceite, pede nome e telefone no próprio chat e o cliente descreve o que precisa. O contato é pedido depois do aceite ou no envio, conforme a configuração do back-end. É possível corrigir os dados durante a conversa.
+2. **Análise:** mostra o que foi entendido, o que precisa de confirmação e, quando houver correspondência no catálogo, os produtos sugeridos.
+3. **Enviado:** confirma que a solicitação chegou à equipe e mostra o número dela.
 
 Regras:
 
+- Sem o aceite, nenhum dado é pedido nem enviado.
 - Cada conversa tem até **8 mensagens** do cliente. Nome e telefone não entram na conta.
 - O cliente pode encerrar antes, assim que houver um resumo.
-- Se a IA falhar, o limite for atingido sem resumo ou a conversa vencer, o cliente ainda pode enviar o contato para a equipe.
+- Se a IA falhar, o limite for atingido sem resumo ou a conversa vencer, o cliente ainda pode enviar o contato para a equipe. Com a conversa vencida, também pode começar outra.
 - O histórico da conversa não fica guardado depois do envio. A equipe recebe o contato e o resumo.
 - A IA não marca um pedido como sob medida. Essa decisão é do funcionário.
 
@@ -88,9 +91,9 @@ Abrir uma solicitação não muda o status. Quem muda é o funcionário.
 
 ### Detalhe da solicitação
 
-- **Relatório do Humanize**, com o selo "Gerado por IA · conferir": resumo, aplicação, medidas, local, circulação, informações pendentes e produtos de interesse.
+- **Relatório do Humanize**, com o selo "Gerado por IA · conferir" quando vier da IA: resumo, necessidade, aplicação, medidas, local, circulação, informações pendentes e produtos de interesse.
 - **Contato**, com botão para abrir a conversa no WhatsApp.
-- **Atendimento**, com o status e a marcação de sob medida.
+- **Atendimento**, com o status, o responsável e a marcação de sob medida. Cada pessoa assume ou deixa o atendimento para si.
 
 Quando não há relatório da IA, aparece o texto que chegou com a solicitação.
 

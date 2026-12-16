@@ -35,6 +35,7 @@ import { DADOS_DE_EXEMPLO, ROTAS_API, enderecoDoSite } from '../config.js';
  * @property {string} [descricao]
  * @property {string[]} fotos
  * @property {string} [imagem_medidas]
+ * @property {string|null} [imagem_url]  foto principal do back (null = vazia); some quando as fotos mudam no formulário
  * @property {string} [medidas]       texto; nas sifonadas o catálogo usa "medida_cm" (ver chaveMedidas)
  * @property {'medidas'|'medida_cm'} chaveMedidas
  * @property {Tamanho[]} tamanhos
@@ -134,17 +135,32 @@ export function enderecoDaImagem(caminho) {
 
 // ---------------------------------------------------------------------------
 
+/**
+ * Número de uma categoria ou aplicação. Sem correspondência, o salvamento para aqui:
+ * o PUT troca todas as aplicações, então mandar a lista incompleta apagaria a que faltou.
+ */
+function numeroDe(ids, slug, tipo) {
+  const id = ids.get(slug);
+  if (Number.isInteger(id)) return id;
+  throw new ErroApi({
+    status: 422,
+    codigo: 'CATALOGO_DESATUALIZADO',
+    mensagem: `Nada foi salvo: ${tipo} "${slug}" não existe mais no catálogo. Recarregue a página e confira o produto.`,
+  });
+}
+
 /** Produto da tela → corpo do POST e do PUT. Campo vazio vai como null. */
 function paraApi(produto) {
   const { fotos, tamanhos, opcoes } = produto;
   return {
-    categoria_id: idDaCategoria.get(produto.categoria),
-    aplicacao_ids: produto.aplicacoes.map((slug) => idDaAplicacao.get(slug)).filter(Boolean),
+    categoria_id: numeroDe(idDaCategoria, produto.categoria, 'a categoria'),
+    aplicacao_ids: [...new Set(produto.aplicacoes)].map((slug) => numeroDe(idDaAplicacao, slug, 'a aplicação')),
     slug: produto.slug,
     nome: produto.nome,
     descricao: produto.descricao ?? null,
     resumo_card: produto.resumo_card ?? null,
-    imagem_url: fotos[0] ?? null,
+    // Sem mexer nas fotos, vai como veio do back, mesmo vazia. Em produto novo ou com fotos mudadas, a primeira foto.
+    imagem_url: produto.imagem_url === undefined ? fotos[0] ?? null : produto.imagem_url,
     fotos,
     imagem_medidas: produto.imagem_medidas ?? null,
     volume_l: produto.volume_l ?? null,
@@ -172,16 +188,17 @@ function paraAdmin(produto) {
   const chaveMedidas = produto.medidas === undefined && produto.medida_cm !== undefined ? 'medida_cm' : 'medidas';
   return {
     ...produto,
+    imagem_url: produto.imagem_url ?? null,
     aplicacoes: [...(produto.aplicacoes || [])],
     fotos: (produto.fotos || []).map(caminhoDoSite).filter(Boolean),
     imagem_medidas: caminhoDoSite(produto.imagem_medidas) || undefined,
-    medidas: produto[chaveMedidas] !== undefined ? String(produto[chaveMedidas]) : undefined,
+    medidas: produto[chaveMedidas],
     chaveMedidas,
-    tamanhos: (produto.tamanhos || []).map((tamanho) => ({
-      ...tamanho,
-      imagem_medidas: caminhoDoSite(tamanho.imagem_medidas) || undefined,
-    })),
-    opcoes: produto.opcoes && typeof produto.opcoes === 'object' ? { ...produto.opcoes } : {},
+    // Tamanho que veio só com o nome, em texto, vira { nome }.
+    tamanhos: (Array.isArray(produto.tamanhos) ? produto.tamanhos : [])
+      .map((tamanho) => (tamanho && typeof tamanho === 'object' ? tamanho : { nome: String(tamanho) }))
+      .map((tamanho) => ({ ...tamanho, imagem_medidas: caminhoDoSite(tamanho.imagem_medidas) || undefined })),
+    opcoes: produto.opcoes && typeof produto.opcoes === 'object' ? structuredClone(produto.opcoes) : {},
     // O arquivo de exemplo só tem produtos visíveis e não traz este campo.
     ativo: produto.ativo !== false,
   };

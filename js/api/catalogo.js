@@ -81,7 +81,10 @@ export function lerProdutoDaApi(bruto) {
   const produto = Object.fromEntries(Object.entries(bruto).filter(([, valor]) => valor !== null && valor !== undefined));
   produto.categoria = bruto.categoria_slug ?? '';
   produto.aplicacoes = (Array.isArray(bruto.aplicacoes) ? bruto.aplicacoes : []).map((aplicacao) => aplicacao.slug);
-  const fotos = Array.isArray(bruto.fotos) ? bruto.fotos : [];
+  // A foto pode ser o caminho ou um objeto com o endereço.
+  const fotos = (Array.isArray(bruto.fotos) ? bruto.fotos : [])
+    .map((foto) => (foto && typeof foto === 'object' ? foto.url || foto.imagem_url : foto))
+    .filter((foto) => typeof foto === 'string' && foto);
   produto.fotos = fotos.length || !bruto.imagem_url ? fotos : [bruto.imagem_url];
   return produto;
 }

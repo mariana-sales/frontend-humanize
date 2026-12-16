@@ -1,4 +1,4 @@
-// Formatos usados no painel: data/hora em horário de Brasília, telefone e status da solicitação.
+// Formatos usados no painel e no Humanize: data/hora em horário de Brasília, telefone, circulação e status da solicitação.
 
 const FUSO = 'America/Sao_Paulo';
 
@@ -101,6 +101,21 @@ export function formatarTelefone(telefone) {
   if (numeros.length === 11) return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 7)}-${numeros.slice(7)}`;
   if (numeros.length === 10) return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 6)}-${numeros.slice(6)}`;
   return original;
+}
+
+// ---------------------------------------------------------------------------
+// Circulação no local da peça
+// ---------------------------------------------------------------------------
+
+const CIRCULACAO = { pedestres: 'Pedestres', veiculos: 'Veículos', outras: 'Outras', desconhecida: 'Não informada' };
+
+/**
+ * Código de circulação do back → texto da tela. Código desconhecido: como veio.
+ * @param {string|null} codigo
+ * @returns {string|null}
+ */
+export function descreverCirculacao(codigo) {
+  return codigo ? CIRCULACAO[codigo] || codigo : null;
 }
 
 // ---------------------------------------------------------------------------

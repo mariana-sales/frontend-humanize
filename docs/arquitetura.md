@@ -22,7 +22,7 @@ O navegador nunca fala direto com o banco nem com o serviço de IA. As chaves fi
 | `css/paginas/` | Estilos próprios de cada página |
 | `js/config.js` | Endereço da API, rotas, caminhos das páginas e modo de exemplo |
 | `js/api/` | Chamadas à API, um arquivo por assunto |
-| `js/componentes/` | Partes reutilizadas: cabeçalho, rodapé, menu do painel, cartão de produto, mensagens e alertas |
+| `js/componentes/` | Partes reutilizadas: cabeçalho, rodapé, menu e acesso do painel, cartão de produto, mensagens e alertas |
 | `js/paginas/` | Comportamento de cada página |
 | `js/utils/` | Funções de apoio: DOM, sessão, validação, formatação e comparação |
 | `assets/img/` | Logo e fotos dos produtos |
@@ -69,12 +69,12 @@ O tempo limite é de 30 segundos. No chat é de 50 segundos, porque a API pode p
 | Assunto | Rotas | Arquivo |
 |---|---|---|
 | Catálogo | `GET /catalogo/categorias`, `/catalogo/aplicacoes`, `/catalogo/produtos` | `catalogo.js` |
-| Humanize | `POST /chat/sessoes` e, na sessão, `/contato`, `/mensagens` e `/encaminhar` | `chat.js` |
-| Solicitações | `POST /solicitacoes`; no painel, `GET` da lista e do detalhe e `PATCH` | `solicitacoes.js` |
-| Login | `POST /auth/login` | `auth.js` |
+| Humanize | `POST /chat/sessoes` e, na sessão, `/consentimento`, `/contato`, `/mensagens` e `/encaminhar` | `chat.js` |
+| Solicitações | `POST /solicitacoes`; no painel, `GET` da lista, da contagem e do detalhe, e `PATCH` | `solicitacoes.js` |
+| Login | `POST /auth/login` e `GET /auth/eu` | `auth.js` |
 | Gestão | `GET`, `POST`, `PUT` e `PATCH` em `/admin/produtos` | `admin.js` |
 
-Todas começam com `/api`. O contrato completo está em `docs/CONTRATO_API.md`, no repositório do back-end.
+Todas começam com `/api`. Corpos, respostas e estados da conversa estão em [Integração com o back-end](INTEGRACAO_BACKEND.md).
 
 As mensagens do chat e as solicitações levam uma chave de envio (`Idempotency-Key`). Se a pessoa tentar de novo, a mesma chave é usada e o registro não é duplicado.
 
@@ -103,7 +103,7 @@ A configuração da Vercel está no `vercel.json`: site sem build, com cabeçalh
 
 - Nenhuma senha, chave ou token fica no repositório.
 - Texto vindo da API ou do usuário entra na página com `textContent`, nunca como HTML.
-- As páginas do painel exigem login, e a gestão de produtos exige perfil de administrador. O front só decide o que mostrar: **quem confere a permissão é a API**, em cada chamada.
+- As páginas do painel exigem login, e a gestão de produtos exige perfil de administrador. O front só decide o que mostrar: **quem confere a permissão é a API**, em cada chamada. Cada página do painel confirma a pessoa e o perfil na API antes de abrir.
 - O link do WhatsApp só é aceito se apontar para um endereço do próprio WhatsApp.
 - Depois do login, o retorno só leva a páginas do painel deste site.
 - A validação dos campos no front ajuda a pessoa a corrigir erros. A validação definitiva é da API.

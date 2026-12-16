@@ -711,6 +711,16 @@
 
 /* ---------- Atendimento ---------- */
 
+.responsavel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
 .sob-medida {
   display: flex;
   justify-content: space-between;

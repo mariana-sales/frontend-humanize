@@ -68,6 +68,14 @@
                 <label class="campo-rotulo" for="status">Status</label>
                 <select class="campo-entrada" id="status" data-status></select>
               </div>
+              <!-- O back não lista os funcionários: cada um só assume (ou deixa) o atendimento para si -->
+              <div class="responsavel">
+                <div>
+                  <p class="rotulo-pequeno" id="responsavel-rotulo">Responsável</p>
+                  <p data-responsavel></p>
+                </div>
+                <button class="botao botao-secundario botao-pequeno" type="button" data-assumir></button>
+              </div>
               <!-- Quem marca "sob medida" é o funcionário -->
               <label class="sob-medida">
                 <span class="sob-medida-texto">

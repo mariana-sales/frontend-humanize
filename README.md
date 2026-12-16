@@ -21,7 +21,7 @@ Projeto final do SAGA SENAI – Aprendizagem Industrial em Desenvolvimento de Si
 
 - Login com dois perfis: funcionário e administrador.
 - Lista de solicitações com filtros e mudança de status.
-- Detalhe com o relatório do Humanize, o contato e o acesso ao WhatsApp.
+- Detalhe com o relatório do Humanize, o contato, o responsável e o acesso ao WhatsApp.
 - Gestão de produtos (só administrador).
 
 ## Tecnologias
@@ -68,6 +68,8 @@ docs/            Documentação
 |---|---|
 | [Projeto](docs/projeto.md) | A demanda da empresa, a proposta e o escopo |
 | [Arquitetura](docs/arquitetura.md) | Organização do código, ligação com a API, publicação e segurança |
+| [Integração com o back-end](docs/INTEGRACAO_BACKEND.md) | Rotas usadas, conversa do Humanize, login e erros |
+| [Relatório de correções](docs/RELATORIO_CORRECOES_FRONTEND.md) | O que mudou na integração, testes e pendências |
 | [Funcionalidades](docs/funcionalidades.md) | O que cada tela faz e as regras do sistema |
 | [Identidade visual](docs/identidade-visual.md) | Cores, fontes, componentes e acessibilidade |
 

@@ -6,6 +6,7 @@
       "aplicacao": { "slug": "agua-pluvial-drenagem", "nome": "Água pluvial e drenagem" }, "sob_medida": false,
       "mensagem_inicial": "Preciso de uma caixa para a água da chuva da garagem.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Cliente precisa de uma caixa para receber água da chuva na garagem e ligar na tubulação existente.",
         "medidas_informadas": "Cerca de 40 cm",
         "local": "Garagem, área externa",
@@ -19,6 +20,7 @@
       "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": true,
       "mensagem_inicial": "Obra com 12 casas, precisamos de caixas de gordura.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Construtora precisa de caixas de gordura para um conjunto de 12 casas e pergunta por um tamanho diferente para a área comum.",
         "medidas_informadas": "Volume para cozinha coletiva, ainda sem medida",
         "local": "Área comum do condomínio",
@@ -32,6 +34,7 @@
       "aplicacao": { "slug": "muros-acabamento", "nome": "Muros e acabamento" }, "sob_medida": false,
       "mensagem_inicial": "Quero terminar o muro da frente de casa.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Cliente quer proteger o topo do muro da frente contra a chuva.",
         "medidas_informadas": "Muro de 15 cm de largura, 20 metros",
         "local": "Muro da frente",
@@ -51,6 +54,7 @@
       "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": true,
       "mensagem_inicial": "Caixas de passagem para a rede de esgoto do prédio.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Condomínio precisa de caixas de passagem para a rede de esgoto, com uma medida fora do padrão.",
         "local": "Garagem do prédio",
         "informacoes_pendentes": ["Medida da caixa fora do padrão"],
@@ -62,6 +66,7 @@
       "aplicacao": { "slug": "pavimentacao", "nome": "Pavimentação" }, "sob_medida": false,
       "mensagem_inicial": "Preciso de meio-fio para a rua do loteamento.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Cliente precisa de meio-fio para a rua de um loteamento.",
         "medidas_informadas": "Cerca de 300 metros",
         "local": "Rua do loteamento",
@@ -75,6 +80,7 @@
       "aplicacao": { "slug": "agua-pluvial-drenagem", "nome": "Água pluvial e drenagem" }, "sob_medida": false,
       "mensagem_inicial": "Canaleta para o quintal.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Cliente quer escoar a água da chuva do quintal até a rua.",
         "medidas_informadas": "8 metros de comprimento",
         "local": "Quintal",
@@ -88,6 +94,7 @@
       "aplicacao": { "slug": "muros-acabamento", "nome": "Muros e acabamento" }, "sob_medida": true,
       "mensagem_inicial": "Bloco vazado para ventilar a área de serviço.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Cliente quer ventilar a área de serviço com blocos vazados.",
         "informacoes_pendentes": ["Medida do vão", "Quantidade de blocos"],
         "produtos_interesse": ["Bloco veneziana"]
@@ -98,6 +105,7 @@
       "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": false,
       "mensagem_inicial": "Caixa de gordura para restaurante.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Restaurante precisa de caixa de gordura para a cozinha.",
         "medidas_informadas": "Cozinha com cerca de 200 refeições por dia",
         "local": "Cozinha, área interna",
@@ -111,6 +119,7 @@
       "aplicacao": { "slug": "pavimentacao", "nome": "Pavimentação" }, "sob_medida": false,
       "mensagem_inicial": "Meio-fio para calçada.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Cliente precisa de meio-fio para a calçada de casa.",
         "medidas_informadas": "12 metros",
         "local": "Calçada",
@@ -124,6 +133,7 @@
       "aplicacao": { "slug": "agua-pluvial-drenagem", "nome": "Água pluvial e drenagem" }, "sob_medida": true,
       "mensagem_inicial": "Caixa para água de chuva com medida diferente.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Cliente precisa de uma caixa para água da chuva com medida diferente das que viu no site.",
         "medidas_informadas": "Cerca de 1 metro",
         "local": "Entrada da garagem",
@@ -137,6 +147,7 @@
       "aplicacao": { "slug": "esgoto", "nome": "Esgoto" }, "sob_medida": false,
       "mensagem_inicial": "Caixa sifonada pequena.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Cliente queria uma caixa sifonada pequena para a pia da cozinha.",
         "produtos_interesse": ["Caixa sifonada 31 litros"]
       }
@@ -146,6 +157,7 @@
       "aplicacao": { "slug": "muros-acabamento", "nome": "Muros e acabamento" }, "sob_medida": false,
       "mensagem_inicial": "Pingadeira para muro.",
       "relatorio": {
+        "gerado_por_ia": true,
         "resumo": "Cliente precisa de pingadeira para o muro lateral.",
         "medidas_informadas": "10 metros",
         "local": "Muro lateral",

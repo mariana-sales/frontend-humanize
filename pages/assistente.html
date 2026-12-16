@@ -27,7 +27,7 @@
 
   <main id="conteudo" tabindex="-1">
     <!-- Humanize: uma página, 3 etapas (Conversa · Análise · Enviado).
-         O Humanize pede nome e telefone dentro do chat, no começo da conversa.
+         No começo da conversa, dentro do chat: aviso de privacidade (aceitar ou não), nome e telefone.
          A conversa fica só na memória da página: não é guardada. -->
     <section class="humanize" aria-labelledby="humanize-titulo">
       <div class="container">
@@ -62,23 +62,43 @@
               </div>
 
               <ol class="chat-mensagens" role="log" aria-live="polite" aria-label="Conversa com o Humanize" tabindex="0" data-mensagens>
-                <li class="balao balao-ia"><span class="visualmente-oculto">Humanize: </span>Olá! Eu sou o Humanize, o assistente da ECOCAIXAS. Para começar, qual é o seu nome?</li>
+                <li class="balao balao-ia"><span class="visualmente-oculto">Humanize: </span>Olá! Eu sou o Humanize, o assistente da ECOCAIXAS. Antes de começarmos, precisamos da sua autorização para usar seu nome e telefone no atendimento comercial e na continuidade do contato pelo WhatsApp. Um serviço externo de inteligência artificial ajuda a organizar as informações técnicas da sua solicitação.</li>
+                <!-- A pergunta e os botões aparecem quando a sessão abre -->
+                <li class="balao balao-ia" data-pergunta-aceite hidden><span class="visualmente-oculto">Humanize: </span><span data-pergunta-aceite-texto></span></li>
+                <li class="chat-opcoes" data-opcoes hidden>
+                  <button class="botao botao-primario botao-pequeno" type="button" data-aceitar>Aceito e desejo continuar</button>
+                  <button class="botao botao-secundario botao-pequeno" type="button" data-recusar>Não aceito</button>
+                </li>
               </ol>
+
+              <!-- No lugar do campo, para quem não aceita o aviso -->
+              <div class="chat-envio" data-recusa hidden>
+                <p>Fale direto com a nossa equipe:</p>
+                <address class="chat-contatos">
+                  <a href="tel:+553136714912">(31) 3671-4912</a>
+                  <a href="tel:+553130980243">(31) 3098-0243</a>
+                  <a href="tel:+5531988953637">(31) 98895-3637</a>
+                  <a href="mailto:ecocaixas@yahoo.com.br">ecocaixas@yahoo.com.br</a>
+                </address>
+                <div class="humanize-acoes">
+                  <a class="botao botao-secundario" href="assistente.html">Voltar ao começo</a>
+                </div>
+              </div>
 
               <form class="chat-envio" data-form-chat novalidate>
                 <div data-alerta-chat></div>
                 <div class="campo">
                   <label class="campo-rotulo" for="mensagem">Sua mensagem</label>
-                  <textarea class="campo-entrada" id="mensagem" name="mensagem" rows="3" maxlength="2000" aria-describedby="mensagem-ajuda mensagem-teclas"></textarea>
+                  <textarea class="campo-entrada" id="mensagem" name="mensagem" rows="3" maxlength="2000" aria-describedby="mensagem-ajuda mensagem-teclas" disabled></textarea>
                   <p class="campo-erro" id="mensagem-erro" hidden></p>
-                  <p class="campo-ajuda" id="mensagem-ajuda">Usamos nome e telefone só para a equipe responder você. A conversa não fica guardada, só o resumo.</p>
+                  <p class="campo-ajuda" id="mensagem-ajuda">Para escrever, responda primeiro se você aceita o aviso acima.</p>
                   <p class="visualmente-oculto" id="mensagem-teclas">Enter envia. Shift e Enter pulam linha.</p>
                 </div>
                 <div class="chat-pe">
                   <p class="chat-contador" data-contador hidden>0 de 8 mensagens usadas</p>
                   <div class="chat-acoes">
                     <button class="botao botao-secundario" type="button" data-encerrar hidden>Encerrar conversa</button>
-                    <button class="botao botao-primario" type="submit" data-enviar>Enviar</button>
+                    <button class="botao botao-primario" type="submit" data-enviar disabled>Enviar</button>
                   </div>
                 </div>
               </form>
@@ -86,7 +106,7 @@
 
             <!-- ===================== 2. Análise ===================== -->
             <section class="humanize-cartao analise" data-painel="analise" aria-label="Análise" hidden>
-              <!-- Só aparece quando o produto citado pela IA existe no catálogo (nada inventado). -->
+              <!-- Modelo de um produto sugerido: o script repete para cada um que existe no catálogo (nada inventado). -->
               <div class="analise-produto" data-produto hidden>
                 <div class="analise-foto" data-produto-foto></div>
                 <div class="analise-produto-texto">
@@ -125,6 +145,8 @@
               <h2 class="humanize-cartao-titulo" id="enviado-titulo">Solicitação enviada</h2>
               <p class="humanize-cartao-texto" data-enviado-texto>Um vendedor da ECOCAIXAS vai conferir o resumo e continuar o atendimento pelo WhatsApp no número informado.</p>
 
+              <p class="humanize-cartao-texto" data-numero hidden>Número da solicitação: <strong data-numero-texto></strong></p>
+
               <div class="enviado-resumo" data-resumo-enviado hidden>
                 <p class="enviado-resumo-rotulo">Resumo enviado</p>
                 <p data-resumo-texto></p>
@@ -132,6 +154,7 @@
 
               <div class="humanize-acoes">
                 <a class="botao botao-primario" href="produtos.html">Ver produtos <span class="seta" aria-hidden="true">→</span></a>
+                <a class="botao botao-secundario" href="assistente.html">Novo atendimento</a>
                 <a class="botao botao-secundario" href="../index.html">Voltar ao início</a>
               </div>
             </section>

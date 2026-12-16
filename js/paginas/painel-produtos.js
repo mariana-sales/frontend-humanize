@@ -1,6 +1,7 @@
 // Gestão de produtos do painel (pages/painel/gestao-produtos.html). Só admin (funcionário vai para a lista).
 //   - lê e grava no back; no modo de exemplo as mudanças são simuladas e aparecem só no painel;
-//   - campos que o formulário não mostra (peso, resumo do cartão, ordem…) ficam como estão;
+//   - campos que o formulário não mostra (peso, resumo do cartão, ordem…) ficam como estão, e um campo técnico
+//     que a pessoa não mexeu é gravado como veio do back, mesmo num formato que o formulário não sabe mostrar;
 //   - imagem por link https:// ou caminho do site (assets/img/…), com miniatura;
 //   - produto novo ganha o endereço (slug) a partir do nome e vai para o fim do catálogo; o endereço de um
 //     produto existente não muda;
@@ -9,9 +10,8 @@
 //   - antes de descartar mudanças não salvas, pergunta.
 // Texto vindo dos dados entra só com textContent (criar/definirTexto); valores de campo com .value.
 
-import { exigirLogin } from '../utils/sessao.js';
-import { montarMenuPainel } from '../componentes/menu-painel.js';
-import { listarSolicitacoes } from '../api/solicitacoes.js';
+import { abrirPainel } from '../componentes/acesso-painel.js';
+import { contarSolicitacoes } from '../api/solicitacoes.js';
 import { listarProdutosAdmin, salvarProduto, mudarVisibilidade, enderecoDaImagem } from '../api/admin.js';
 import { criar, definirTexto } from '../utils/dom.js';
 import { marcarErro, limparErro } from '../utils/validar.js';
@@ -20,10 +20,15 @@ import { mostrarCarregando, mostrarVazio, mostrarErro, limparEstado, mostrarAvis
 const SEM_DADO = '—';
 const APLICACOES_COM_COR = ['esgoto', 'agua-pluvial-drenagem', 'muros-acabamento', 'pavimentacao'];
 
-const sessao = exigirLogin({ perfil: 'admin' });
+// Campos que voltam ao back como vieram quando a pessoa não mexe neles (o PUT troca o produto inteiro).
+const CAMPOS_TECNICOS = [
+  'aplicacoes', 'descricao', 'fotos', 'imagem_medidas', 'medidas', 'volume_l', 'capacidade', 'tamanhos', 'opcoes',
+];
 
-if (sessao) {
-  const menu = montarMenuPainel(sessao);
+const acesso = await abrirPainel({ area: document.querySelector('[data-lista]'), perfil: 'admin' });
+
+if (acesso) {
+  const { menu } = acesso;
 
   const elementos = {
     novo: document.querySelector('[data-novo]'),
@@ -55,6 +60,7 @@ if (sessao) {
   let dados = null;          // { produtos, categorias, aplicacoes }
   let editando = null;       // produto aberto no formulário (null = nenhum)
   let ehNovo = false;
+  let camposAoAbrir = {};    // campos técnicos como o formulário mostrou ao abrir
   let retrato = '';          // formulário ao abrir, para saber se mudou
   let contador = 0;          // ids únicos dos campos das listas
   const extrasDoTamanho = new WeakMap(); // linha → campos do tamanho que o formulário não mostra
@@ -83,8 +89,7 @@ if (sessao) {
 
   async function carregarNovas() {
     try {
-      const lista = await listarSolicitacoes();
-      menu.atualizarNovas(lista.filter((item) => item.status === 'nova').length);
+      menu.atualizarNovas((await contarSolicitacoes()).novas);
     } catch {
       // sem o contador
     }
@@ -251,6 +256,7 @@ if (sessao) {
     definirTexto(elementos.salvar, ehNovo ? 'Criar produto' : 'Salvar alterações');
     preencher(editando);
     limparTodosOsErros();
+    camposAoAbrir = lerCampos();
     retrato = JSON.stringify(lerFormulario());
 
     elementos.painelFormulario.hidden = false;
@@ -353,9 +359,10 @@ if (sessao) {
       caixa.checked = produto.aplicacoes.includes(caixa.value);
     }
     elementos.descricao.value = produto.descricao || '';
-    elementos.medidas.value = produto.medidas || '';
+    // As medidas podem ser texto, número ou uma estrutura; a estrutura não cabe no campo.
+    elementos.medidas.value = ['string', 'number'].includes(typeof produto.medidas) ? String(produto.medidas) : '';
     elementos.volume.value = typeof produto.volume_l === 'number' ? String(produto.volume_l) : '';
-    elementos.capacidade.value = produto.capacidade || '';
+    elementos.capacidade.value = typeof produto.capacidade === 'object' ? '' : produto.capacidade ?? '';
     mostrarCamposSifonada();
     elementos.imagemMedidas.value = produto.imagem_medidas || '';
     atualizarMiniatura(elementos.miniaturaMedidas, elementos.imagemMedidas.value);
@@ -571,8 +578,20 @@ if (sessao) {
 
   const texto = (campo) => campo.value.trim();
 
+  /** Produto do formulário. Campo técnico igual ao que abriu fica com o valor original, não com o lido da tela. */
   function lerFormulario() {
     if (!editando) return null;
+    const produto = lerCampos();
+    for (const campo of CAMPOS_TECNICOS) {
+      if (JSON.stringify(produto[campo]) === JSON.stringify(camposAoAbrir[campo])) produto[campo] = editando[campo];
+      else if (campo === 'fotos') produto.imagem_url = undefined; // passa a valer a primeira foto da lista nova
+    }
+    // Nas sifonadas o catálogo guarda as medidas em "medida_cm": mantém a mesma chave.
+    if (produto.chaveMedidas === 'medida_cm') produto.medida_cm = produto.medidas;
+    return produto;
+  }
+
+  function lerCampos() {
     const medidas = texto(elementos.medidas);
     const ehSifonada = elementos.categoria.value === CATEGORIA_SIFONADAS;
 
@@ -600,12 +619,16 @@ if (sessao) {
       (opcoes[tipo] ||= []).push(conteudo);
     }
 
-    const produto = {
+    // Aplicação do produto que não está entre as opções (saiu do catálogo): continua na lista,
+    // para o salvamento avisar em vez de apagar a ligação em silêncio.
+    const foraDasOpcoes = editando.aplicacoes.filter((slug) => !dados.aplicacoes.some((aplicacao) => aplicacao.slug === slug));
+
+    return {
       ...editando,
       slug: ehNovo ? slugNovo(elementos.nome.value) : editando.slug,
       nome: texto(elementos.nome),
       categoria: elementos.categoria.value,
-      aplicacoes: [...elementos.aplicacoes.querySelectorAll('input:checked')].map((caixa) => caixa.value),
+      aplicacoes: [...[...elementos.aplicacoes.querySelectorAll('input:checked')].map((caixa) => caixa.value), ...foraDasOpcoes],
       descricao: texto(elementos.descricao) || undefined,
       fotos: [...elementos.fotos.querySelectorAll('[data-foto]')].map((campo) => campo.value.trim()).filter(Boolean),
       imagem_medidas: texto(elementos.imagemMedidas) || undefined,
@@ -618,9 +641,6 @@ if (sessao) {
       opcoes,
       ativo: elementos.ativo.checked,
     };
-    // Nas sifonadas o catálogo guarda as medidas em "medida_cm": mantém a mesma chave.
-    if (produto.chaveMedidas === 'medida_cm') produto.medida_cm = produto.medidas;
-    return produto;
   }
 
   function limparTodosOsErros() {

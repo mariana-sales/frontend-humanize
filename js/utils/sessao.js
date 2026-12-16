@@ -127,22 +127,15 @@ export function paginaDepoisDoLogin(voltar) {
   }
 }
 
-/** true se o usuário logado é administrador. */
-export function ehAdmin() {
-  return obterSessao()?.perfil === 'admin';
-}
-
 /**
  * Bloqueia uma página do painel: sem login válido, volta para o login.
- * Chamar no começo do JS de cada página do painel (menos o login).
+ * As páginas usam abrirPainel (componentes/acesso-painel.js), que chama esta função
+ * e depois confirma o usuário e o perfil com o back.
  *
- * @param {object} [opcoes]
- * @param {'admin'} [opcoes.perfil]  página só para admin (ex.: gestão de produtos);
- *        funcionário é levado para a lista de solicitações
  * @returns {{ id: string, perfil: 'admin'|'funcionario' }|null}
  *          a sessão, ou null quando a página está sendo trocada
  */
-export function exigirLogin({ perfil } = {}) {
+export function exigirLogin() {
   const sessao = obterSessao();
 
   if (!sessao) {
@@ -151,11 +144,6 @@ export function exigirLogin({ perfil } = {}) {
     apagarSessao();
     // Sessão vencida: o login volta para esta página depois.
     window.location.replace(tinhaToken ? loginComVolta() : PAGINAS.painelLogin);
-    return null;
-  }
-
-  if (perfil === 'admin' && sessao.perfil !== 'admin') {
-    window.location.replace(PAGINAS.painelSolicitacoes);
     return null;
   }
 

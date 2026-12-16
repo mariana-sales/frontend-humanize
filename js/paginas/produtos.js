@@ -315,6 +315,16 @@ function mostrarProdutos() {
   const lista = produtosFiltrados();
   atualizarContador(lista.length);
 
+  // Nenhum produto publicado: não é o filtro, então não há o que limpar.
+  if (!dados.produtos.length) {
+    mostrarVazio(elementos.produtos, {
+      titulo: 'Nenhum produto publicado no momento',
+      mensagem: 'O catálogo está sendo atualizado. Enquanto isso, conte ao Humanize o que você precisa.',
+      acao: { rotulo: 'Falar com o Humanize', endereco: PAGINAS.assistente },
+    });
+    return;
+  }
+
   if (!lista.length) {
     mostrarVazio(elementos.produtos, {
       titulo: 'Nenhum produto com esse filtro',

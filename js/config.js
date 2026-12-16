@@ -9,6 +9,9 @@ const API_PUBLICADA = 'https://backend-humanize.vercel.app/api';
 const NO_COMPUTADOR = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 export const API_URL = NO_COMPUTADOR ? API_LOCAL : API_PUBLICADA;
 
+// Só no computador: as falhas da API aparecem no console (sem dados pessoais nem tokens; ver js/api/cliente.js).
+export const EM_DESENVOLVIMENTO = NO_COMPUTADOR;
+
 // Tempo máximo de espera de uma resposta da API (em milissegundos).
 export const TEMPO_LIMITE_MS = 30000;
 
@@ -17,14 +20,19 @@ export const TEMPO_LIMITE_CHAT_MS = 50000;
 
 // Rotas da API (docs/CONTRATO_API.md do back).
 export const ROTAS_API = {
+  sistema: {
+    saude: '/health',
+  },
   catalogo: {
     aplicacoes: '/catalogo/aplicacoes',
     categorias: '/catalogo/categorias',
     produtos: '/catalogo/produtos',
+    produto: (slug) => `/catalogo/produtos/${encodeURIComponent(slug)}`,
     comparar: '/catalogo/comparar',
   },
   chat: {
     sessoes: '/chat/sessoes',
+    consentimento: (id) => `/chat/sessoes/${encodeURIComponent(id)}/consentimento`,
     contato: (id) => `/chat/sessoes/${encodeURIComponent(id)}/contato`,
     mensagens: (id) => `/chat/sessoes/${encodeURIComponent(id)}/mensagens`,
     encaminhar: (id) => `/chat/sessoes/${encodeURIComponent(id)}/encaminhar`,
@@ -32,10 +40,12 @@ export const ROTAS_API = {
   solicitacoes: {
     criar: '/solicitacoes',
     lista: '/solicitacoes',
+    contagem: '/solicitacoes/contagem',
     detalhe: (id) => `/solicitacoes/${encodeURIComponent(id)}`,
   },
   auth: {
     login: '/auth/login',
+    eu: '/auth/eu', // /auth/me devolve o mesmo
   },
   admin: {
     produtos: '/admin/produtos',
